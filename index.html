@@ -37,7 +37,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .primary{background:var(--red);border-color:#f06a4c;color:#fff;font-weight:700}
 .small{font-size:13px;color:var(--muted)}
-#bHelp{font-size:16px;line-height:1.6}
+#bHelp{display:none!important}.hlp{margin:8px 0 12px;padding-left:1.3em;line-height:1.7;font-size:16px;max-height:55vh;overflow:auto}.hlp li{margin:4px 0}
 #thelp p{font-size:21px;line-height:1.7}#thelp ul.small,#thelp .small{font-size:20px!important;line-height:1.8!important;color:var(--ink)}#thelp li{margin:6px 0}
 .mbox{font-size:17px}.mbox .small{font-size:15px}
 #hub{font-size:20px}#hub .small{font-size:18px}#hub button{font-size:20px}
@@ -557,6 +557,7 @@ h2{color:var(--ind)}
     <button id="btnSpeed">速度 ×1</button>
     <button id="btnAutoSk">自動技能:關</button>
     <button id="btnRot" class="rotbtn">轉向</button>
+    <button id="btnHelp">說明</button>
     <button id="btnQuit">撤退</button>
   </div>
   <p class="small tip" id="bHelp">妖怪分四條路進攻,會攻擊擋路的單位,單位血量歸零就會陣亡。圓標記代表類型:盾=近戰防禦(血厚、擋怪)、攻=遠程攻擊(傷害高、血少)、輔/醫=遠程輔助(緩速、治療)。近戰放前排擋怪,遠程放後排輸出。把兩個同種同級的單位拖在一起就會進化;兩個不同種的 5 級單位可以融合成 5 級特殊單位(非常強);拖到上方出現的虛線框可回收換靈氣。<b>點一下山門前的人物就能施放他的技能</b>,腳下金圈轉滿代表可以再放。「自動合成」會把所有同種同級的單位合成到最高,不會自動融合成特殊單位。快捷鍵:空白鍵召喚,A 自動合成,數字鍵 1–3 施放技能。</p>
@@ -2533,6 +2534,14 @@ function eventModal(t,id){const ev=EVENTS[Math.random()*EVENTS.length|0];
    if(r==='FIGHT'||r==='ELITE'){const cfg=nodeCfg(t,Object.assign({},n,{type:r==='ELITE'?'elite':'fight'}));if(r==='FIGHT')cfg.label=`${REGION[t]}・古洞妖物`;persist();return startBattle(0,false,cfg)}
    mapDone(t,id);persist();openModal(`<h2>${ev.n}</h2><p>${r}</p><button class="primary" data-act="ok">繼續上路</button>`,{ok:renderHub})}])))}
 let BG,cv,ctx;
+function battleHelp(auto){
+ const key=isFort()?'fort':isWY()?'wy':B.body&&B.body.yh?'yh':B.body?'body':(S.path||'')+'-'+(S.branch||'');
+ S.hs=S.hs||{};if(auto&&S.hs[key])return;
+ const t=$('#bHelp').textContent||'';const items=t.split(/(?<=。)/).map(x=>x.trim()).filter(Boolean);
+ B.hold=true;
+ openModal(`<h2>${auto?'戰鬥說明':'戰鬥說明(已暫停)'}</h2><ul class="hlp">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${auto?'<label class="small" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="hlpSkip" style="width:20px;height:20px"> 之後不再自動顯示(戰鬥中隨時可按「說明」再看)</label>':''}<div class="row"><button class="primary" data-act="go">${auto?'了解,開始戰鬥':'繼續戰鬥'}</button></div>`,
+  {go:()=>{const c=document.getElementById('hlpSkip');if(c&&c.checked){S.hs[key]=1;persist()}B.hold=false}});
+}
 function startBattle(i,mys,cfg){
  S.pills=S.pills||{d:0,s:0,f:0};S.fires=S.fires||[];
  if(isBeast()&&!S.deck.some(k=>S.beasts.some(x=>x.k===k))){tab='garden';renderHub();return toast('先在靈獸園選擇出戰的靈獸')}
@@ -2551,7 +2560,7 @@ function startBattle(i,mys,cfg){
  if(B.gens&&B.gens.length){const z=wyz();$('#skills').insertAdjacentHTML('beforeend',B.gens.map(id=>{const g=z.gens.find(x=>x.id===id);return g?`<button class="skill" data-gb="${g.id}" title="引爆妖將:按兩次,${g.n}自爆對全場造成巨大傷害,之後永久消失" style="min-width:78px;align-items:center"><b style="font:900 17px 'Noto Serif TC',serif;color:#b0306a">${g.n}</b><small>${g.off?'不聽令':'引爆'}</small><i></i></button>`:''}).join(''))}
  if(B.ct&&B.ct.length)$('#skills').insertAdjacentHTML('beforeend',B.ct.map((x,j)=>{const y=CTI[x.id];return `<button class="skill ctk" data-cts="${j}" title="借力・${y.n}「${y.sn}」:${y.sd}。代價:${y.pr}。妖氣 +${y.qi}%" style="min-width:80px;align-items:center"><b style="font:900 19px 'Noto Serif TC',serif;color:${y.c}">${y.n}</b><small>借力 +${y.qi}%</small><i></i></button>`}).join(''));
  $('#btnSpeed').textContent='速度 ×'+B.spd;B.autoSk=(()=>{try{return localStorage.getItem('lingji-autosk')==='on'}catch(e){return false}})();$('#btnAutoSk').textContent='自動技能:'+(B.autoSk?'開':'關');$('#btnAutoSk').classList.toggle('primary',B.autoSk);
- show('battle');{const hp=$('#bHelp');if(!hp.dataset.t)hp.dataset.t=hp.textContent;hp.textContent=isFort()?'天外星械流:最前排上下相鄰的「盾」會連成電流護盾牆平攤傷害。上方是熱量條,攻擊會累積熱量,滿了過熱(傷害大增)後停機;熱量 40 以上可按「排熱」轉成全場傷害。點一下戰場上的妖怪可以掃描,掃描過的妖怪受到傷害提高。「AI 戰術」切換遠程單位優先攻擊的目標。點掌門放「軌道打擊」。':isWY()?'萬妖流:小弟只是資源。把小弟拖到戰場上任一處放開=丟出去爆炸(小妖一般、石妖附帶石化、疾妖傷害最高、狐靈範圍大並灼燒,等級越高越痛);小妖、石妖被打死也會自爆。拖到掌門身上=血食,回山門與妖力。每 6 秒會有小妖自動投靠,召喚也比較便宜。點掌門放「妖王咆哮」,低血量的小妖會直接跪伏歸順。按「賜血點化」再點一隻小弟,花精血讓牠升級。妖氣滿時萬妖朝宗:小弟獻祭三成血量狂暴(傷害 +60%),陣前凝出妖氣法相,依場上小弟總等級轟擊敵人。':B.body&&B.body.yh?'妖化流:掌門以半妖之身站在陣前自動撕咬,最多擋住 2 隻妖怪,被擋住的妖怪會攻擊半妖;血量歸零會倒下 5 秒。半妖會自動追著最前面的妖怪換路。下方是妖身部位的招式(角、翼、尾、爪,要先在「血脈返祖」長出部位),以及化形大招;點掌門施放「妖化」。擊殺妖怪會吞噬回血。':B.body?'體修:掌門站在山門前自動出拳,最多擋住 2 隻妖怪。下方三個圖示是靈氣招式:👊崩山拳、🌀踏地、🛡️金身;點一下掌門施放「霸體」,出拳速度加倍。':hp.dataset.t}if(B.body)banner(B.body.yh?'半妖現身,親自殺入妖群!':'掌門親自守門,拳打腳踢!');else{banner('拖曳相同單位合成進化');summon(true);for(let j=0;j<(B.E.freeS||0);j++)summon(true)}
+ show('battle');{const hp=$('#bHelp');if(!hp.dataset.t)hp.dataset.t=hp.textContent;hp.textContent=isFort()?'天外星械流:最前排上下相鄰的「盾」會連成電流護盾牆平攤傷害。上方是熱量條,攻擊會累積熱量,滿了過熱(傷害大增)後停機;熱量 40 以上可按「排熱」轉成全場傷害。點一下戰場上的妖怪可以掃描,掃描過的妖怪受到傷害提高。「AI 戰術」切換遠程單位優先攻擊的目標。點掌門放「軌道打擊」。':isWY()?'萬妖流:小弟只是資源。把小弟拖到戰場上任一處放開=丟出去爆炸(小妖一般、石妖附帶石化、疾妖傷害最高、狐靈範圍大並灼燒,等級越高越痛);小妖、石妖被打死也會自爆。拖到掌門身上=血食,回山門與妖力。每 6 秒會有小妖自動投靠,召喚也比較便宜。點掌門放「妖王咆哮」,低血量的小妖會直接跪伏歸順。按「賜血點化」再點一隻小弟,花精血讓牠升級。妖氣滿時萬妖朝宗:小弟獻祭三成血量狂暴(傷害 +60%),陣前凝出妖氣法相,依場上小弟總等級轟擊敵人。':B.body&&B.body.yh?'妖化流:掌門以半妖之身站在陣前自動撕咬,最多擋住 2 隻妖怪,被擋住的妖怪會攻擊半妖;血量歸零會倒下 5 秒。半妖會自動追著最前面的妖怪換路。下方是妖身部位的招式(角、翼、尾、爪,要先在「血脈返祖」長出部位),以及化形大招;點掌門施放「妖化」。擊殺妖怪會吞噬回血。':B.body?'體修:掌門站在山門前自動出拳,最多擋住 2 隻妖怪。下方三個圖示是靈氣招式:👊崩山拳、🌀踏地、🛡️金身;點一下掌門施放「霸體」,出拳速度加倍。':hp.dataset.t;battleHelp(true)}if(B.body)banner(B.body.yh?'半妖現身,親自殺入妖群!':'掌門親自守門,拳打腳踢!');else{banner('拖曳相同單位合成進化');summon(true);for(let j=0;j<(B.E.freeS||0);j++)summon(true)}
 }
 let BODYM=.28;const isBodyB=()=>S.path==='xian'&&S.branch==='body';
 const BODYSK=[['崩山拳',20,'對前方範圍造成 7 倍重擊'],['踏地',25,'震退周圍妖怪並造成傷害'],['金身',35,'6 秒內山門不受傷,出拳傷害 +60%']];
@@ -2867,7 +2876,8 @@ function loop(ts){
  requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  gardenTick(ts/1000);
  if(!B||cur!=='battle')return;
- for(let s=0;s<B.spd;s++)update(dt);
+ if(B.hold&&$('#modal').classList.contains('hidden'))B.hold=false;
+ if(!B.hold)for(let s=0;s<B.spd;s++)update(dt);
  fitCv();render();hud();
 }
 function pos(ev){const r=cv.getBoundingClientRect();if(document.body.classList.contains('rot'))return{x:(ev.clientY-r.top)*W/r.height,y:(r.right-ev.clientX)*H/r.width};return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height}}
@@ -2969,6 +2979,7 @@ document.addEventListener('click',ev=>{
  else if(b.id==='btnSpeed'&&B){B.spd={1:2,2:4,4:8,8:1}[B.spd]||1;b.textContent='速度 ×'+B.spd;try{localStorage.setItem('lingji-spd',String(B.spd))}catch(e){}}
  else if(b.id==='btnSnd'){const o=SND.toggle();b.textContent=o?'🔊':'🔇'}
  else if(b.id==='btnAutoSk'&&B){B.autoSk=!B.autoSk;b.textContent='自動技能:'+(B.autoSk?'開':'關');b.classList.toggle('primary',B.autoSk);try{localStorage.setItem('lingji-autosk',B.autoSk?'on':'off')}catch(e){}}
+ else if(b.id==='btnHelp'&&B)battleHelp(false);
  else if(b.id==='btnQuit'&&B&&B.state!=='done')twoStep(b,'確定撤退?',()=>finish(false));
  else if(b.id==='btnSlots'||b.id==='btnSlots2'||b.id==='btnSlots3')slotModal();
  else if(d.slot!=null)switchSlot(+d.slot);
