@@ -1649,7 +1649,7 @@ function cbHtml(){const z=cbz(),lv=cbLv(),ww=S.branch==='wuwei';if(!ww)return `<
 function capyHtml(){
  const pet=S.beasts.find(b=>b.k===6);
  if(pet){const ww=S.branch==='wuwei',L=(ic,t,on)=>`<li style="opacity:${on?1:.45}"><span class="si">${ic}</span>${t}${on?'':' <span class="small">(無為流限定)</span>'}</li>`;
-  return `<div class="sec">神獸・溫泉</div><div class="shrine"><div class="shL"><div class="pool"><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><img src="assets/unit_beast_capybara.png" alt="澹然水豚"><div class="water"></div></div>
+  return `<div class="sec">神獸・溫泉</div><div class="shrine"><div class="shL"><div class="pool"><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><img src="${ART.u6}" alt="澹然水豚"><div class="water"></div></div>
   <div class="shN">澹然水豚 <span class="root" style="background:#e2b04a;color:#1a1208">神獸</span></div><p class="small" style="margin:6px 0 0;line-height:1.6">來歷不明的神獸。翻遍古籍,找不到任何同類的記載,整個世界似乎只剩牠一隻。宗門裡流傳著一個說法:牠是祖師當年養的靈獸,三百年來一直在後山泡溫泉。</p></div>
   <div class="shR"><p class="shQ">「水溫剛好,柚子也剛好。」</p><p class="small" style="margin:0 0 10px">牠整天泡在宗門後山的溫泉裡,頭上頂著一顆柚子,什麼都不急。${ww?'無為流掌門出戰時,牠會慢慢跟上,陪在身邊。':'只有無為流的掌門出戰時,牠才會跟著上陣。'}</p>
   <ul class="shE">${L('⚡','全場攻速 +15%',ww)}${L('🛡️','每場替山門擋下 1 次攻擊',ww)}${L('♨️','每波結束,山門回復 2',ww)}${L('💤','每 48 秒午睡 8 秒,掌門會停手陪牠',ww)}${L('🌿','靈獸園產出 +10%',true)}</ul>
@@ -3181,6 +3181,9 @@ cv.addEventListener('pointermove',ev=>{if(B&&B.drag){const p=pos(ev);B.drag.x=p.
 cv.addEventListener('pointerup',ev=>{if(B&&B.drag)drop(pos(ev))});
 cv.addEventListener('pointercancel',()=>{if(B)B.drag=null});
 document.fonts&&document.fonts.ready.then(()=>{BGS={};if(cur==='hub')drawPortrait()});
+// 卡皮巴拉每日一換:把圖放進 assets/capy/ 並列在 CAPYS
+const CAPYS=['assets/unit_beast_capybara.png','assets/capy/capy_1.png','assets/capy/capy_2.png','assets/capy/capy_3.png','assets/capy/capy_4.png','assets/capy/capy_5.png','assets/capy/capy_6.png','assets/capy/capy_7.png','assets/capy/capy_8.png','assets/capy/capy_9.png','assets/capy/capy_10.png'];
+{const d=new Date(),n=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);ART.u6=CAPYS[n%CAPYS.length]}
 for(const [k,src] of Object.entries(ART)){const im=new Image();im.onload=()=>{IMG[k]=im;BGS={};if(cur==='hub')drawPortrait();if(cur==='start')renderStart()};im.src=src}
 show(S.path?'hub':'start');
 requestAnimationFrame(loop);
