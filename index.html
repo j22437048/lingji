@@ -1424,22 +1424,25 @@ function capyDraw(c,t){const b=T,Wd=720,Hd=960;c.clearRect(0,0,Wd,Hd);
 
 // 推演天命
 const ELN={5:'木',0:'火',4:'土',7:'金',1:'水'};
-function fateTrial(){const t=S.tier;T={type:'fate',round:0,rounds:Math.min(6,3+Math.floor(t/3)),TL:Math.round(8*ease(t)*hard(t)*10)/10,left:0,seq:[],pos:0,miss:0,fx:[],decoy:t>=6,shake:0};fateRound();
- trialShell('推演天命','以五行相生推演天命,看穿天機的流轉。','<div id="fateBtns" class="row" style="margin:0;flex:1"></div>',
-  ['五行相生的順序:<b>木 → 火 → 土 → 金 → 水 → 木</b>。','每回合會指定一個<b>起點</b>(畫面上發光的那一個),從起點開始依相生順序點完五個。',`共 <b>${T.rounds} 回合</b>,每回合限時 <b>${T.TL} 秒</b>,境界越高越短。點錯會扣 1.5 秒。`,T.decoy?'暗紅色按鈕是<b>相剋幻象</b>,點了算錯。':'第 7 階以後會出現相剋幻象干擾。','全部回合完成就能突破;點錯越少評價越好。','任何一回合超時就失敗,修為倒退 30%,並需要調息 10 分鐘。'])}
-function fateRound(){const b=T;b.round++;b.left=b.TL;const s=Math.random()*5|0;b.seq=[0,1,2,3,4].map(i=>EL5[(s+i)%5]);b.pos=0;b.opts=EL5.slice().sort(()=>Math.random()-.5).map(k=>({k,fake:false}));if(b.decoy)b.opts.splice(Math.random()*6|0,0,{k:EL5[Math.random()*5|0],fake:true})}
+function fateTrial(){const t=S.tier,lv=t<=2?0:t<=5?1:2;T={type:'fate',round:0,lv,rounds:lv+1,TL:Math.round(14*ease(t)*hard(t)*10)/10,left:0,seq:[],pos:0,miss:0,fx:[],decoy:t>=6,shake:0,mode:'sheng',wp:EL5.slice()};fateRound();
+ const rule=lv===0?'本階考<b>相生</b>。':lv===1?'本階考<b>相剋</b>。':'本階<b>相生、相剋混合出題</b>,每回合看畫面上方寫的是哪一種。';
+ trialShell('推演天命','以五行生剋推演天命,看穿天機的流轉。','<div id="fateBtns" class="row" style="margin:0;flex:1"></div>',
+  ['五行相生:<b>木 → 火 → 土 → 金 → 水 → 木</b>(木生火、火生土……)。','五行相剋:<b>木 → 土 → 水 → 火 → 金 → 木</b>(木剋土、土剋水……)。',rule,'每回合會指定一個<b>起點</b>(圓盤上發光的那一個),從起點開始依規則點完五個。圓盤的位置每回合都會打亂,要靠自己記住順序。',`共 <b>${T.rounds} 回合</b>,每回合限時 <b>${T.TL} 秒</b>。點錯會扣 1.5 秒。`,T.decoy?'暗紅色按鈕是<b>幻象</b>,點了算錯。':'第 7 階以後會出現幻象干擾。','全部回合完成就能突破;點錯越少評價越好。','任何一回合超時就失敗,修為倒退 30%,並需要調息 10 分鐘。'])}
+function fateRound(){const b=T;b.round++;b.left=b.TL;b.mode=b.lv===0?'sheng':b.lv===1?'ke':(Math.random()<.5?'sheng':'ke');const st=b.mode==='ke'?2:1,s=Math.random()*5|0;b.seq=[0,1,2,3,4].map(i=>EL5[(s+i*st)%5]);b.pos=0;
+ let wp;do{wp=EL5.slice().sort(()=>Math.random()-.5)}while(wp.every((k,i)=>k===EL5[i]));b.wp=wp;
+ b.opts=EL5.slice().sort(()=>Math.random()-.5).map(k=>({k,fake:false}));if(b.decoy)b.opts.splice(Math.random()*6|0,0,{k:EL5[Math.random()*5|0],fake:true})}
 function fateBtns(){const el=$('#fateBtns');if(!el||!T)return;el.innerHTML=T.opts.map((o,i)=>`<button data-fb="${i}" style="min-width:64px;font-size:22px;font-weight:900;${o.fake?'background:#4a1a1a;border-color:#8a2a2a;':''}color:${kcol('tianji',o.k)}">${ELN[o.k]}</button>`).join('')}
 function fateClick(i){const b=T;if(!b||b.type!=='fate'||!b.started)return;const o=b.opts[i];if(!o)return;
  if(!o.fake&&o.k===b.seq[b.pos]){b.pos++;if(b.pos>=5){tfx('推演成功',600,120,'#ffe08a');if(b.round>=b.rounds)return trialEnd(true,b.miss===0?3:b.miss<=1?2:b.miss<=3?1:0);fateRound();fateBtns()}}
- else{b.miss++;b.left-=1.5;b.shake=.3;tfx(o.fake?'相剋幻象!':'五行錯亂',600,120,'#ff6a5a')}}
+ else{b.miss++;b.left-=1.5;b.shake=.3;tfx(o.fake?'幻象!':'五行錯亂',600,120,'#ff6a5a')}}
 function fateUpd(dt){const b=T;for(const f of b.fx)f.l-=dt*.9;b.fx=b.fx.filter(f=>f.l>0);b.shake=Math.max(0,b.shake-dt);b.left-=dt;if(b.left<=0)return trialEnd(false,0,'時間到,天機紊亂,推演失敗。')}
 function fateDraw(c,t){const b=T,Wd=720,Hd=960;c.clearRect(0,0,Wd,Hd);const g=c.createRadialGradient(360,440,40,360,440,600);g.addColorStop(0,'#1d1a33');g.addColorStop(1,'#0a0a14');c.fillStyle=g;c.fillRect(0,0,Wd,Hd);
  c.save();if(b.shake>0)c.translate((Math.random()-.5)*14,0);
- const cx=360,cy=460,R=230;EL5.forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/5,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R,done=b.seq.slice(0,b.pos).includes(k),isStart=k===b.seq[0];
+ const cx=360,cy=460,R=230;(b.wp||EL5).forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/5,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R,done=b.seq.slice(0,b.pos).includes(k),isStart=k===b.seq[0];
   c.fillStyle=done?kcol('tianji',k):'rgba(255,255,255,.08)';c.beginPath();c.arc(x,y,66,0,7);c.fill();c.strokeStyle=isStart?'#ffe08a':kcol('tianji',k);c.lineWidth=isStart?7:3;c.stroke();
   c.fillStyle=done?'#14100c':kcol('tianji',k);c.font='900 60px "Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';c.fillText(ELN[k],x,y+3)});
- c.strokeStyle='rgba(255,224,138,.6)';c.lineWidth=4;c.beginPath();b.seq.slice(0,b.pos).forEach((k,i)=>{const j=EL5.indexOf(k),a=-Math.PI/2+j*2*Math.PI/5,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.restore();
- c.fillStyle='#efe8d8';c.font='700 30px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='top';c.fillText(`第 ${b.round} / ${b.rounds} 回合 ・ 起點:${ELN[b.seq[0]]}`,360,40);
+ c.strokeStyle='rgba(255,224,138,.6)';c.lineWidth=4;c.beginPath();b.seq.slice(0,b.pos).forEach((k,i)=>{const j=(b.wp||EL5).indexOf(k),a=-Math.PI/2+j*2*Math.PI/5,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.restore();
+ c.fillStyle='#efe8d8';c.font='700 30px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='top';c.fillText(`第 ${b.round} / ${b.rounds} 回合 ・ ${b.mode==='ke'?'相剋':'相生'} ・ 起點:${ELN[b.seq[0]]}`,360,40);
  c.fillStyle='rgba(0,0,0,.6)';c.fillRect(30,880,660,24);c.fillStyle=b.left<2?'#d9452b':'#c9b8ff';c.fillRect(30,880,660*Math.max(0,b.left/b.TL),24);
  drawFx(c)}
 
@@ -2750,7 +2753,8 @@ function sceneSVG(id){const [a,b,g,lab]=SCN[id]||SCN.page;return `<defs><linearG
  <g fill="#e2b04a">${[[10,10],[630,10],[10,290],[630,290]].map(([x,y])=>`<rect x="${x-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${x} ${y})"/>`).join('')}</g>
  <rect x="540" y="236" width="70" height="34" fill="#c0302a"/><text x="575" y="259" text-anchor="middle" font-family="Noto Serif TC,serif" font-size="17" fill="#fff3e0">${lab}</text>`}
 const SART=new Proxy({},{get:(_,k)=>sceneSVG(k)});
-function storyArt(id){return `<div class="sart"><svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SART[id]||SART.page}</svg><img src="assets/story_${id}.png" alt="" onerror="this.remove()"></div>`}
+let SPICK={};
+function storyArt(id){return `<div class="sart"><svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SART[id]||SART.page}</svg><img src="assets/story/story_${id}_${SPICK[id]||(SPICK[id]=1+(Math.random()*3|0))}.jpg" alt="" onerror="this.remove()"></div>`}
 const PROLOG=[
  {art:'ancient',t:'上古',x:'很久很久以前,人間曾被凶獸與古神支配。吞火的、帶疫的、九首的、掌管晝夜的……牠們所到之處,生靈塗炭。<br>一群先人以莫大的代價,把牠們一一封進天地間的秘境。這道封印完整而強大,但再強的封印,也會隨歲月慢慢消磨。'},
  {art:'keeper',t:'守印人',x:'先人留下了一個宗門:靈機宗。它世世代代的使命,就是守護並加固封印。<br>開山祖師把一切寫成一本典籍,《靈機錄》。書裡記載著五條修行之道,也記載著最重要的東西:加固封印之法。'},
@@ -2772,7 +2776,7 @@ const ENDING=[
  {art:'end',t:'補上縫線',x:'你照著祖師的字跡,在後山的封印陣前結印。古老的陣紋一圈圈亮起,鬆動的封印重新收緊。<br>宗門地底傳來久違的水聲:靈脈,不必再被抽走了。'},
  {art:'night',t:'那一夜',x:'秘境深處,有一隻巨大的眼睛緩緩睜開。晝與夜在你眼前倒轉,你看見了三百年前的那一夜:<br>祖師獨自站在燃燒的山門前,九尾擋在他身前,六條尾巴化為狐火。天外,一顆星辰劃破夜空。<br>它不是墜落。它在追著什麼。'},
  {art:'end',t:'第一章・完',x:'靈機宗重振,弟子們陸續回到山門。<br>但天外裂隙,至今仍未癒合。<br><span class="small">之後仍可繼續挑戰鎮妖塔、秘境與更高的境界。</span>'}];
-function storyShow(pages,done,i=0){const p=pages[i],last=i===pages.length-1;
+function storyShow(pages,done,i=0){if(i===0)SPICK={};const p=pages[i],last=i===pages.length-1;
  openModal(`<div class="story">${storyArt(p.art)}<h2>${p.t}</h2><p class="stx">${p.x}</p>${p.by?`<p class="small sby">${p.by}</p>`:''}<div class="row" style="justify-content:space-between;align-items:center"><span class="small">${i+1} / ${pages.length}</span><span>${pages.length>1&&!last?'<button data-act="skip">略過</button> ':''}<button class="primary" data-act="nx">${last?'收起':'下一頁'}</button></span></div></div>`,
   {nx:()=>{if(last){done&&done()}else storyShow(pages,done,i+1)},skip:()=>{done&&done()}});$('#mbox').classList.add('wide')}
 function storyWhenFree(fn){const iv=setInterval(()=>{if(cur!=='battle'&&$('#modal').classList.contains('hidden')){clearInterval(iv);fn()}},400)}
@@ -2794,7 +2798,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-Q';
+const APPV='1129-S';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
