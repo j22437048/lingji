@@ -32,6 +32,14 @@ p{margin:6px 0}
 .icons{display:flex;gap:4px;background:#0a1214;border-radius:10px;padding:6px;justify-content:space-around}
 .icons canvas{width:64px;height:64px}
 .pcard button{margin-top:auto}
+.pinfoBtn{margin-top:auto!important}.pinfoBtn+button{margin-top:8px!important}
+@media(min-width:1000px){.paths{grid-template-columns:repeat(4,1fr)}}
+.pinfo h2{margin:0 0 4px}.pinfo h2 small{font-size:15px;color:var(--gold);margin-left:10px;font-weight:700}
+.pinfo .pisec{margin:8px 0 0}.pinfo .picols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}@media(max-width:640px){.pinfo .picols{grid-template-columns:1fr}}.pinfo .pisec>b{color:var(--gold)}.pinfo ul{margin:4px 0 0;padding-left:22px}.pinfo li{margin:2px 0}
+.pinfo .pibr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.pinfo .pibr>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.pinfo .pibr>div>b{font-size:18px}.pinfo .pihid{margin:6px 0 0;opacity:.8;font-style:italic}
+@media(max-width:640px){.pinfo .pibr{grid-template-columns:1fr}}
+
 button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--gold)}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -1174,12 +1182,47 @@ function fitUI(){const rot=document.body.classList.contains('rot');UIZ=rot?1:Mat
 addEventListener('resize',()=>setTimeout(fitUI,0));addEventListener('orientationchange',()=>setTimeout(fitBattle,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fitBattle,50));setInterval(()=>{if(cur==='battle')fitBattle()},1000);
 try{new MutationObserver(()=>fitBattle()).observe(document.getElementById('skills'),{childList:true})}catch(e){}
 function show(id){cur=id;setTimeout(applyRot,0);setTimeout(fitUI,5);if(id==='battle')SND.play(B&&B.mys?'mys':(B&&B.t===0&&!B.kind?'forest':'battle'));else SND.play('hub');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#stones').textContent=S.stones;if(id==='hub')renderHub();if(id==='start')renderStart();window.scrollTo(0,0);if(!S.prolog&&(id==='start'||id==='hub')&&!window._prQ){window._prQ=1;storyWhenFree(()=>{window._prQ=0;if(S.prolog)return;S.prolog=1;persist();storyShow(PROLOG,()=>{})})}}
+const PINFO={
+ beast:{tag:'養成收集・穩紮穩打',fit:'喜歡養寵物、收集圖鑑、慢慢把隊伍養強的玩家',
+  play:['召喚靈獸上合成盤,同種同級拖在一起就會進化','兩種不同的 5 級靈獸可以融合成「祥瑞麒麟」','靈獸會長大,越養越強'],
+  unit:['畢方:範圍傷害','夫諸:緩速','夔:連鎖閃電','旋龜:擊退、守護山門','鳴蛇:劇毒持續傷害','開局從中挑 3 隻結契'],
+  hero:'獸吼:全體單位攻速 +50%',
+  sys:['靈獸園:培養靈獸、擴建園地、收集稀有靈獸','神獸園:與上古神獸結緣,守護宗門'],
+  br:[['獸王流','少而精,與本命靈獸締結契約','掌門親自「獸化」上陣,傷害 ×4 的範圍攻擊'],['萬獸流','以量取勝,同種單位越多越強','進化時有機會連升兩級;「萬獸奔騰」免費召喚']],
+  hid:'隱藏流派:據說有人在後山溫泉邊,遇見過什麼……'},
+ xian:{tag:'正統修仙・法寶成長',fit:'喜歡修仙小說、想體驗測靈根與本命法寶的玩家',
+  play:['以桃木劍起步,火、冰、雷三種劍符','三種 5 級劍符融合成「太極桃木劍」','第 3 階「測靈根」:天、異、雙、三、雜靈根,影響修煉速度'],
+  unit:['火符桃木劍','冰符桃木劍','雷符桃木劍'],
+  hero:'劍氣斬:對最前方的妖怪造成 8 倍傷害',
+  sys:['本命法寶:飛劍、紫金葫蘆、寒玉鏡、掌天印、鎮魂鐘五選一','靈根屬性與法寶相合時,法寶更強'],
+  br:[['本命器修','本命法寶當主力,五種法寶各有攻擊方式','洞府:每天以靈石溫養法寶,越養越強'],['丹道','本命法寶是丹爐,煉丹輔助、回復山門','煉丹房煉製戰鬥丹藥(會炸爐!)','擊敗秘境之主收集九種異火']],
+  hid:'隱藏流派:據說沒有靈根,也不是絕路……'},
+ mech:{tag:'裝備打造・刷寶',fit:'喜歡蒐集裝備、刷零件、搭配套裝的玩家',
+  play:['墨家機關術,用齒輪與銅木造出傀儡守門','三種 5 級傀儡融合成「天工神機」'],
+  unit:['火銃傀儡','冰弩傀儡','雷磁砲'],
+  hero:'連環砲擊:隨機轟擊 6 次,每次 3 倍傷害',
+  sys:['傀儡工坊:收集銅、銀、金、傳說零件','四個部位同品質可組成套裝,有額外加成'],
+  br:[['機關術流','墨家與魯班的傳承,重型傀儡扛傷害','陷阱與機關陣守城;「千機陣」擊退全場'],['天外星械流','研究三百年前從天外墜落的星艦','修復星艦六個區塊,解鎖能量光束、護盾、無人機']]},
+ tianji:{tag:'運氣與策略・變化最多',fit:'喜歡賭一把的刺激感,或喜歡排陣、算相生相剋的玩家',
+  play:['以靈符作戰,能預知下一波妖潮','火、水、雷三種 5 級靈符融合成「陰陽玉」'],
+  unit:['火靈符','水靈符','雷靈符'],
+  hero:'卜卦:隨機得到靈氣、全場減速或全體攻速提升',
+  sys:['紫微星盤:收集星砂點亮十四主星','湊齊北斗、南斗或中天一整組,有大加成'],
+  br:[['氣運流','高風險高報酬,每波開始抽一支籤','香火廟堂:供奉八位神明(土地公、媽祖、關公……),戰鬥中「顯靈」','收集六十甲子籤、招財寶物;運勢條衝到頂就「鴻運當頭」'],['陰陽流','驅使金木水火土五行靈將','相生排列互相加成,相剋傷害加倍;陰時陽時輪轉','符籙堂畫符、與天將式神締結契約']]}};
+function pinfoModal(k){const p=PATHS[k],I=PINFO[k];if(!I)return;const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ openModal(`<div class="pinfo"><h2>${p.n}<small>${I.tag}</small></h2><p class="small" style="margin:0 0 6px">${p.d}</p>
+ <div class="pisec"><b>▍玩法重點</b>${ul(I.play)}</div>
+ <div class="picols"><div class="pisec"><b>▍作戰單位</b>${ul(I.unit)}</div><div><div class="pisec"><b>▍掌門技能</b>${ul([I.hero])}</div><div class="pisec"><b>▍專屬系統</b>${ul(I.sys)}</div></div></div>
+ <div class="pisec"><b>▍第 3 階分支(二選一)</b><div class="pibr">${I.br.map(([n,...a])=>`<div><b>${n}</b>${ul(a)}</div>`).join('')}</div>${I.hid?`<p class="small pihid">？ ${I.hid}</p>`:''}</div>
+ <div class="picols"><div class="pisec"><b>▍境界</b><p class="small" style="margin:4px 0 0">${p.ranks.slice(0,6).join(' → ')} → ⋯⋯ → ${p.ranks[p.ranks.length-1]}</p></div><div class="pisec"><b>▍適合</b>${ul([I.fit])}</div></div>
+ <p class="small" style="opacity:.75">每條道都有:主線地圖、鎮妖塔、秘境、功法天賦、宗門弟子。</p>
+ <div class="row"><button class="primary" data-path="${k}">修${p.n}</button><button data-act="x">再看看</button></div></div>`,{x:()=>{}});const mb=$('#mbox');mb.classList.add('wide');mb.scrollTop=0;setTimeout(()=>mb.scrollTop=0,30)}
 function renderStart(){document.querySelectorAll('[data-gd]').forEach(b=>b.classList.toggle('primary',(S.gender||'m')===b.dataset.gd));
  $('#pathCards').innerHTML=Object.entries(PATHS).filter(([k])=>k!=='yao').map(([k,p])=>`<div class="pcard"><div class="icons" data-p="${k}"></div><h3>${p.n}</h3><p>${p.d}</p>
-  <p class="small">單位:${k==='beast'?'赤焰狐、霜牙狼、雷翼鷹、玄甲龜、青鱗蛇,開局結契其中 3 隻':p.kinds.slice(0,3).map(x=>x[0]).join('、')},融合可得「${p.fusion}」</p>
+  <p class="small">單位:${k==='beast'?'畢方、夫諸、夔、旋龜、鳴蛇,開局結契其中 3 隻':p.kinds.slice(0,3).map(x=>x[0]).join('、')},融合可得「${p.fusion}」</p>
   <p class="small">境界:${p.ranks.slice(0,4).join(' → ')} → ⋯⋯</p>
   <p class="small">第 3 階分支:${p.br.map(b=>BRANCH[b].n).join(' 或 ')}</p>
-  <button class="primary" data-path="${k}">修${p.n}</button></div>`).join('');
+  <button class="pinfoBtn" data-pinfo="${k}">📖 詳細介紹</button><button class="primary" data-path="${k}">修${p.n}</button></div>`).join('');
  document.querySelectorAll('.icons').forEach(el=>{for(const k of el.dataset.p==='beast'?[0,4,5,3]:[0,1,2,3]){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const c=cv.getContext('2d');c.scale(2,2);drawUnit(c,30,36,el.dataset.p,k,k===3?5:2,.95,k);el.appendChild(cv)}});
 }
 function unitArt(p,k){return (p==='tianji'&&S.branch==='yinyang'&&k<2&&IMG['utg'+k])||IMG[({beast:'u',xian:fbNow()&&fbNow()!=='sword'?'__':'ux',tianji:'ut',mech:S.branch==='fort'?'us':'um',yao:'uy'})[p]+k]}
@@ -1648,7 +1691,7 @@ function devModal(){
  ${row('靈根',sel('dvRoot',[['','(未測)']].concat(Object.keys(ROOTT).map(k=>[k,ROOTT[k].n])),S.root&&S.root.t))}
  ${row('本命法寶',sel('dvFb',[['','(無)']].concat(Object.keys(FABAO).map(k=>[k,FABAO[k].n])),S.fabao))}
  <div class="row"><button class="primary" data-act="apply">套用</button></div>
- <div class="row" style="flex-wrap:wrap"><button data-act="rich">靈石 +10000</button><button data-act="pts">功法點 +20</button><button data-act="mats">材料各 +100</button><button data-act="allb">取得全部靈獸</button><button data-act="parts">零件大禮包</button><button data-act="sand">星砂 +500</button><button data-act="ling">符靈 +500</button><button data-act="xiang">香火 +500</button><button data-act="blood">精血・妖魂 +500</button><button data-act="fox">九尾妖狐現身(測墮妖)</button><button data-act="scrap">星骸 +500</button><button data-act="wyall">萬妖流全收服+妖將</button><button data-act="ctall">妖王全部求饒(測妖契)</button><button data-act="prolog">播放序章</button><button data-act="pgall">奪回全部書頁</button><button data-act="ending">播放結局</button><button data-act="ybgod">九血脈全醒</button><button data-act="lkall">籤與寶物全拿</button><button data-act="tgall">取得八天將</button><button data-act="capyv">水豚來訪</button><button data-act="capyp">水豚成為夥伴</button><button data-act="open">開放全部關卡</button><button data-act="full">修為圓滿(可突破)</button><button data-act="retest">重新測靈根</button><button data-act="noroot">測靈根(必出無靈根)</button><button data-act="ladder">天梯試煉</button><button data-act="fires">異火全收集(九種)</button><button data-act="herbs">藥材 +100、丹藥各 +10</button><button data-act="mysg">出現秘境入口</button><button data-act="close">關閉</button></div>`,{
+ <div class="row" style="flex-wrap:wrap"><button data-act="rich">靈石 +10000</button><button data-act="pts">功法點 +20</button><button data-act="mats">材料各 +100</button><button data-act="allb">取得全部靈獸</button><button data-act="parts">零件大禮包</button><button data-act="sand">星砂 +500</button><button data-act="ling">符靈 +500</button><button data-act="xiang">香火 +500</button><button data-act="blood">精血・妖魂 +500</button><button data-act="fox">九尾妖狐現身(測墮妖)</button><button data-act="scrap">星骸 +500</button><button data-act="wyall">萬妖流全收服+妖將</button><button data-act="ctall">妖王全部求饒(測妖契)</button><button data-act="prolog">播放序章</button><button data-act="pgall">奪回全部書頁</button><button data-act="ending">播放結局</button><button data-act="ybgod">九血脈全醒</button><button data-act="lkall">籤與寶物全拿</button><button data-act="lkgod" style="border-color:#ffd76a;color:#ffd76a">⛩ 神明全開</button><button data-act="tgall">取得八天將</button><button data-act="capyv">水豚來訪</button><button data-act="capyp">水豚成為夥伴</button><button data-act="open">開放全部關卡</button><button data-act="full">修為圓滿(可突破)</button><button data-act="retest">重新測靈根</button><button data-act="noroot">測靈根(必出無靈根)</button><button data-act="ladder">天梯試煉</button><button data-act="fires">異火全收集(九種)</button><button data-act="herbs">藥材 +100、丹藥各 +10</button><button data-act="mysg">出現秘境入口</button><button data-act="close">關閉</button></div>`,{
   close:renderHub,
   rich:()=>{S.stones+=10000;persist();renderHub();toast('靈石 +10000')},
   capyv:()=>{S.capy={until:now()+2*3.6e6,acts:3};S.capySeen=true;persist();renderHub();toast('水豚來靈獸園泡溫泉了(待 2 小時)')},
@@ -1663,6 +1706,7 @@ function devModal(){
   blood:()=>{const z=yb();z.blood+=500;z.soul+=500;persist();renderHub();toast('精血、妖魂 +500')},
   ybgod:()=>{const z=yb();BLD.forEach(b=>{z.own[b.id]=z.own[b.id]||{p:0}});if(!z.main)z.main='qiongqi';persist();renderHub();toast('九條上古血脈全部覺醒')},
   xiang:()=>{lk().xiang+=500;persist();renderHub();toast('香火 +500')},
+  lkgod:()=>{if(S.path!=='tianji'||S.branch!=='luck'){S.path='tianji';S.branch='luck';if(S.tier<2){S.tier=2;S.sub=0;S.exp=0}}const z=lk();GODS.forEach(g=>{z.own[g.id]=z.own[g.id]||{lv:1}});if(!z.team.length)z.team=['tudi','guangong'];z.xiang+=3000;for(let i=0;i<60;i++)z.lots[i]=z.lots[i]||1;TRS.forEach(x=>z.tr[x.id]=Math.max(1,z.tr[x.id]||0));tab='lk';persist();closeModal();renderHub();toast('已切到天機道・氣運流:八位神明入廟、香火 +3000、六十籤與寶物到手')},
   lkall:()=>{const z=lk();for(let i=0;i<60;i++)z.lots[i]=z.lots[i]||1;TRS.forEach(x=>z.tr[x.id]=Math.max(1,z.tr[x.id]||0));persist();renderHub();toast('六十籤與寶物到手')},
   ling:()=>{sg().ling+=500;persist();renderHub();toast('符靈 +500')},
   tgall:()=>{const z=sg();TJG.forEach(g=>{z.own[g.id]=z.own[g.id]||{lv:1}});if(!z.team.length)z.team=['tengshe','tianhou'];persist();renderHub();toast('八天將到齊')},
@@ -2541,8 +2585,8 @@ function lkSkill(j){const b=B,x=b&&b.lg&&b.lg[j];if(!x||x.cd>0||b.state==='done'
   case 'santaizi':b.buf.s=6*du*m;b.buf.sa=.8;break}
  banner(`${big?'大顯靈!':'顯靈'}・${g.n}「${g.sn}」`);if(big){b.shake=.4;lkLuck(10)}}
 function lkDrop(b,win,ups){if(!isLK())return;const z=lk();if(b.bonusSt){S.stones+=b.bonusSt;ups.push(`財運進帳:靈石 +${b.bonusSt}`)}if(!win)return;
- let n=(2+b.t)*(b.boss?3:1)*(b.cfg&&b.cfg.elite?2:1)*(b.mys?3:1);if(b.kind==='tower')n=2+Math.floor((b.cfg.floor||0)/8)*(b.boss?3:1);z.xiang+=n;ups.push(`香火 +${n}`);
- const nl=1+(b.boss||(b.cfg&&b.cfg.elite)?1:0);for(let q=0;q<nl;q++){const i=Math.random()*60|0,had=z.lots[i]||0;if(had<3){z.lots[i]=had+1;ups.push(`求得<b style="color:${LGC[lotG(i)]}">${lotName(i)}(${LGN[lotG(i)]})</b>${had?' 升為 Lv'+(had+1):''}`)}else{z.xiang+=10;ups.push('籤已滿級,化為香火 +10')}}
+ let n=(2+b.t)*(b.boss?3:1)*(b.cfg&&b.cfg.elite?2:1)*(b.mys?3:1);if(b.kind==='tower')n=2+Math.floor((b.cfg.floor||0)/8)*(b.boss?3:1);n*=2;z.xiang+=n;ups.push(`香火 +${n}`);
+ const nl=1+(b.boss||(b.cfg&&b.cfg.elite)?1:0);for(let q=0;q<nl;q++){const cand=[...Array(60).keys()].filter(k=>(z.lots[k]||0)<3);if(!cand.length){z.xiang+=20;ups.push('六十籤皆已滿級,化為香火 +20');continue}const i=cand[Math.random()*cand.length|0],had=z.lots[i]||0;if(had<3){z.lots[i]=had+1;ups.push(`求得<b style="color:${LGC[lotG(i)]}">${lotName(i)}(${LGN[lotG(i)]})</b>${had?' 升為 Lv'+(had+1):''}`)}else{z.xiang+=10;ups.push('籤已滿級,化為香火 +10')}}
  if(b.boss&&Math.random()<.15)gainTr(ups)}
 function lkAct(a){const z=lk(),[op,id]=a.split(':'),o=z.own[id];
  if(op==='start'){if(Object.keys(z.own).length)return;z.own[id]={lv:1};z.team=[id];SND.fx('evolve');toast(`開始供奉${GDI[id].n}`)}
@@ -2836,7 +2880,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-Z6';
+const APPV='1129-Z9';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3343,6 +3387,7 @@ function drop(p){
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.act){const f=M[d.act];closeModal();f&&f();return}
+ if(d.pinfo){pinfoModal(d.pinfo);return}
  if(d.ld!=null){ladderGo(+d.ld);return}
  if(d.mt!=null){masterClick(+d.mt);return}
  if(d.tc!=null){if(T&&T.type==='beast')beastCmd(d.tc==='u'?'u':+d.tc);else thunderPress();return}
