@@ -1147,17 +1147,20 @@ function applyRot(){document.body.classList.toggle('rot',cur==='battle'&&rotWant
 const SND=(()=>{let on=true,cur=null,want='hub',unlocked=false;const BGM={},FX={},last={};
  try{if(localStorage.getItem('lingji-snd')==='off')on=false}catch(e){}
  const MV=.5,FV=.7,FXL=['summon','merge','evolve','fusion','kill','die','gate','skill','boss','win','lose'];
- function bgm(m){if(!BGM[m]){const a=new Audio('assets/bgm_'+m+'.mp3');a.loop=true;a.volume=0;a.preload='auto';a.bad=false;a.onerror=()=>{a.bad=true};BGM[m]=a}return BGM[m]}
+ const BGN={story:1,hub:5,yard:3,battle:7,forest:1,boss:5,mys:2},lastPick={};let curA=null;
+ function pick(m){const n=BGN[m]||0;if(!n)return null;let i=1+(Math.random()*n|0);if(n>1&&i===lastPick[m])i=i%n+1;lastPick[m]=i;return 'assets/bgm/'+m+'_'+i+'.mp3'}
+ function bgm(m){const src=pick(m);if(!src)return null;if(!BGM[src]){const a=new Audio(src);a.volume=0;a.preload='auto';a.bad=false;a.onerror=()=>{a.bad=true};BGM[src]=a}const a=BGM[src];a.loop=(BGN[m]||0)<=1||/battle_4\.mp3$/.test(src);a.onended=()=>{if(cur===m&&curA===a){cur=null;play(m)}};return a}
  function fade(a,to,ms,end){const from=a.volume,t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(st);else if(end)end()};st()}
- function play(m){want=m;if(!on||!unlocked)return;if(cur===m)return;const old=cur&&BGM[cur];cur=m;if(old)fade(old,0,900,()=>old.pause());
-  const a=bgm(m);if(a.bad)return;if(m!=='boss')a.currentTime=a.currentTime||0;a.play().then(()=>fade(a,MV,1200)).catch(()=>{})}
- function stop(){if(cur&&BGM[cur]){const a=BGM[cur];fade(a,0,600,()=>a.pause())}cur=null}
+ function play(m){want=m;if(!on||!unlocked)return;if(cur===m)return;const old=curA;cur=m;if(old)fade(old,0,900,()=>{if(old!==curA)old.pause()});
+  const a=bgm(m);curA=a;if(!a||a.bad)return;a.currentTime=0;a.play().then(()=>fade(a,MV,1200)).catch(()=>{})}
+ function stop(){if(curA){const a=curA;fade(a,0,600,()=>a.pause())}cur=null;curA=null}
+ let saved=null;function push(m){saved=want;play(m)}function pop(){if(saved!=null){const w=saved;saved=null;play(w)}}
  function fx(k){if(!on||!unlocked)return;const nw=performance.now();if(last[k]&&nw-last[k]<({kill:90,die:150}[k]||50))return;last[k]=nw;
   if(k==='win'||k==='lose')stop();let a=FX[k];if(!a){a=FX[k]=new Audio('assets/sfx_'+k+'.mp3');a.bad=false;a.onerror=()=>{a.bad=true}}if(a.bad)return;
   const c=a.cloneNode();c.volume=FV;c.play().catch(()=>{})}
  function unlock(){if(unlocked)return;unlocked=true;if(on)play(want)}
  function toggle(){on=!on;try{localStorage.setItem('lingji-snd',on?'on':'off')}catch(e){}if(on){cur=null;play(want)}else stop();return on}
- return{play,stop,fx,unlock,toggle,get on(){return on}}})();
+ return{play,stop,fx,unlock,toggle,push,pop,has:m=>!!BGN[m],get on(){return on}}})();
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>SND.unlock(),{capture:true}));
 let UIZ=1;
 function fitBattle(){const bt=document.getElementById('battle');if(!bt||cur!=='battle')return;const fr=bt.querySelector('.frame');const cs=getComputedStyle(bt),BW=bt.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0),BH=bt.clientHeight;const cw=Math.round(Math.max(68,Math.min(110,BW*.09)));bt.style.setProperty('--bcw',cw+'px');const sk=document.getElementById('skills'),hasL=!!(sk&&sk.children.length);bt.querySelector('.bleft').classList.toggle('none',!hasL);let w=BW-(hasL?2:1)*cw-(hasL?24:16),h=BH-8;if(w/h>W/H)w=h*W/H;else h=w*H/W;fr.style.setProperty('width',Math.floor(w)+'px','important');fr.style.setProperty('height',Math.floor(h)+'px','important');fr.style.setProperty('max-width','none','important');const c0=document.getElementById('cv');if(c0){c0.style.setProperty('width',Math.floor(w)-4+'px','important');c0.style.setProperty('height',Math.floor(h)-4+'px','important')}}
@@ -1169,7 +1172,7 @@ function fitUI(){const rot=document.body.classList.contains('rot');UIZ=rot?1:Mat
  const w=Math.max(320,(innerHeight-hh)/UIZ-150)*960/460;els.forEach(e=>e.style.width=`min(100%,${Math.round(w)}px)`)}
 addEventListener('resize',()=>setTimeout(fitUI,0));addEventListener('orientationchange',()=>setTimeout(fitBattle,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fitBattle,50));setInterval(()=>{if(cur==='battle')fitBattle()},1000);
 try{new MutationObserver(()=>fitBattle()).observe(document.getElementById('skills'),{childList:true})}catch(e){}
-function show(id){cur=id;setTimeout(applyRot,0);setTimeout(fitUI,5);if(id==='battle')SND.play('battle');else SND.play('hub');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#stones').textContent=S.stones;if(id==='hub')renderHub();if(id==='start')renderStart();window.scrollTo(0,0);if(!S.prolog&&(id==='start'||id==='hub')&&!window._prQ){window._prQ=1;storyWhenFree(()=>{window._prQ=0;if(S.prolog)return;S.prolog=1;persist();storyShow(PROLOG,()=>{})})}}
+function show(id){cur=id;setTimeout(applyRot,0);setTimeout(fitUI,5);if(id==='battle')SND.play(B&&B.mys?'mys':(B&&B.t===0&&!B.kind?'forest':'battle'));else SND.play('hub');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#stones').textContent=S.stones;if(id==='hub')renderHub();if(id==='start')renderStart();window.scrollTo(0,0);if(!S.prolog&&(id==='start'||id==='hub')&&!window._prQ){window._prQ=1;storyWhenFree(()=>{window._prQ=0;if(S.prolog)return;S.prolog=1;persist();storyShow(PROLOG,()=>{})})}}
 function renderStart(){document.querySelectorAll('[data-gd]').forEach(b=>b.classList.toggle('primary',(S.gender||'m')===b.dataset.gd));
  $('#pathCards').innerHTML=Object.entries(PATHS).filter(([k])=>k!=='yao').map(([k,p])=>`<div class="pcard"><div class="icons" data-p="${k}"></div><h3>${p.n}</h3><p>${p.d}</p>
   <p class="small">單位:${k==='beast'?'赤焰狐、霜牙狼、雷翼鷹、玄甲龜、青鱗蛇,開局結契其中 3 隻':p.kinds.slice(0,3).map(x=>x[0]).join('、')},融合可得「${p.fusion}」</p>
@@ -2789,7 +2792,7 @@ const ENDING=[
  {art:'end',t:'補上縫線',x:'你照著祖師的字跡,在後山的封印陣前結印。古老的陣紋一圈圈亮起,鬆動的封印重新收緊。<br>宗門地底傳來久違的水聲:靈脈,不必再被抽走了。'},
  {art:'night',t:'那一夜',x:'秘境深處,有一隻巨大的眼睛緩緩睜開。晝與夜在你眼前倒轉,你看見了三百年前的那一夜:<br>祖師獨自站在燃燒的山門前,九尾擋在他身前,六條尾巴化為狐火。天外,一顆星辰劃破夜空。<br>它不是墜落。它在追著什麼。'},
  {art:'end',t:'第一章・完',x:'靈機宗重振,弟子們陸續回到山門。<br>但天外裂隙,至今仍未癒合。<br><span class="small">之後仍可繼續挑戰鎮妖塔、秘境與更高的境界。</span>'}];
-function storyShow(pages,done,i=0){if(i===0)SPICK={};const p=pages[i],last=i===pages.length-1;
+function storyShow(pages,done,i=0){if(i===0){SPICK={};SND.push('story');const d0=done;done=()=>{SND.pop();d0&&d0()}}const p=pages[i],last=i===pages.length-1;
  openModal(`<div class="story">${storyArt(p.art)}<h2>${p.t}</h2><p class="stx">${p.x}</p>${p.by?`<p class="small sby">${p.by}</p>`:''}<div class="row" style="justify-content:space-between;align-items:center"><span class="small">${i+1} / ${pages.length}</span><span>${pages.length>1&&!last?'<button data-act="skip">略過</button> ':''}<button class="primary" data-act="nx">${last?'收起':'下一頁'}</button></span></div></div>`,
   {nx:()=>{if(last){done&&done()}else storyShow(pages,done,i+1)},skip:()=>{done&&done()}});$('#mbox').classList.add('wide')}
 function storyWhenFree(fn){const iv=setInterval(()=>{if(cur!=='battle'&&$('#modal').classList.contains('hidden')){clearInterval(iv);fn()}},400)}
@@ -2805,13 +2808,13 @@ function tabLore(){pagesSync();const n=pageN();
  for(let t=0;t<9;t++){const own=S.pages&&S.pages[t];h+=own?`<button class="lpg on" data-lore="p${t}"><b>第 ${t+1} 頁</b><span>${PAGEST[t].t}</span></button>`:`<div class="lpg"><b>第 ${t+1} 頁</b><span>被「${BOSS[t]}」奪走</span></div>`}
  h+='</div><div class="sec" style="margin-top:16px">妖王錄 · 守關妖王</div><div class="ldex">';for(let t=0;t<9;t++){const own=S.pages&&S.pages[t];h+=`<div><img src="${petSrc(t)}" alt="${BOSS[t]}" class="${own?'':'lock'}"><div><b>${own?BOSS[t]:'???'}</b></div><div class="q">${own?'「'+BOSSLINE[t]+'」':'尚未收服'}</div></div>`}
  h+='</div><div class="sec" style="margin-top:16px">妖王錄 · 秘境之主</div><div class="ldex">';for(let t=0;t<9;t++){const own=S.mk&&S.mk[t];h+=`<div><img src="${mpetSrc(t)}" alt="${MYSB[t]}" class="${own?'':'lock'}" style="${MPETN?'':'object-fit:contain;max-width:100%'}"><div><b>${own?MYSB[t]:'???'}</b></div><div class="q">${own?(MPETN?'「'+MPETL[t][2]+'」':'Q 版製作中'):'尚未擊敗'}</div></div>`}
- return h+'</div>'}
+ return h+'</div><div class="sec" style="margin-top:16px">音樂提供</div><div class="small" style="line-height:1.8">配樂取自 OpenTracks(原 DOVA-SYNDROME),感謝各位作曲者:<br><b>Noru</b>:霧深き森、秋声に消ゆ、静かに、忍び寄る、それは。<br><b>蒲鉾さちこ</b>:新しい朝、風に乗って／新緑芽吹く頃／不思議な森<br><b>Sharou</b>:神隠しの真相<br><b>MATSU</b>:露草<br><b>KK</b>:日曜の午後、昼下がり気分、orchestral_mission、全てを創造する者「Dominus Deus」<br><b>yuhei komatsu</b>:世界の端っこで<br><b>かずち</b>:マーブルコーヒー、基地出撃５分前、Devil Disaster<br><b>Yuyake Monster</b>:超頭脳バトル<br><b>FLASH☆BEAT</b>:Destiny、Thunderbolt、Runners High<br><b>MFP【Marron Fields Production】</b>:Mechanical Runner<br><b>まんぼう二等兵</b>:Will you still cry?<br><b>田中芳典</b>:急げ!!、追憶のプライベートアイ</div>'}
 function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')storyShow(ENDING,()=>{});else if(a[0]==='p')pageStory(+a.slice(1),()=>{})}
 
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-U';
+const APPV='1129-W';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -2974,7 +2977,7 @@ function megaPhase(en,g){const b=B;en.stg=g;en.v=mphPick(b.t,g);b.shake=Math.max
 function bossPhase(en,g){const b=B;en.stg=g;en.v=bphPick(b.t,g);b.shake=Math.max(b.shake,.7);SND.fx('boss');burst(en.x,en.y-en.r,g===2?'#ff3a3a':'#ffb46a',24);ring(en.x,en.y,90,g===2?'#ff3a3a':'#ffb46a');en.hf=.25;
  if(g===1){en.s*=1.2;en.acm=1.25;banner(BOSS[b.t]+'・狂化!')}
  else{en.hp=Math.min(en.max,en.hp+en.max*.08);en.s*=1.1;en.acm=1.5;b.bossAtk=1.2;banner(BOSS[b.t]+'・封印盡解!')}}
-function spawn(type){if(type!=='boss'&&afxHas('stone'))type='t';else if(type==='n'&&afxHas('arrow')&&Math.random()<.55)type='r';if(type==='boss'){SND.fx('boss');SND.play('boss');if(B.boss&&!B.mys&&B.kind!=='tower'&&!B.mega)B.bLine=5}if(type==='boss')setTimeout(()=>{const bs=B&&B.en.find(e=>e.type==='boss');if(bs)camFocus(Math.min(bs.x,W-120),360,1.12,1.6)},400);const b=B,d=ET[type],hp=20*DSC(b.i)*(1+.25*(b.wave-1))*d.h*(b.mys?1.7:1)*(afxHas('iron')?1.4:1)*(afxHas('swarm')?.8:1);
+function spawn(type){if(type!=='boss'&&afxHas('stone'))type='t';else if(type==='n'&&afxHas('arrow')&&Math.random()<.55)type='r';if(type==='boss'){SND.fx('boss');if(!B.mys)SND.play('boss');if(B.boss&&!B.mys&&B.kind!=='tower'&&!B.mega)B.bLine=5}if(type==='boss')setTimeout(()=>{const bs=B&&B.en.find(e=>e.type==='boss');if(bs)camFocus(Math.min(bs.x,W-120),360,1.12,1.6)},400);const b=B,d=ET[type],hp=20*DSC(b.i)*(1+.25*(b.wave-1))*d.h*(b.mys?1.7:1)*(afxHas('iron')?1.4:1)*(afxHas('swarm')?.8:1);
  const lt=b.lot||{};const hp2=hp*(lt.eHp||1);
  if(type==='boss'&&b.mega){const r=118,bot=RY[3]+24*RS[3]+6;b.en.push({stg:0,acm:1,v:mphPick(b.t,0),el:null,type,mega:true,ln:1,ac:1.5,x:W+90,y:bot-r*.85,hp:hp2*MGHP*(b.t>=5?(b.body?1.3:.85):1),max:hp2*MGHP*(b.t>=5?(b.body?1.3:.85):1),s:d.s*SPK*.8,r,q:d.q*3,w:999,c:MB[b.t].c,sl:0,sa:0,fr:0,ph:0,hf:0,dead:false});
   b.megaFx=3.4;b.shake=.8;SND.fx('boss');camFocus(W-160,300,1.08,2.4);return}
