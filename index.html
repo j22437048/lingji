@@ -32,6 +32,12 @@ p{margin:6px 0}
 .icons{display:flex;gap:4px;background:#0a1214;border-radius:10px;padding:6px;justify-content:space-around}
 .icons canvas{width:64px;height:64px}
 .pcard button{margin-top:auto}
+.foxcard{position:relative;padding-left:96px!important;min-height:96px}.foxcard img{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:80px;filter:drop-shadow(0 0 10px rgba(255,170,220,.5))}
+.foxmiss{display:flex;gap:16px;align-items:center}.foxmiss img{width:190px;max-width:38%;filter:drop-shadow(0 0 18px rgba(255,170,220,.45));animation:fmfade 1.4s ease-out}
+.foxmiss .fmn{opacity:.8;font-style:italic;margin:6px 0}.foxmiss .fmq{margin:8px 0}.foxmiss .fmq b{display:block;font-size:14px;color:#ff9ad0}.foxmiss .fmq.me b{color:var(--gold)}
+@keyframes fmfade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+@media(max-width:560px){.foxmiss{flex-direction:column}.foxmiss img{max-width:55%}}
+
 .pinfoBtn{margin-top:auto!important}.pinfoBtn+button{margin-top:8px!important}
 @media(min-width:1000px){.paths{grid-template-columns:repeat(4,1fr)}}
 .pinfo h2{margin:0 0 4px}.pinfo h2 small{font-size:15px;color:var(--gold);margin-left:10px;font-weight:700}
@@ -674,7 +680,7 @@ const ROLES={
  pill:{n:'丹師',c:'#c96a7c',sk:'回春丹',sd:'山門回復 3 生命,全體傷害 +30% 持續 8 秒',cd:24},
  body:{n:'體修',c:'#b8703a',sk:'霸體',sd:'8 秒內出拳速度加倍、拳風範圍擴大',cd:20},
  yao:{n:'妖徒',c:'#9a5a9e',sk:'妖火',sd:'對最前方 5 個妖怪各造成 4 倍傷害',cd:16},
- shiki:{n:'御妖使',c:'#7a4ab0',sk:'妖王咆哮',sd:'全場小妖跪伏 2.5 秒;血量低的直接歸順,變成你的小弟(主血脈返祖度越高,收得越多)',cd:24},
+ shiki:{n:'御妖使',c:'#7a4ab0',sk:'妖王咆哮',sd:'全場小妖跪伏 2.5 秒;血量低的直接歸順,變成你的小弟(妖丹品階越高,收得越多)',cd:24},
  yaohua:{n:'半妖',c:'#b0306a',sk:'妖化',sd:'化身半妖 8 秒:自身傷害 ×4 並造成範圍傷害',cd:22},
  tianji:{n:'卜者',c:'#8a7ac0',sk:'卜卦',sd:'隨機得到一種吉兆:靈氣 +30、全場減速 4 秒,或全體攻速 +40% 6 秒',cd:18},
  luck:{n:'氣運師',c:'#d9a54a',sk:'擲筊',sd:'聖筊:全場 8 倍傷害;笑筊:靈氣 +50;陰筊:什麼都沒發生',cd:16},
@@ -825,7 +831,7 @@ const rankText=()=>ranks()[S.tier]+' · '+SUBS[S.sub];
 const need=()=>Math.round(60*1.7**S.tier*(.42+.06*S.sub)*(S.path==='yao'&&S.tier<(S.yaoFrom||0)?.5:1));
 const yaoMult=()=>{if(S.path!=='yao')return 1;if(!(S.yaoDan>=1))S.yaoDan=1;return 1.3*(1+.15*S.yaoDan)};
 const danCost=p=>Math.round(100*p**1.5),DANMAX=9,danNeed=p=>Math.round(120*1.7**(p-1)),DANG={n:1,f:1,t:2,r:1,h:2,boss:25};
-function danUp(){const p=S.yaoDan||1;if(p>=DANMAX)return;const n=danNeed(p),c=danCost(p);if((S.danExp||0)<n)return toast('妖丹精華不足');if(S.stones<c)return toast('靈石不足');S.danExp-=n;S.stones-=c;S.yaoDan=p+1;persist();SND.fx('fusion');openModal(`<h2>妖丹升品</h2><p>吞下的妖丹在體內熔煉,凝成一顆<b style="color:#ff8ac8">${S.yaoDan}品妖丹</b>。</p><p class="small">妖力倍率提升到 ×${yaoMult().toFixed(2)}。</p><button class="primary" data-act="ok">好</button>`,{ok:renderHub})}
+function danUp(){const p=S.yaoDan||1;if(p>=DANMAX)return;const n=danNeed(p),c=danCost(p);if((S.danExp||0)<n)return toast('妖丹精華不足');S.danExp-=n;S.yaoDan=p+1;persist();SND.fx('fusion');openModal(`<h2>妖丹升品</h2><p>吞下的妖丹在體內熔煉,凝成一顆<b style="color:#ff8ac8">${S.yaoDan}品妖丹</b>。</p><p class="small">妖力倍率提升到 ×${yaoMult().toFixed(2)}。</p><button class="primary" data-act="ok">好</button>`,{ok:renderHub})}
 const meRole=()=>S.branch||S.path;
 const mePow=()=>14*1.55**S.tier*(1+.027*S.sub)*(S.tier>4?1+.35*(S.tier-4):1)*yaoMult();
 const discPow=d=>9*ROOTS[d.root][2]*(1+.12*(d.lv-1));
@@ -1328,12 +1334,12 @@ function renderHub(){setTimeout(yardRender,0);setTimeout(capyRender,0);
  const bb=$('#btnBreak');bb.disabled=!canBreak();bb.textContent='突破:'+({beast:'獸王爭霸',xian:'渡雷劫',mech:'傑作試煉',tianji:'推演天命',yao:'心魔劫'}[S.path]);
  $('#breakHint').textContent=S.tier>=TMAX&&S.sub===SUBM?'已達目前最高境界':S.sub<SUBM?'修為修到第九層「圓滿」後才能突破':!S.cleared[S.tier*3+2]?`需先擊敗守關妖王「${BOSS[S.tier]}」`:S.exp<need()?'修為尚未圓滿':(S.trialCd||0)>Date.now()?`試煉失敗,調息中(約 ${Math.ceil((S.trialCd-Date.now())/60000)} 分鐘)`:({mech:'一切就緒,可以進行傑作試煉',beast:'一切就緒,可以挑戰獸王爭霸',xian:'一切就緒,可以渡雷劫',tianji:'一切就緒,可以推演天命',yao:'一切就緒,可以渡心魔劫'})[S.path]||'一切就緒,可以突破了';
  $('#hStats').textContent=`掌門攻擊 ${fmt(mePow()*(1+e.atk+e.heroDmg))} ・ 功法點 ${S.points}${S.path==='xian'&&S.root?' ・ '+rootTxt():''}${fbNow()?` ・ 本命法寶:${FABAO[fbNow()].n}${fbBonus()?`(靈根加成 +${Math.round(fbBonus()*100)}%)`:''}`:''}${S.path==='yao'?` ・ ${(yaoMult(),S.yaoDan)}品妖丹(妖力 ×${yaoMult().toFixed(2)})`:''}${S.yaoPact?' ・ 與九尾妖狐結契':''}${S.trialB?` ・ 突破加成 +${Math.round(S.trialB*100)}%`:''} ・ 召喚單位起始 ${baseLv()} 級 ・ 隊伍上限 ${teamCap()} 人`;
- if(tab==='garden'&&!isBeast())tab='stages';if(tab==='dan'&&!isPill())tab='stages';if(tab==='cave'&&!isSwordB())tab='stages';if(tab==='pup'&&!isMech())tab='stages';if(tab==='zw'&&!isTJ())tab='stages';if(tab==='ct'&&!isCT())tab='stages';if(tab==='fu'&&!isYY())tab='stages';if(tab==='wy'&&!isWY())tab='stages';if(tab==='ship'&&!isFort())tab='stages';if(tab==='shou'&&!(isBeast()&&S.beasts.some(x=>x.k===6)))tab='stages';if(tab==='tg'&&!isYY())tab='stages';if(tab==='lk'&&!isLK())tab='stages';if((tab==='yb'||tab==='yd')&&!isYao())tab='stages';if(tab==='body'&&!isBodyB())tab='stages';
- document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);if(b.dataset.tab==='garden')b.style.display=isBeast()?'':'none';if(b.dataset.tab==='dan')b.style.display=isPill()?'':'none';if(b.dataset.tab==='cave')b.style.display=isSwordB()?'':'none';if(b.dataset.tab==='pup')b.style.display=isMech()?'':'none';if(b.dataset.tab==='zw')b.style.display=isTJ()?'':'none';if(b.dataset.tab==='ship')b.style.display=isFort()?'':'none';if(b.dataset.tab==='wy')b.style.display=isWY()?'':'none';if(b.dataset.tab==='fu')b.style.display=isYY()?'':'none';if(b.dataset.tab==='ct')b.style.display=isCT()?'':'none';if(b.dataset.tab==='shou')b.style.display=isBeast()&&S.beasts.some(x=>x.k===6)?'':'none';if(b.dataset.tab==='tg')b.style.display=isYY()?'':'none';if(b.dataset.tab==='lk')b.style.display=isLK()?'':'none';if(b.dataset.tab==='yb'||b.dataset.tab==='yd')b.style.display=isYao()?'':'none';if(b.dataset.tab==='body')b.style.display=isBodyB()?'':'none'});
+ if(tab==='garden'&&!isBeast())tab='stages';if(tab==='dan'&&!isPill())tab='stages';if(tab==='cave'&&!isSwordB())tab='stages';if(tab==='pup'&&!isMech())tab='stages';if(tab==='zw'&&!isTJ())tab='stages';if(tab==='ct'&&!isCT())tab='stages';if(tab==='fu'&&!isYY())tab='stages';if(tab==='wy'&&!isWY())tab='stages';if(tab==='ship'&&!isFort())tab='stages';if(tab==='shou'&&!(isBeast()&&S.beasts.some(x=>x.k===6)))tab='stages';if(tab==='tg'&&!isYY())tab='stages';if(tab==='lk'&&!isLK())tab='stages';if(tab==='yd'&&!isYao())tab='stages';if(tab==='yb'&&!isYH())tab='stages';if(tab==='body'&&!isBodyB())tab='stages';
+ document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);if(b.dataset.tab==='garden')b.style.display=isBeast()?'':'none';if(b.dataset.tab==='dan')b.style.display=isPill()?'':'none';if(b.dataset.tab==='cave')b.style.display=isSwordB()?'':'none';if(b.dataset.tab==='pup')b.style.display=isMech()?'':'none';if(b.dataset.tab==='zw')b.style.display=isTJ()?'':'none';if(b.dataset.tab==='ship')b.style.display=isFort()?'':'none';if(b.dataset.tab==='wy')b.style.display=isWY()?'':'none';if(b.dataset.tab==='fu')b.style.display=isYY()?'':'none';if(b.dataset.tab==='ct')b.style.display=isCT()?'':'none';if(b.dataset.tab==='shou')b.style.display=isBeast()&&S.beasts.some(x=>x.k===6)?'':'none';if(b.dataset.tab==='tg')b.style.display=isYY()?'':'none';if(b.dataset.tab==='lk')b.style.display=isLK()?'':'none';if(b.dataset.tab==='yd')b.style.display=isYao()?'':'none';if(b.dataset.tab==='yb')b.style.display=isYH()?'':'none';if(b.dataset.tab==='body')b.style.display=isBodyB()?'':'none'});
  setTimeout(()=>{if(tab==='cave')drawCave()},0);$('#tabBody').innerHTML=({stages:tabMap,tower:tabTower,garden:tabGarden,dan:tabDan,cave:tabCave,body:tabBody,pup:tabPup,zw:tabZw,shou:tabShou,ct:tabCt,fu:tabFu,wy:tabWy,ship:tabShip,tg:tabTg,lk:tabLk,yb:tabYb,yd:tabYd,talents:tabTalents,team:tabTeam,ranks:tabRanks,lore:tabLore})[tab]();
 }
 function tabStages(){
- let h=S.foxKills>=5&&S.path!=='yao'&&S.tier<=3?`<div class="mem in" style="margin-bottom:16px"><b>九尾妖狐出現在宗門裡</b><span class="small">她靜靜倚在山門邊,似乎在等你。她只會等到你踏入第 5 階之前。${S.yaoPact?'你已與她結契,她仍在等你做出更深的抉擇。':''}</span><div class="btns"><button class="primary" data-yao="1">去見她</button></div></div>`:'';
+ let h=S.foxKills>=5&&S.path!=='yao'&&S.tier<=3?`<div class="mem in foxcard" style="margin-bottom:16px"><img src="assets/boss_1_fox.png" alt=""><b>九尾妖狐出現在宗門裡</b><span class="small">她靜靜倚在山門邊,似乎在等你。她只會等到你踏入第 5 階之前。${S.yaoPact?'你已與她結契,她仍在等你做出更深的抉擇。':''}</span><div class="btns"><button class="primary" data-yao="1">去見她</button></div></div>`:'';
  if(S.mys!=null)h+=`<div class="mem in" style="margin-bottom:16px;border-color:#a06aff;background:linear-gradient(120deg,rgba(160,106,255,.18),rgba(14,23,25,.6))"><div><b style="font-size:22px;color:#c9a0ff">秘境入口・第 ${S.mys+1} 階</b><div class="small">擊敗守關妖王後,山中裂開一道秘境。秘境深處沉睡著一隻遠古的凶獸或神祇,牠只有一隻,卻大到佔據整個戰場。${isPill()?`擊敗牠有機會得到第 ${S.mys+1} 階的異火。`:'擊敗牠可得到大量靈石。'}<b style="color:#c0302a">敗了會受罰。</b>入口在下次進入前都會保留。</div></div><div class="btns"><button class="primary" data-mys="1">進入秘境</button></div></div>`;
  for(let t=0;t<5;t++){
   h+=`<div class="tier"><h3>第 ${t+1} 階 · ${ranks()[t]}${S.tier<t?`<span class="small">(達到此境界後開放)</span>`:''}</h3><div class="stages">`;
@@ -1578,7 +1584,7 @@ const GB=[0,.02,.04,.06],GN=['勉強過關','中等','上等','完美'];
 function doBreak(g){const p=PATHS[S.path],old=p.ranks[S.tier];
  const foxGone=S.tier===3&&S.foxKills>=5&&S.path!=='yao';S.tier++;S.sub=0;S.exp=0;S.points+=2;if(g!=null)S.trialB=(S.trialB||0)+GB[g];persist();
  const rite={beast:'獸魂共鳴,萬獸俯首。你在「獸王爭霸」中技壓群獸!',xian:'九道天雷盡數落下,雷力淬入四肢百骸,你渡劫成功!',mech:'最後一枚齒輪嵌入,你的傑作睜開雙眼,通過了天工試煉!',tianji:'你看透了五行流轉的軌跡,推演天命成功!',yao:'你直視心魔,將牠吞入妖丹之中。'}[S.path];
- openModal(`<h2>突破成功</h2><p>${rite}</p><p class="rankup">${old} → <b>${p.ranks[S.tier]}</b></p>${g!=null?`<p>突破評價:<b>${GN[g]}</b>${GB[g]?`,永久傷害 +${GB[g]*100}%(累計 +${Math.round((S.trialB||0)*100)}%)`:''}</p>`:''}<p class="small">獲得 2 功法點,英雄攻擊大幅提升,新的妖潮關卡已開放。${S.tier%2===0?'召喚單位的起始等級提升了!':''}${S.tier===2?'隊伍上限提升為 3 人!':''}${foxGone?'<br>九尾妖狐悄悄離開了宗門,墮妖的機會不再。':''}</p><button class="primary" data-act="ok">繼續</button>`,
+ openModal(`<h2>突破成功</h2><p>${rite}</p><p class="rankup">${old} → <b>${p.ranks[S.tier]}</b></p>${g!=null?`<p>突破評價:<b>${GN[g]}</b>${GB[g]?`,永久傷害 +${GB[g]*100}%(累計 +${Math.round((S.trialB||0)*100)}%)`:''}</p>`:''}<p class="small">獲得 2 功法點,英雄攻擊大幅提升,主線地圖開放了新區域「${REGION[S.tier]||''}」。${S.tier%2===0?'召喚單位的起始等級提升了!':''}${S.tier===2?'隊伍上限提升為 3 人!':''}${foxGone?'<br>九尾妖狐悄悄離開了宗門,墮妖的機會不再。':''}</p><button class="primary" data-act="ok">繼續</button>`,
   {ok:()=>{if(S.tier>=2&&!S.branch)branchModal();else renderHub()}});
 }
 const brOf=()=>S.path==='xian'&&S.root&&S.root.t==='無'?['pill']:PATHS[S.path].br.concat(S.path==='beast'&&S.capySeen?['wuwei']:[]);
@@ -1920,8 +1926,16 @@ const HQ=[
  ['難得的休息日,你想……',[['閉關苦修',0],['整理宗門事務',1],['找個溫泉泡一整天',2]]]
 ];
 let HQi=0,HQs=0;
+function foxMissModal(){
+ openModal(`<div class="foxmiss"><img src="assets/boss_1_fox.png" alt=""><div><p class="small fmn">戰鬥剛結束,山門邊不知何時多了一道身影。九條雪白的尾巴,在風裡輕輕擺動。</p>
+ <p class="small fmn">她沒有出手,只是深深地看了你一眼。</p>
+ <p class="fmq"><b>九尾妖狐</b>「⋯⋯終於來了。我在這裡,等了你很久。」</p>
+ <p class="fmq"><b>九尾妖狐</b>「可惜,你身上的氣息⋯⋯已經走得太遠了。」</p>
+ <p class="small fmn">她轉過身,化作一縷狐火,散在風裡。</p>
+ <p class="fmq me"><b>${PATHS[S.path].n}掌門</b>「⋯⋯我好像,錯過了什麼。」</p></div></div>
+ <div class="row" style="justify-content:flex-end"><button class="primary" data-act="ok">確定</button></div>`,{ok:()=>{}})}
 function foxModal(){
- openModal(`<h2>九尾妖狐</h2><p>「人類,你打敗我五次了。與其每次都打一場,不如⋯⋯與我結契?」</p><p class="small">她說:等你踏入第 5 階「${PATHS[S.path].ranks[4]}」,我就會離開。墮妖最晚要在第 4 階之前決定,妖丹最高四品。</p>
+ openModal(`<h2>九尾妖狐</h2><div class="foxmiss"><img src="assets/boss_1_fox.png" alt=""><div><p class="fmq"><b>九尾妖狐</b>「人類,你打敗我五次了。與其每次都打一場,不如⋯⋯與我結契?」</p></div></div><p class="small">她說:等你踏入第 5 階「${PATHS[S.path].ranks[4]}」,我就會離開。墮妖最晚要在第 4 階之前決定,妖丹最高四品。</p>
  <div class="choice"><div class="pcard"><h3>結契</h3><p class="small">保留原本的道。九尾妖狐與你結契相伴,掌門的攻擊帶上狐火(範圍傷害),傷害 +15%。</p><button class="primary" data-act="pact" ${S.yaoPact?'disabled':''}>${S.yaoPact?'已結契':'與她結契'}</button></div>
  <div class="pcard"><h3>墮妖</h3><p class="small">捨棄一切,改修妖道。原本的道與功法永久封印、功法點不退還、境界降回第 1 階、正派弟子全部離開。換來比同階更強的力量。</p><button data-act="fall">了解墮妖</button></div></div>
  <button data-act="later" style="margin-top:12px">再想想</button>`,{pact:()=>{S.yaoPact=true;persist();renderHub();toast('與九尾妖狐結契了')},fall:fallModal,later:renderHub})}
@@ -2134,14 +2148,14 @@ const BLI=Object.fromEntries(BLD.map(b=>[b.id,b])),PARTI={};BLD.forEach(b=>b.par
 const PMAX=10,pCost=l=>20*l,ybInj=p=>8+Math.floor(p/10)*3,ybUnl=[30,70];
 const ybStage=p=>p>=100?'完全返祖':p>=75?'大返祖':p>=50?'半返祖':p>=25?'覺醒':'血脈初醒';
 const ybReso=()=>{const z=yb(),m=z.main;if(!m)return false;return BLI[m].parts.every(p=>Object.values(z.eq).includes(p[0]))};
-function ybE(e){if(!isYao())return;const z=yb();for(const s of SLOT4){const id=z.eq[s];if(id&&z.parts[id])PARTI[id].f(e,z.parts[id])}
+function ybE(e){if(!isYH())return;const z=yb();for(const s of SLOT4){const id=z.eq[s];if(id&&z.parts[id])PARTI[id].f(e,z.parts[id])}
  if(z.main&&z.own[z.main]){const x=z.own[z.main].p/100*(ybReso()?1.5:1);BLI[z.main].f(e,x)}}
 function ybGet(id,ups){const z=yb(),b=BLI[id];if(z.own[id]){z.blood+=50;ups.push(`又感應到${b.n}血脈,化為精血 +50`);return}z.own[id]={p:0};if(!z.main)z.main=id;ups.push(`<b style="color:${b.c}">血脈覺醒!體內流淌著上古妖祖「${b.n}」的血</b>`)}
 function ybDrop(b,win,ups){if(!isYao())return;const z=yb();if(b.ybSt&&win){}if(!win)return;
  let n=(2+b.t)*(b.boss?3:1)*(b.cfg&&b.cfg.elite?2:1)*(b.mys?3:1);if(b.kind==='tower')n=2+Math.floor((b.cfg.floor||0)/8)*(b.boss?3:1);z.blood+=n;ups.push(`精血 +${n}`);
 
  const none=!Object.keys(z.own).length;
- if(b.mys){const id=['huodou','gudiao','yayu','xiangliu','jiuying','taowu','qiongqi','taotie','hundun'][b.t];if(id&&(none||!z.own[id]&&Math.random()<.5))ybGet(id,ups)}}
+ if(b.mys&&isYH()){const id=['huodou','gudiao','yayu','xiangliu','jiuying','taowu','qiongqi','taotie','hundun'][b.t];if(id&&(none||!z.own[id]&&Math.random()<.5))ybGet(id,ups)}}
 function ybAct(a){const z=yb(),[op,id]=a.split(':');
  if(op==='main'){if(z.own[id])z.main=id}
  else if(op==='dan'){danUp();return}
@@ -2153,7 +2167,7 @@ function ybAct(a){const z=yb(),[op,id]=a.split(':');
  else if(op==='eq'){const p=PARTI[id];if(!z.parts[id])return;z.eq[p.slot]=id}
  else if(op==='un'){z.eq[id]=null}
  persist();renderHub()}
-function ybBattle(b){b.ybk=null;if(!isYao())return;const z=yb(),o=z.main&&z.own[z.main];if(o&&o.p>=50)b.ybk={id:z.main,cd:20,cdMax:40,m:o.p>=100?1:.5}}
+function ybBattle(b){b.ybk=null;if(!isYH())return;const z=yb(),o=z.main&&z.own[z.main];if(o&&o.p>=50)b.ybk={id:z.main,cd:20,cdMax:40,m:o.p>=100?1:.5}}
 function ybSkill(){const b=B,x=b&&b.ybk;if(!x||x.cd>0||b.state==='done')return;x.cd=x.cdMax;const g=BLI[x.id],e=b.E,m=x.m,pw=(1+e.skillPow)*m,du=1+e.skillDur,me=b.heroes.find(h=>h.me)||b.heroes[0],hd=heroDmg(me||{pow:10}),al=()=>b.en.filter(t=>!t.dead&&t.x<W);
  if(me)me.trans=Math.max(me.trans,6*du);SND.fx('fusion');b.shake=.5;
  switch(x.id){
@@ -2168,7 +2182,7 @@ function ybSkill(){const b=B,x=b&&b.ybk;if(!x||x.cd>0||b.state==='done')return;x
   case 'hundun':al().forEach(t=>{t.fr=Math.max(t.fr||0,4*du*m);t.frK=null;dealt(t,hd*4*pw)});break}
  banner(`${m<1?'半':''}化形・${g.n}「${g.sn}」`)}
 function tabYb(){const z=yb(),own=Object.keys(z.own),mb=z.main&&BLI[z.main],mo=mb&&z.own[z.main];
- let h=`<div class="tghead ybhead"><div><p class="shQ">「血中有古,骨裡藏荒。」</p><p class="small" style="margin:0">妖道能喚醒體內沉睡的<b>上古妖祖血脈</b>。打倒秘境之主,有機會覺醒牠的血脈(每位秘境之主一條,共九條)。選一條作為<b>主血脈</b>,用<b>精血</b>灌注提升返祖度:返祖度越高被動越強,30% 與 70% 時長出妖身部位,50% 起戰鬥中可化形放大招,100% 完全返祖。</p>
+ let h=`<div class="tghead ybhead"><div><p class="shQ">「血中有古,骨裡藏荒。」</p><p class="small" style="margin:0">妖化流能喚醒體內沉睡的<b>上古妖祖血脈</b>。打倒秘境之主,有機會覺醒牠的血脈(每位秘境之主一條,共九條)。選一條作為<b>主血脈</b>,用<b>精血</b>灌注提升返祖度:返祖度越高被動越強,30% 與 70% 時長出妖身部位,50% 起戰鬥中可化形放大招,100% 完全返祖。</p>
  <p class="small" style="margin:6px 0 0">妖身部位分<b>角、翼、尾、爪</b>四個位置,不同血脈的部位可以<b>自由搭配</b>;用吞噬來的<b>妖魂</b>讓部位成長。主血脈的兩個部位都裝上時觸發<b style="color:#ff8a6a">血脈共鳴</b>,主血脈被動 ×1.5。</p></div>
  <div class="tgling ybres"><div>精血<b style="color:#ff6a6a">${z.blood}</b></div><div>妖魂<b style="color:#c9a0ff">${Math.floor(z.soul)}</b></div></div></div>`;
  if(!own.length)return h+`<div class="mem in" style="margin-top:14px"><b>血脈仍在沉睡</b><div class="small">第一次打倒秘境之主,就一定會覺醒第一條上古血脈。打倒守關妖王後有機會出現秘境入口。</div></div>`+ybList(z);
@@ -2185,11 +2199,11 @@ function tabYb(){const z=yb(),own=Object.keys(z.own),mb=z.main&&BLI[z.main],mo=m
   <div class="btns">${p?`${l<PMAX?`<button data-ybj="up:${id}" ${z.soul<pCost(l)?'disabled':''}>吞噬成長(${pCost(l)} 妖魂)</button>`:'<span class="small" style="color:var(--gold)">已滿級</span>'}<button data-ybj="un:${s}">卸下</button>`:''}${opts.filter(k=>k!==id).map(k=>`<button data-ybj="eq:${k}">換上 ${PARTI[k].n}</button>`).join('')}</div></div></div>`}).join('')}</div>`;
  return h+ybList(z)}
 function danPanel(){const p=(yaoMult(),S.yaoDan),n=danNeed(p),x=Math.floor(S.danExp||0),c=danCost(p),mx=p>=DANMAX;
- return `<div class="danp"><div class="dang"><span>${p}</span><em>品妖丹</em></div><div class="ybinfo" style="--bc:#ff8ac8"><b>妖丹</b><div class="small" style="color:var(--muted)">殺死妖怪就吞下牠們的妖丹,化為妖丹精華;妖丹精華滿了再花靈石熔煉升品。品階越高,妖力倍率越高(掌門與所有妖怪的傷害都會乘上)。</div>
+ return `<div class="danp"><div class="dang"><span>${p}</span><em>品妖丹</em></div><div class="ybinfo" style="--bc:#ff8ac8"><b>妖丹</b><div class="small" style="color:var(--muted)">殺死妖怪就吞下牠們的妖丹,化為妖丹精華;妖丹精華滿了就能熔煉升品。品階越高,妖力倍率越高(掌門與所有妖怪的傷害都會乘上)。</div>
  <div class="ybbar"><i style="width:${mx?100:Math.min(100,x/n*100)}%"></i><span>${mx?'已達九品':`妖丹精華 ${x} / ${n}`}</span></div>
  <div class="small">✦ 目前妖力 ×${yaoMult().toFixed(2)}${mx?'':` → 升品後 ×${(1.3*(1+.15*(p+1))).toFixed(2)}`}・妖丹精華:小妖、疾妖、箭妖 1,石妖、醫妖 2,妖王 25</div>
- <div class="btns" style="margin-top:6px">${mx?'':`<button class="primary" data-ybj="dan:" ${x<n||S.stones<c?'disabled':''}>熔煉升品(${c} 靈石)</button>`}</div></div></div>`}
-function tabYd(){const p=(yaoMult(),S.yaoDan);return `<div class="tghead ybhead" style="background:radial-gradient(500px 260px at 15% 0%,rgba(255,138,200,.22),transparent 70%),linear-gradient(120deg,rgba(30,12,26,.94),rgba(20,14,28,.92))"><div><p class="shQ">「吞妖之丹,養我之丹。」</p><p class="small" style="margin:0">墮妖時,原本的修為凝成你的第一顆妖丹。之後每殺一隻妖怪,就吞下牠的妖丹化為<b>妖丹精華</b>;精華滿了就能熔煉升品,最高九品。妖丹品階決定<b>妖力倍率</b>,掌門與所有妖怪的傷害都會乘上。</p></div><div class="tgling">妖力<b style="color:#ff8ac8;text-shadow:0 0 12px rgba(255,138,200,.6)">×${yaoMult().toFixed(2)}</b><span class="small">${p} 品妖丹</span></div></div>`+danPanel()+`<div class="sec">各品妖力</div><div class="danlist">${Array.from({length:DANMAX},(_,i)=>i+1).map(q=>`<div class="${q===p?'on':q<p?'done':''}"><b>${q} 品</b><span>×${(1.3*(1+.15*q)).toFixed(2)}</span>${q<DANMAX?`<small>升品:${danNeed(q)} 妖丹精華・${danCost(q)} 靈石</small>`:'<small>最高品階</small>'}</div>`).join('')}</div>`}
+ <div class="btns" style="margin-top:6px">${mx?'':`<button class="primary" data-ybj="dan:" ${x<n?'disabled':''}>熔煉升品</button>`}</div></div></div>`}
+function tabYd(){const p=(yaoMult(),S.yaoDan);return `<div class="tghead ybhead" style="background:radial-gradient(500px 260px at 15% 0%,rgba(255,138,200,.22),transparent 70%),linear-gradient(120deg,rgba(30,12,26,.94),rgba(20,14,28,.92))"><div><p class="shQ">「吞妖之丹,養我之丹。」</p><p class="small" style="margin:0">墮妖時,原本的修為凝成你的第一顆妖丹。之後每殺一隻妖怪,就吞下牠的妖丹化為<b>妖丹精華</b>;精華滿了就能熔煉升品,最高九品。妖丹品階決定<b>妖力倍率</b>,掌門與所有妖怪的傷害都會乘上。</p></div><div class="tgling">妖力<b style="color:#ff8ac8;text-shadow:0 0 12px rgba(255,138,200,.6)">×${yaoMult().toFixed(2)}</b><span class="small">${p} 品妖丹</span></div></div>`+danPanel()+`<div class="sec">各品妖力</div><div class="danlist">${Array.from({length:DANMAX},(_,i)=>i+1).map(q=>`<div class="${q===p?'on':q<p?'done':''}"><b>${q} 品</b><span>×${(1.3*(1+.15*q)).toFixed(2)}</span>${q<DANMAX?`<small>升品:${danNeed(q)} 妖丹精華</small>`:'<small>最高品階</small>'}</div>`).join('')}</div>`}
 function ybList(z){return `<div class="sec">上古血脈<span class="small" style="order:3">已覺醒 ${Object.keys(z.own).length}/${BLD.length}</span></div><div class="tggrid">${BLD.map(b=>{const o=z.own[b.id],m=z.main===b.id;return `<div class="tgc${o?' own':''}${m?' on':''}" style="--tc:${b.c}"><div class="tgf"><span>${o?b.n[0]:'?'}</span>${o?`<em class="yang">${o.p}%</em>`:''}</div><div class="tgb"><b>${o?b.n:'未知血脈'}${o?` <small>${ybStage(o.p)}</small>`:''}</b><div class="small" style="color:var(--muted)">${o?b.t:'取得方式:'+b.src+'(機率)'}</div>${o?`<div class="small">✦ ${b.pd}</div><div class="small">⚡ ${b.sn}:${b.sd}</div><div class="small">🦴 ${b.parts.map(p=>p[1]+'「'+p[2]+'」').join('、')}</div><div class="btns">${m?'<span class="small" style="color:var(--gold)">目前的主血脈</span>':`<button class="primary" data-ybj="main:${b.id}">設為主血脈</button>`}</div>`:''}</div></div>`}).join('')}</div>`}
 /* ---------- 陰陽流擴充:太極陰陽盤、陰陽玉進化、八卦陣位、畫符製籙 ---------- */
 const YYF=['陰陽玉','陰陽玉','陰陽玉','陰陽玉','陰陽玉','陰陽玉','兩儀玉','太極圖','河圖洛書'];
@@ -2464,7 +2478,7 @@ const WYTAME={1:'擊殺 20 隻石妖後收服',2:'擊殺 20 隻疾妖後收服',
 /* ---------- 萬妖流:威壓、魂印、血食、法相 ---------- */
 const isWY=()=>S.path==='yao'&&S.branch==='shiki';
 const QNM=()=>S.path==='yao'?'妖力':'靈氣';
-const wyPur=()=>{const z=S.yb;return z&&z.main&&z.own[z.main]?z.own[z.main].p/100:0};
+const wyPur=()=>Math.min(1,(S.yaoDan||0)/DANMAX);
 function wyRoar(h,du,pw,hd){const b=B,al=b.en.filter(t=>!t.dead&&t.x<W&&t.type!=='boss'),th=.25+.35*wyPur(),map={n:0,t:1,f:2,r:2,h:1,c:2};let n=0;
  const empty=()=>b.grid.findIndex(u=>!u);
  for(const t of al){t.fr=Math.max(t.fr||0,2.5*du);t.frK=null;if(t.hp<=t.max*th){const i=empty();if(i<0)continue;t.dead=true;const k=map[t.type]??0;b.grid[i]={k,lv:Math.min(MAXLV,baseLv()+(b.E.lvB||0)),t:0,fl:.7};const c=cellXY(i);b.ln.push({x1:t.x,y1:t.y-20,x2:c.x,y2:c.y-30,l:.4,c:'#c0407a'});ring(c.x,c.y,40,'#c0407a');n++}}
@@ -2759,7 +2773,7 @@ function nodeCfg(t,n){const diff=t*3+Math.min(1.7,n.r/5*1.7);
  if(n.type==='elite')return{kind:'map',t,node:n.id,diff:diff+.8,k:1,boss:false,waves:3,elite:true,label:`${REGION[t]}・精英`,afx:rollAfx(n.r>=4?2:1)};
  return{kind:'map',t,node:n.id,diff,k:0,boss:false,waves:2,label:`${REGION[t]}・妖潮`,afx:Math.random()<.25?rollAfx(1):[]}}
 function tabMap(){S.mapView=Math.min(S.mapView??S.tier,S.tier);const t=S.mapView,m=mapOf(t),av=mapAvail(m),R=m.rows.length,bossDone=m.done.includes(m.rows[R-1][0].id),G=108,H=R*G+80;
- let h=S.foxKills>=5&&S.path!=='yao'&&S.tier<=3?`<div class="mem in" style="margin-bottom:16px"><b>九尾妖狐出現在宗門裡</b><span class="small">她靜靜倚在山門邊,似乎在等你。她只會等到你踏入第 5 階之前。${S.yaoPact?'你已與她結契,她仍在等你做出更深的抉擇。':''}</span><div class="btns"><button class="primary" data-yao="1">去見她</button></div></div>`:'';
+ let h=S.foxKills>=5&&S.path!=='yao'&&S.tier<=3?`<div class="mem in foxcard" style="margin-bottom:16px"><img src="assets/boss_1_fox.png" alt=""><b>九尾妖狐出現在宗門裡</b><span class="small">她靜靜倚在山門邊,似乎在等你。她只會等到你踏入第 5 階之前。${S.yaoPact?'你已與她結契,她仍在等你做出更深的抉擇。':''}</span><div class="btns"><button class="primary" data-yao="1">去見她</button></div></div>`:'';
  if(S.mys!=null)h+=`<div class="mem in" style="margin-bottom:16px;border-color:#a06aff;background:linear-gradient(120deg,rgba(160,106,255,.18),rgba(14,23,25,.6))"><div><b style="font-size:22px;color:#c9a0ff">秘境入口・第 ${S.mys+1} 階</b><div class="small">擊敗守關妖王後,山中裂開一道秘境。秘境深處沉睡著一隻遠古的凶獸或神祇,牠只有一隻,卻大到佔據整個戰場。${isPill()?`擊敗牠有機會得到第 ${S.mys+1} 階的異火。`:'擊敗牠可得到大量靈石。'}<b style="color:#c0302a">敗了會受罰。</b>入口在下次進入前都會保留。</div></div><div class="btns"><button class="primary" data-mys="1">進入秘境</button></div></div>`;
  h+=`<div class="row" style="margin-top:0">${Array.from({length:S.tier+1},(_,i)=>`<button data-mv="${i}" ${i===t?'class="primary"':''}>第 ${i+1} 階・${REGION[i]}</button>`).join('')}</div>
  <div class="sec">${REGION[t]}<span class="small" style="order:3">${bossDone?'守關已破 ・ 可重新探索刷資源':'一路往上,擊敗守關妖王「'+BOSS[t]+'」'}</span></div>
@@ -2880,7 +2894,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-Z9';
+const APPV='1129-ZD';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3236,9 +3250,9 @@ function finish(win){
  if(TW&&win){const f=b.cfg.floor;if(f>(S.tower||0)){S.tower=f;if(f%10===0){S.points++;const g=50*f;S.stones+=g;ups.push(`<b style="color:var(--gold)">首次擊敗塔主:功法點 +1、靈石 +${g}</b>`)}if(f===100&&isBeast()&&!S.beasts.some(x=>x.k===28)){S.beasts.push({id:'b'+S.bid++,k:28,q:4,lv:1,cap:5,ts:now(),guard:null});S.dex[28]=4;ups.push('<b style="color:var(--gold)">塔頂雲海翻騰,鯤鵬認你為主!得到傳說靈獸:鯤鵬</b>')}}S.towerNext=null}
  if(b.mys&&!win){const ls=Math.round(S.stones*.2),le=Math.round(need()*.05);S.stones-=ls;S.exp=Math.max(0,S.exp-le);ups.push(`<b style="color:#c0302a">秘境崩塌!靈石 −${ls}、修為倒退 ${le}</b>`)}
  if(b.mys){S.mys=null;if(win){if(isPill()){const tier=b.t+1,cand=FIRES.filter(f=>f.m===b.t&&!S.fires.includes(f.id));if(cand.length&&Math.random()<.6){const f=cand[Math.random()*cand.length|0];ups.push(`<b style="color:${f.c}">秘境之主倒下的地方,有什麼東西在發光⋯⋯</b>`);storyWhenFree(()=>fireOffer(f.id))}else{const hb=10+5*tier;S.herbs+=hb;ups.push(cand.length?`秘境之主沒有留下異火,只找到藥材 ${hb} 份`:`這一階的異火已收齊,改得到藥材 ${hb} 份`)}}else{const g=100*(b.t+1);S.stones+=g;ups.push(`秘境寶庫:靈石 +${g}`);if(isBeast()){if(b.t>=8&&Math.random()<.02&&!S.beasts.some(x=>x.k===28)){S.beasts.push({id:'b'+S.bid++,k:28,q:4,lv:1,cap:5,ts:now(),guard:null});S.dex[28]=4;ups.push('<b style="color:var(--gold)">北冥深處,一條巨魚向你游來⋯⋯得到傳說靈獸:鯤鵬!</b>')}else if(b.t>=3&&Math.random()<.3){const k=rareEggK(),q=Math.min(4,2+(Math.random()<.3?1:0));ups.push(addEgg(k,q)?`秘境深處拾得稀有靈獸蛋:${eggName({k,q})}`:'靈獸蛋已滿,錯過了稀有靈獸蛋')}}}}}
- else if(win&&b.boss&&!TW&&Math.random()<(S.mysSeen&&S.mysSeen[b.t]?.4:1)){S.mys=b.t;S.mysSeen=S.mysSeen||{};S.mysSeen[b.t]=1;ups.push('<b style="color:#c9a0ff">山中裂開一道秘境入口!</b>(到妖潮關卡頁面進入)')}
+ else if(win&&b.boss&&!TW&&Math.random()<(S.mysSeen&&S.mysSeen[b.t]?.4:1)){S.mys=b.t;S.mysSeen=S.mysSeen||{};S.mysSeen[b.t]=1;ups.push('<b style="color:#c9a0ff">山中裂開一道秘境入口!</b>(到「主線地圖」分頁最上方進入)')}
  if(win&&isPill()){const hb=Math.round((2+b.t)*(b.boss?2:1)*(b.mys?2:1));S.herbs+=hb;ups.push(`採到藥材 ${hb} 份`)}
- if(win&&!b.mys&&!TW&&b.i===2&&S.path!=='yao'&&S.tier<=3){S.foxKills=(S.foxKills||0)+1;if(S.foxKills===5)ups.push('九尾妖狐似乎注意到你了⋯⋯回宗門看看吧。')}
+ if(win&&!b.mys&&!TW&&(MP?b.boss&&b.t===0:b.i===2)&&S.path!=='yao'){S.foxKills=(S.foxKills||0)+1;if(S.tier<=3){if(S.foxKills===5)ups.push('九尾妖狐似乎注意到你了⋯⋯回宗門看看吧。')}else if(S.foxKills>=5&&!S.yaoPact&&!S.foxMissed){S.foxMissed=1;storyWhenFree(foxMissModal)}}
  if(win&&b.boss&&S.path==='yao'&&!S.yaoBoss){S.yaoBoss=true;ups.push('收服了守關妖王的力量,戰鬥中可以融合出九尾狐靈了!')}if(b.pacN)ups.push(`感化了 ${b.pacN} 隻妖怪${b.pacEggs?`,得到 ${b.pacEggs} 顆靈獸蛋`:''}`);
  if(isBeast())for(const k of b.pool){const bb=bestOf(k);if(bb)bb.bond=Math.min(100,Math.round(((bb.bond||0)+3*(1+B.E.bondG))*10)/10)}
  if(win&&!isBeast()&&(b.boss||Math.random()<.35)){const g=b.boss?60:20;S.stones+=g;ups.push(`額外獲得 ${g} 靈石`)}
@@ -3400,7 +3414,7 @@ document.addEventListener('click',ev=>{
  if(d.tq&&T&&!T.started){T=null;closeModal();renderHub();return}
  if(d.tq){const cp=T&&T.type==='capy';T=null;closeModal();if(cp)renderHub();else trialFail('你中途放棄了試煉。');return}
  if(d.bond!=null){const k=+d.bond;bondSel=bondSel.includes(k)?bondSel.filter(x=>x!==k):bondSel.length<3?[...bondSel,k]:bondSel;$('#mbox').innerHTML=bondModal.html();drawBondIcons();return}
- if(d.path){const gd=S.gender||'m',pr=S.prolog;S=fresh();S.gender=gd;S.prolog=pr;S.path=d.path;persist();show('hub');openModal(`<h2>${PATHS[d.path].n} · 入門</h2><p>你踏上了${PATHS[d.path].n},目前境界為「${PATHS[d.path].ranks[0]} · 初期」。</p><p class="small">先挑戰第一個妖潮關卡「${SN[0][0]}」。你有 1 點功法點和 120 靈石,可以先去修習功法或招募弟子。</p><button class="primary" data-act="ok">開始</button>`,{ok:()=>{renderHub();checkBond()}})}
+ if(d.path){const gd=S.gender||'m',pr=S.prolog;S=fresh();S.gender=gd;S.prolog=pr;S.path=d.path;persist();show('hub');openModal(`<h2>${PATHS[d.path].n} · 入門</h2><p>你踏上了${PATHS[d.path].n},目前境界為「${PATHS[d.path].ranks[0]} · 初期」。</p><p class="small">先到「主線地圖」,從第一區「${REGION[0]}」出發。你有 1 點功法點和 120 靈石,可以先去修習功法或招募弟子。</p><button class="primary" data-act="ok">開始</button>`,{ok:()=>{renderHub();checkBond()}})}
  else if(d.tab){tab=d.tab;renderHub()}
  else if(d.stage!=null)startBattle(+d.stage);
  else if(d.tal){const lv=S.tal[d.tal]||0;if(S.points>0&&lv<+d.max){S.tal[d.tal]=lv+1;S.points--;persist();renderHub()}}
