@@ -525,6 +525,19 @@ body.inbattle #battle .bleft:empty,#battle .bleft.none{display:none}
 .ldex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.ldex>div{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.ldex img{height:90px}.ldex .q{font-size:12px;opacity:.85;margin-top:4px}.ldex .lock{filter:brightness(0) opacity(.35)}
 
 .pwrap{position:relative;width:fit-content;max-width:100%}#capyWalk{position:absolute;inset:0;pointer-events:none;overflow:visible}#capyWalk .capyw,#capyWalk .ybub{pointer-events:auto}#capyWalk .ybub{pointer-events:none}
+.yard{cursor:pointer}
+#yardFull{position:fixed;inset:0;z-index:900;background:#0b1424;overflow:hidden;touch-action:manipulation}
+#yardFull .yfground{position:absolute;left:-30%;right:-30%;top:44%;bottom:-10%;background:repeating-linear-gradient(90deg,rgba(40,30,20,.28) 0 2px,transparent 2px 70px),repeating-linear-gradient(180deg,rgba(40,30,20,.3) 0 2px,transparent 2px 46px),linear-gradient(180deg,#9a8a70,#7a6a52 45%,#4e4233);transform:perspective(420px) rotateX(42deg);transform-origin:50% 0;box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+#yardFull .yfrail{position:absolute;left:0;right:0;top:calc(44% - 18px);height:22px;background:repeating-linear-gradient(90deg,#5a2a1a 0 6px,transparent 6px 34px),linear-gradient(180deg,transparent 0 3px,#6a3020 3px 7px,transparent 7px 15px,#6a3020 15px 19px,transparent 19px);opacity:.9}
+#yardFull[hidden]{display:none}
+#yardFull .yfbg{position:absolute;left:0;right:0;top:0;height:46%;background:center 70%/cover no-repeat}
+#yardFull .yfsky{position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(8,14,30,.25),rgba(8,14,30,0) 60%,rgba(8,14,30,.35));pointer-events:none}
+#yardFull .yfhd{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(180deg,rgba(6,10,24,.85),rgba(6,10,24,0));color:#f3e6c4;z-index:5}
+#yardFull .yfhd b{font:900 22px "Noto Serif TC",serif;letter-spacing:2px}
+#yardFull .yfhd button{margin-left:auto;min-width:44px;height:44px;font-size:22px;border-radius:50%}
+#yardFull .yfpet{position:absolute;width:auto;cursor:pointer;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45));transform-origin:50% 100%}
+#yardFull .yfpet.hop{animation:yhop .45s ease-out}
+#yardFull .yfbub{position:absolute;transform:translate(-50%,-100%);background:#fffaf0;color:#5a3a1a;font-size:14px;padding:4px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;z-index:4}
 </style>
 </head>
 <body>
@@ -551,7 +564,7 @@ body.inbattle #battle .bleft:empty,#battle .bleft.none{display:none}
       <div class="small" id="hExpTxt"></div>
       <div class="row"><button id="btnBreak" class="primary">突破</button><span id="breakHint" class="small"></span></div>
       <p class="small" id="hStats"></p>
-      <div id="yard" class="yard" hidden><div class="yhd"><b>宗門庭院</b><span id="yardN"></span><span class="small" style="margin-left:auto;opacity:.7">點牠們看看</span></div><div class="yground" id="yardG"></div></div>
+      <div id="yard" class="yard" hidden><div class="yhd"><b>宗門庭院</b><span id="yardN"></span><span class="small" style="margin-left:auto;opacity:.8">點這裡進入庭院 ›</span></div><div class="yground" id="yardG"></div></div>
     </div>
   </div>
   <nav class="tabs" role="tablist">
@@ -2798,7 +2811,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-T';
+const APPV='1129-U';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -2838,6 +2851,37 @@ const CAPYQ=7,capyQ=()=>'assets/pet/cq'+((petDay()%CAPYQ)+1)+'.png';
 const capyOwn=()=>!!(S.beasts&&S.beasts.some(b=>b.k===6));
 function capyRender(){const box=document.getElementById('capyWalk');if(!box)return;const on=cur==='hub'&&capyOwn();box.hidden=!on;if(!on){CW=null;return}
  if(!CW||!box.children.length||CW.day!==petDay()){box.innerHTML='';const im=document.createElement('img');im.src=capyQ();im.className='ypet capyw';im.alt='澹然水豚';box.appendChild(im);CW={day:petDay(),im,x:.72,dir:-1,vx:0,wait:1,bub:null,bt:0,last:performance.now()}}}
+// ---------- 宗門庭院(全畫面) ----------
+let YF=null;
+function yfOpen(){const own=petOwned();if(!own.length)return;const el=document.getElementById('yardFull');document.getElementById('yfBg').style.backgroundImage=`url(${ART.sect})`;el.hidden=false;
+ document.getElementById('yfN').textContent=`已收服 ${own.length} / ${MPETN?18:9}`;
+ const g=document.getElementById('yfG');g.innerHTML='';const list=own.slice();if(capyOwn())list.push('capy');
+ YF={pets:list.map((k,i)=>{const im=document.createElement('img');im.className='yfpet';im.dataset.yf=k;
+   if(k==='capy'){im.src=capyQ();im.alt='水豚'}else{const t=+k.slice(1);im.src=k[0]==='b'?petSrc(t):mpetSrc(t);im.alt=petName(k)}
+   g.appendChild(im);const nn=list.length,cols=Math.ceil(Math.sqrt(nn*1.4)),rows=Math.ceil(nn/cols),cx=i%cols,cy=Math.floor(i/cols);return{k,im,x:.1+.8*(cx+.5+(Math.random()-.5)*.5)/cols,y:Math.min(1,Math.max(0,(cy+.5+(Math.random()-.5)*.4)/rows)),tx:0,ty:0,mv:false,wait:Math.random()*3,dir:Math.random()<.5?1:-1,bub:null,bt:0,ph:Math.random()*6}}),last:performance.now()};
+ if(SND.has&&SND.has('yard'))SND.play('yard');requestAnimationFrame(yfTick)}
+function yfClose(){document.getElementById('yardFull').hidden=true;YF=null;if(cur==='hub')SND.play('hub')}
+function yfSay(p,txt){if(!YF)return;for(const q of YF.pets)if(q.bub){q.bub.remove();q.bub=null}const b=document.createElement('div');b.className='yfbub';b.textContent=txt;document.getElementById('yfG').appendChild(b);p.bub=b;p.bt=2.8}
+function yfLine(k){return k==='capy'?CAPYL[Math.random()*CAPYL.length|0]:petLine(k)}
+function yfTick(){if(!YF)return;requestAnimationFrame(yfTick);const n=performance.now(),dt=Math.min(.1,(n-YF.last)/1000);YF.last=n;
+ const g=document.getElementById('yfG'),W0=g.clientWidth,H0=g.clientHeight,top=.47,bot=.95,base=Math.min(W0*.17,H0*.13,130)*(ps0=>ps0>12?.82:1)(YF.pets.length);
+ const ps=YF.pets;
+ for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j],dx=(b.x-a.x)*W0,dy=(b.y-a.y)*H0*(bot-top),d=Math.hypot(dx,dy)||1,need=base*(.62+.5*(a.y+b.y)/2)*.95;if(d<need){const k=(need-d)/d*.5*Math.min(1,dt*5);a.x-=dx*k/W0;b.x+=dx*k/W0;a.y-=dy*k/(H0*(bot-top));b.y+=dy*k/(H0*(bot-top))}}
+ for(const p of ps){p.wait-=dt;
+  if(p.wait<=0){if(p.mv){p.mv=false;p.wait=2+Math.random()*4;if(Math.random()<.2)yfSay(p,yfLine(p.k))}else{p.mv=true;let best=null,bd=-1;for(let c=0;c<8;c++){const tx=.06+.88*Math.random(),ty=Math.random();let md=1e9;for(const q of ps){if(q===p)continue;const qx=q.mv?q.tx:q.x,qy=q.mv?q.ty:q.y;md=Math.min(md,Math.hypot((tx-qx)*W0,(ty-qy)*H0*(bot-top)))}if(md>bd){bd=md;best=[tx,ty]}}p.tx=best[0];p.ty=best[1];p.wait=6}}
+  if(p.mv){const dx=(p.tx-p.x)*W0,dy=(p.ty-p.y)*H0*(bot-top),d=Math.hypot(dx,dy),sp=(28+20*p.y)*dt;if(d<sp){p.x=p.tx;p.y=p.ty;p.wait=0}else{p.x+=dx/d*sp/W0;p.y+=dy/d*sp/(H0*(bot-top));if(Math.abs(dx)>2)p.dir=dx>0?1:-1}}
+  p.x=Math.max(.04,Math.min(.96,p.x));p.y=Math.max(0,Math.min(1,p.y));
+  const sc=.62+.5*p.y,h=base*sc,w=p.im.naturalWidth?h*p.im.naturalWidth/p.im.naturalHeight:h,fy=H0*(top+(bot-top)*p.y),bob=p.mv?Math.abs(Math.sin(n/150+p.ph))*4*sc:0;
+  p.im.style.height=h+'px';p.im.style.left=(p.x*W0-w/2)+'px';p.im.style.top=(fy-h-bob)+'px';p.im.style.zIndex=10+Math.round(p.y*100);p.im.style.transform=p.dir<0?'scaleX(-1)':'';
+  if(p.bub){p.bt-=dt;const bw=p.bub.offsetWidth||90;p.bub.style.left=Math.max(bw/2+4,Math.min(W0-bw/2-4,p.x*W0))+'px';p.bub.style.top=(fy-h-bob-6)+'px';if(p.bt<=0){p.bub.remove();p.bub=null}}}}
+function yfTap(k){if(!YF)return;const p=YF.pets.find(q=>q.k===k);if(!p)return;p.im.classList.remove('hop');void p.im.offsetWidth;p.im.classList.add('hop');
+ if(k==='capy'){const d=new Date().toDateString();if(S.capyT!==d){S.capyT=d;S.stones+=30;persist();$('#stones').textContent=S.stones;yfSay(p,yfLine(k)+' (+30靈石)')}else yfSay(p,yfLine(k));return}
+ const d=new Date().toDateString();S.yardT=S.yardT||{};const t=+k.slice(1);if(S.yardT[k]!==d){S.yardT[k]=d;const gg=(k[0]==='b'?10:20)*(t+1);S.stones+=gg;persist();$('#stones').textContent=S.stones;yfSay(p,yfLine(k)+` (+${gg}靈石)`)}else yfSay(p,yfLine(k))}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
+ const yp=t.closest('#yardFull .yfpet');if(yp){yfTap(yp.dataset.yf);return}
+ if(t.closest('#yfX')){yfClose();return}
+ if(t.closest('#yard')&&!t.closest('.ypet')&&!t.closest('#yardFull'))yfOpen()});
+
 function capySay(txt){if(!CW)return;if(CW.bub)CW.bub.remove();const b=document.createElement('div');b.className='ybub';b.textContent=txt;document.getElementById('capyWalk').appendChild(b);CW.bub=b;CW.bt=2.6}
 function capyTick(){requestAnimationFrame(capyTick);if(!CW||cur!=='hub')return;const box=document.getElementById('capyWalk');const W0=box.clientWidth||300,n=performance.now(),dt=Math.min(.1,(n-CW.last)/1000);CW.last=n;
  CW.wait-=dt;if(CW.wait<=0){if(CW.vx){CW.vx=0;CW.wait=3+Math.random()*5;if(Math.random()<.2)capySay(CAPYL[Math.random()*CAPYL.length|0])}else{CW.dir=Math.random()<.5?1:-1;CW.vx=.02+Math.random()*.02;CW.wait=1.5+Math.random()*2.5}}
@@ -3383,5 +3427,6 @@ addEventListener('resize',applyRot);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur!=='battle')cloudPull()});
 }
 </script>
+<div id="yardFull" hidden><div class="yfbg" id="yfBg"></div><div class="yfsky"></div><div class="yfground"></div><div class="yfrail"></div><div class="yfhd"><b>宗門庭院</b><span id="yfN" class="small" style="opacity:.8"></span><button id="yfX" aria-label="離開庭院">✕</button></div><div id="yfG" style="position:absolute;inset:0"></div></div>
 </body>
 </html>
