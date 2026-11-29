@@ -1898,15 +1898,15 @@ function checkBond(){if(S.path!=='beast')return;if(!S.heartDone)return heartQuiz
 /* ---------- battle ---------- */
 /* ---------- 丹道:異火、丹藥、煉丹房 ---------- */
 const FIRES=[
- {id:'xuan',n:'玄冥寒風焰',t:1,c:'#8fd8ff',d:'命中時擊退並緩速'},
- {id:'xing',n:'星隕不滅火',t:1,c:'#c9b8ff',d:'每波結束,山門額外回復'},
- {id:'hong',n:'紅蓮業火',t:2,c:'#ff4a4a',d:'命中後高額持續灼燒'},
- {id:'rong',n:'地心熔金火',t:2,c:'#ff9a2a',d:'命中處留下熔岩,經過的妖怪持續受傷'},
- {id:'zhu',n:'朱雀焚翼焰',t:3,c:'#ff6a3a',d:'攻擊濺射範圍大幅擴大'},
- {id:'qing',n:'青木生焰',t:3,c:'#6cd27a',d:'攻擊時替自己回血,單位攻速提升'},
- {id:'jin',n:'金烏天火',t:4,c:'#ffd34a',d:'對守關妖王與石妖傷害大增'},
- {id:'liu',n:'琉璃淨火',t:4,c:'#bfefff',d:'單位受到的傷害降低,山門多 2 點護盾'},
- {id:'shi',n:'噬虛冥火',t:5,c:'#a06aff',d:'擊殺妖怪時吞噬靈氣'},
+ {id:'hong',m:0,n:'紅蓮業火',t:1,c:'#ff4a4a',d:'命中後高額持續灼燒'},
+ {id:'xuan',m:1,n:'玄冥寒風焰',t:1,c:'#8fd8ff',d:'命中時擊退並緩速'},
+ {id:'rong',m:2,n:'地心熔金火',t:2,c:'#ff9a2a',d:'命中處留下熔岩,經過的妖怪持續受傷'},
+ {id:'shi',m:3,n:'噬虛冥火',t:2,c:'#a06aff',d:'擊殺妖怪時吞噬靈氣'},
+ {id:'zhu',m:4,n:'朱雀焚翼焰',t:3,c:'#ff6a3a',d:'攻擊濺射範圍大幅擴大'},
+ {id:'liu',m:5,n:'琉璃淨火',t:3,c:'#bfefff',d:'單位受到的傷害降低,山門多 2 點護盾'},
+ {id:'xing',m:6,n:'星隕不滅火',t:4,c:'#c9b8ff',d:'每波結束,山門額外回復'},
+ {id:'jin',m:7,n:'金烏天火',t:4,c:'#ffd34a',d:'對守關妖王與石妖傷害大增'},
+ {id:'qing',m:8,n:'青木生焰',t:5,c:'#6cd27a',d:'攻擊時替自己回血,單位攻速提升'},
  {id:'tai',n:'太初帝焰',t:6,c:'#fff2c0',d:'兼具九種異火的全部特性(九火合一)'}];
 const FIREOF=id=>FIRES.find(f=>f.id===id);
 const PILLS=[{k:'d',n:'烈血丹',ic:'🩸',d:'15 秒內全體單位傷害 +35%'},{k:'s',n:'疾風丹',ic:'💨',d:'15 秒內全體單位攻速 +40%'},{k:'f',n:'焚靈丹',ic:'🔥',d:'15 秒內異火特性加倍'}];
@@ -1928,11 +1928,27 @@ function tabDan(){const fs=S.fires||[],rate=danRate(),has9=FIRES.slice(0,9).ever
   <button data-dn="furn" ${(S.furn||1)>=10||S.stones<furnCost()?'disabled':''}>養丹爐(${furnCost()} 靈石)</button></div>
   <p class="small">藥材從妖潮與秘境取得。丹爐等級越高、收集的異火越多,成丹率越高。煉丹失敗會「炸爐」,藥材與靈石都會損失。</p>
   <div class="sec">煉丹</div><div class="roster">${PILLS.map(p=>`<div class="mem"><div><b style="font-size:22px">${p.ic} ${p.n}</b> <span class="small">持有 ${S.pills[p.k]||0}</span><div class="small">${p.d}${p.k==='f'&&!S.fire?'(需先裝備異火)':''}</div><div class="small">材料:藥材 6、靈石 30 ・ 每場最多服用 2 顆</div></div><div class="btns"><button class="primary" data-dn="make:${p.k}" ${(S.herbs||0)<6||S.stones<30?'disabled':''}>煉製</button></div></div>`).join('')}</div>
-  <div class="sec">異火 ${fs.filter(id=>id!=='tai').length}/9</div><p class="small">打敗守關妖王後有機會出現秘境入口,丹道擊敗秘境之主有機會得到該階的異火。裝備一種異火,丹爐的攻擊會帶上它的特性。九火收齊可合成「太初帝焰」,但合成後其他九種異火的效果減半。</p>
+  <div class="sec">異火 ${fs.filter(id=>id!=='tai').length}/9</div><p class="small">打敗守關妖王後有機會出現秘境入口,丹道擊敗秘境之主有機會得到牠的異火,九位秘境之主各守著一種。裝備一種異火,丹爐的攻擊會帶上它的特性。九火收齊可合成「太初帝焰」,但合成後其他九種異火的效果減半。</p>
   ${has9&&!fs.includes('tai')?`<div class="row"><button class="primary" data-dn="tai">九火合一:合成太初帝焰</button></div>`:''}
-  <div class="roster">${FIRES.map(f=>{const own=fs.includes(f.id),on=S.fire===f.id;return `<div class="mem${on?' in':''}" style="${own?`border-color:${f.c}`:''}"><div class="row" style="margin:0;align-items:center"><div style="width:44px;height:44px;border-radius:50%;flex:none;background:${own?`radial-gradient(circle at 50% 60%,#fff,${f.c} 45%,${f.c}00 72%)`:'#1a2326'}"></div><div><b>${own?f.n:'???'}</b> <span class="small">${f.t<=5?`第 ${f.t} 階秘境`:'九火合一'}</span><div class="small">${own?f.d:'尚未取得'}${own&&f.id!=='tai'&&fs.includes('tai')?'(帝焰已成,效果減半)':''}</div></div></div>
+  <div class="roster">${FIRES.map(f=>{const own=fs.includes(f.id),on=S.fire===f.id;return `<div class="mem${on?' in':''}" style="${own?`border-color:${f.c}`:''}"><div class="row" style="margin:0;align-items:center">${own?`<div style="width:56px;height:72px;flex:none;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 50% 45%,${f.c}44,transparent 70%)"><img src="${fireImg(f.id,'dex')}" alt="" style="max-width:56px;max-height:72px" onerror="this.outerHTML='<div style=&quot;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#fff,${f.c} 45%,${f.c}00 72%)&quot;></div>'"></div>`:'<div style="width:44px;height:44px;border-radius:50%;flex:none;background:#1a2326"></div>'}<div><b>${own?f.n:'???'}</b> <span class="small">${f.m!=null?`第 ${f.m+1} 階秘境・${MYSB[f.m]}`:'九火合一'}</span><div class="small">${own?f.d:'尚未取得'}${own&&f.id!=='tai'&&fs.includes('tai')?'(帝焰已成,效果減半)':''}</div></div></div>
    <div class="btns">${own?`<button data-dn="eq:${f.id}" ${on?'class="primary" disabled':''}>${on?'使用中':'裝備'}</button>`:''}</div></div>`}).join('')}</div>`;
  return h}
+const FIREEV={
+ hong:'禍斗倒下的焦土上,綻開了一朵赤紅的蓮花。花心裡,一團火焰靜靜燃燒,燒的不是柴薪,是罪業。',
+ xuan:'化蛇沉入水底後,水面結起一層薄冰。冰下有一縷幽藍的火,冷得像是從九幽吹來的風。',
+ rong:'犼的屍骸化為熔岩。岩漿中心浮起一團金色的火,像大地的心臟在跳動。',
+ shi:'蜚走過的地方寸草不生。牠倒下後,只剩一團漆黑的火,正一點一點吞噬周圍的光。',
+ zhu:'九鳳最後一聲啼鳴散去,空中落下一團朱紅的火焰,兩側的火舌像羽翼般展開。',
+ liu:'天吳退回深海,浪花退去的地方,留下一團透明如琉璃的火,照得四周一片澄淨。',
+ xing:'蚩尤的兵器碎了一地。碎片之間,一團淡紫色的火怎麼也不肯熄滅,像墜落的星辰。',
+ jin:'金烏收起光芒,天地間只剩一團耀眼的金火,彷彿太陽遺落了一小塊在人間。',
+ qing:'燭九陰閉上了眼睛。永夜之中,一縷青綠色的火悄悄燃起,四周竟冒出了新芽。'};
+const fireImg=(id,k)=>`assets/fire/${id}_${k}.png`;
+function fireOffer(id){const f=FIREOF(id);if(!f||(S.fires||[]).includes(id))return;
+ openModal(`<div style="text-align:center"><div style="width:200px;height:200px;margin:0 auto 6px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,${f.c}55,transparent 70%)"><img src="${fireImg(id,'ev')}" alt="" style="max-width:200px;max-height:200px" onerror="this.outerHTML='<div style=&quot;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#fff,${f.c} 45%,${f.c}00 72%)&quot;></div>'"></div>
+  <p style="line-height:1.8">${FIREEV[id]||''}</p><h2 style="color:${f.c}">${f.n}</h2><p class="small">${f.d}</p><p class="small">收取後可以在「煉丹房」裝備。放棄的話,這種異火要等下次在這個秘境再遇到。</p>
+  <div class="row" style="justify-content:center"><button data-act="no">放棄</button><button class="primary" data-act="yes">收取異火</button></div></div>`,
+  {yes:()=>{S.fires=S.fires||[];if(!S.fires.includes(id))S.fires.push(id);if(!S.fire)S.fire=id;persist();SND.fx('evolve');renderHub();toast('收取了異火:'+f.n)},no:()=>{const hb=10+5*(f.m+1);S.herbs=(S.herbs||0)+hb;persist();renderHub();toast(`放棄了${f.n},改帶走藥材 ${hb} 份`)}})}
 function danAct(a){const [op,x]=a.split(':');
  if(op==='furn'){const c=furnCost();if(S.stones<c||(S.furn||1)>=10)return;S.stones-=c;S.furn=(S.furn||1)+1;toast('丹爐升到 Lv '+S.furn)}
  else if(op==='make'){if((S.herbs||0)<6||S.stones<30)return;S.herbs-=6;S.stones-=30;if(Math.random()<danRate()){S.pills[x]=(S.pills[x]||0)+1;SND.fx('merge');toast('成丹!'+PILLS.find(p=>p.k===x).n+' +1')}else{SND.fx('die');toast('炸爐了⋯⋯藥材化為灰燼')}}
@@ -2814,7 +2830,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-W';
+const APPV='1129-Y';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3169,7 +3185,7 @@ function finish(win){
  if(TW&&!win&&(S.towerBuf||[]).length){ups.push(`身上的 ${S.towerBuf.length} 張機遇隨之散去`);S.towerBuf=[]}
  if(TW&&win){const f=b.cfg.floor;if(f>(S.tower||0)){S.tower=f;if(f%10===0){S.points++;const g=50*f;S.stones+=g;ups.push(`<b style="color:var(--gold)">首次擊敗塔主:功法點 +1、靈石 +${g}</b>`)}if(f===100&&isBeast()&&!S.beasts.some(x=>x.k===28)){S.beasts.push({id:'b'+S.bid++,k:28,q:4,lv:1,cap:5,ts:now(),guard:null});S.dex[28]=4;ups.push('<b style="color:var(--gold)">塔頂雲海翻騰,鯤鵬認你為主!得到傳說靈獸:鯤鵬</b>')}}S.towerNext=null}
  if(b.mys&&!win){const ls=Math.round(S.stones*.2),le=Math.round(need()*.05);S.stones-=ls;S.exp=Math.max(0,S.exp-le);ups.push(`<b style="color:#c0302a">秘境崩塌!靈石 −${ls}、修為倒退 ${le}</b>`)}
- if(b.mys){S.mys=null;if(win){if(isPill()){const tier=b.t+1,cand=FIRES.filter(f=>f.t===tier&&!S.fires.includes(f.id));if(cand.length&&Math.random()<.6){const f=cand[Math.random()*cand.length|0];S.fires.push(f.id);if(!S.fire)S.fire=f.id;ups.push(`<b style="color:${f.c}">得到異火:${f.n}</b>!(${f.d})`)}else{const hb=10+5*tier;S.herbs+=hb;ups.push(cand.length?`秘境之主沒有留下異火,只找到藥材 ${hb} 份`:`這一階的異火已收齊,改得到藥材 ${hb} 份`)}}else{const g=100*(b.t+1);S.stones+=g;ups.push(`秘境寶庫:靈石 +${g}`);if(isBeast()){if(b.t>=8&&Math.random()<.02&&!S.beasts.some(x=>x.k===28)){S.beasts.push({id:'b'+S.bid++,k:28,q:4,lv:1,cap:5,ts:now(),guard:null});S.dex[28]=4;ups.push('<b style="color:var(--gold)">北冥深處,一條巨魚向你游來⋯⋯得到傳說靈獸:鯤鵬!</b>')}else if(b.t>=3&&Math.random()<.3){const k=rareEggK(),q=Math.min(4,2+(Math.random()<.3?1:0));ups.push(addEgg(k,q)?`秘境深處拾得稀有靈獸蛋:${eggName({k,q})}`:'靈獸蛋已滿,錯過了稀有靈獸蛋')}}}}}
+ if(b.mys){S.mys=null;if(win){if(isPill()){const tier=b.t+1,cand=FIRES.filter(f=>f.m===b.t&&!S.fires.includes(f.id));if(cand.length&&Math.random()<.6){const f=cand[Math.random()*cand.length|0];ups.push(`<b style="color:${f.c}">秘境之主倒下的地方,有什麼東西在發光⋯⋯</b>`);storyWhenFree(()=>fireOffer(f.id))}else{const hb=10+5*tier;S.herbs+=hb;ups.push(cand.length?`秘境之主沒有留下異火,只找到藥材 ${hb} 份`:`這一階的異火已收齊,改得到藥材 ${hb} 份`)}}else{const g=100*(b.t+1);S.stones+=g;ups.push(`秘境寶庫:靈石 +${g}`);if(isBeast()){if(b.t>=8&&Math.random()<.02&&!S.beasts.some(x=>x.k===28)){S.beasts.push({id:'b'+S.bid++,k:28,q:4,lv:1,cap:5,ts:now(),guard:null});S.dex[28]=4;ups.push('<b style="color:var(--gold)">北冥深處,一條巨魚向你游來⋯⋯得到傳說靈獸:鯤鵬!</b>')}else if(b.t>=3&&Math.random()<.3){const k=rareEggK(),q=Math.min(4,2+(Math.random()<.3?1:0));ups.push(addEgg(k,q)?`秘境深處拾得稀有靈獸蛋:${eggName({k,q})}`:'靈獸蛋已滿,錯過了稀有靈獸蛋')}}}}}
  else if(win&&b.boss&&!TW&&Math.random()<(S.mysSeen&&S.mysSeen[b.t]?.4:1)){S.mys=b.t;S.mysSeen=S.mysSeen||{};S.mysSeen[b.t]=1;ups.push('<b style="color:#c9a0ff">山中裂開一道秘境入口!</b>(到妖潮關卡頁面進入)')}
  if(win&&isPill()){const hb=Math.round((2+b.t)*(b.boss?2:1)*(b.mys?2:1));S.herbs+=hb;ups.push(`採到藥材 ${hb} 份`)}
  if(win&&!b.mys&&!TW&&b.i===2&&S.path!=='yao'&&S.tier<=3){S.foxKills=(S.foxKills||0)+1;if(S.foxKills===5)ups.push('九尾妖狐似乎注意到你了⋯⋯回宗門看看吧。')}
