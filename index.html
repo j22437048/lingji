@@ -515,6 +515,14 @@ body.rot #battle.screen.on{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;
 body.rot.inbattle #modal .mbox{transform:rotate(90deg);max-width:88vh;max-width:88dvh;max-height:88vw;overflow:auto}
 body.inbattle #battle .bleft:empty,#battle .bleft.none{display:none}
 .pzbox .row{display:grid;grid-template-columns:1fr;gap:8px}.pzbox .row button{min-height:46px;font-size:16px}
+
+.yard{margin-top:10px;border:1px solid rgba(226,176,74,.55);border-radius:12px;background:rgba(10,20,50,.45);padding:6px 10px 0;position:relative}
+.yhd{display:flex;gap:8px;align-items:baseline;font-size:13px;color:#f3d38a}.yhd span{color:#d6e2ff;font-size:12px}
+.yground{position:relative;height:106px;border-bottom:2px solid rgba(226,176,74,.35);overflow:visible}
+.ypet{position:absolute;bottom:2px;width:auto;height:64px;cursor:pointer;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.ypet.hop{animation:yhop .45s ease-out}@keyframes yhop{0%{translate:0 0}40%{translate:0 -16px}100%{translate:0 0}}
+.ybub{position:absolute;bottom:70px;line-height:1.4;transform:translateX(-50%);background:#fffaf0;color:#5a3a1a;font-size:12px;padding:3px 8px;border-radius:9px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;z-index:3}
+.ldex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.ldex>div{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.ldex img{height:90px}.ldex .q{font-size:12px;opacity:.85;margin-top:4px}.ldex .lock{filter:brightness(0) opacity(.35)}
 </style>
 </head>
 <body>
@@ -541,6 +549,7 @@ body.inbattle #battle .bleft:empty,#battle .bleft.none{display:none}
       <div class="small" id="hExpTxt"></div>
       <div class="row"><button id="btnBreak" class="primary">突破</button><span id="breakHint" class="small"></span></div>
       <p class="small" id="hStats"></p>
+      <div id="yard" class="yard" hidden><div class="yhd"><b>宗門庭院</b><span id="yardN"></span><span class="small" style="margin-left:auto;opacity:.7">點牠們看看</span></div><div class="yground" id="yardG"></div></div>
     </div>
   </div>
   <nav class="tabs" role="tablist">
@@ -1183,7 +1192,7 @@ function pickOpts(){if(S.path==='beast')return [...new Set(S.beasts.map(b=>b.k))
 function pickModal(){if(S.branch==='wuwei')return toast('無為流的掌門身旁,只會是澹然水豚');const o=pickOpts(),nm=k=>S.path==='beast'?SPEC[k].n:k===3?fusName():kName(k);
  openModal(`<h2>掌門身旁的夥伴</h2><p class="small">選一個顯示在宗門首頁掌門圖片旁邊(只是外觀,不影響戰鬥)。</p><div class="row" style="flex-wrap:wrap">${o.map(k=>`<button data-act="p${k}" ${S.pick===k?'class="primary"':''}>${nm(k)}</button>`).join('')}<button data-act="pnone" ${S.pick==='none'?'class="primary"':''}>不顯示</button></div><div class="row"><button data-act="close">關閉</button></div>`,
   Object.assign({close:()=>{},pnone:()=>{S.pick='none';persist();renderHub()}},Object.fromEntries(o.map(k=>['p'+k,()=>{S.pick=k;persist();renderHub()}]))))}
-function renderHub(){
+function renderHub(){setTimeout(yardRender,0);
  S.pills=S.pills||{d:0,s:0,f:0};S.fires=S.fires||[];S.herbs=S.herbs||0;S.furn=S.furn||1;if(S.mys===undefined)S.mys=null;
  const p=PATHS[S.path],e=E();
  $('#stones').textContent=S.stones;
@@ -2713,15 +2722,36 @@ function tabLore(){pagesSync();const n=pageN();
  let h=`<div class="tghead"><div><p class="shQ">「縫線會鬆,所以要有人一直縫下去。」</p><p class="small" style="margin:0">開山祖師留下的典籍。三百年前被妖族搶走九頁,由九隻守關妖王各持一頁。每打倒一隻守關妖王,就奪回一頁。</p></div><div class="tgling">書頁<b>${n}/9</b><span class="small">${n>=9?'已完整':'尚缺 '+(9-n)+' 頁'}</span></div></div>
  <div class="row" style="margin:6px 0 12px"><button data-lore="prolog">重看序章</button>${S.ending?'<button data-lore="end">重看結局</button>':''}</div><div class="lorep">`;
  for(let t=0;t<9;t++){const own=S.pages&&S.pages[t];h+=own?`<button class="lpg on" data-lore="p${t}"><b>第 ${t+1} 頁</b><span>${PAGEST[t].t}</span></button>`:`<div class="lpg"><b>第 ${t+1} 頁</b><span>被「${BOSS[t]}」奪走</span></div>`}
+ h+='</div><div class="sec" style="margin-top:16px">妖王錄</div><div class="ldex">';for(let t=0;t<9;t++){const own=S.pages&&S.pages[t];h+=`<div><img src="${petSrc(t)}" alt="${BOSS[t]}" class="${own?'':'lock'}"><div><b>${own?BOSS[t]:'???'}</b></div><div class="q">${own?'「'+BOSSLINE[t]+'」':'尚未收服'}</div></div>`}
  return h+'</div>'}
 function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')storyShow(ENDING,()=>{});else if(a[0]==='p')pageStory(+a.slice(1),()=>{})}
 
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-D';
+const APPV='1129-G';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
+let YARD=null;
+const petDay=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)},petSrc=t=>'assets/pet/pb'+t+'_'+(((petDay()+t*2)%5)+1)+'.png';
+function yardRender(){const el=document.getElementById('yard');if(!el)return;pagesSync();const own=[];for(let t=0;t<9;t++)if(S.pages&&S.pages[t])own.push(t);
+ el.hidden=!own.length;if(!own.length){YARD=null;return}document.getElementById('yardN').textContent=`已收服 ${own.length} / 9`;
+ const g=document.getElementById('yardG');if(YARD&&YARD.key===own.join(',')+'|'+petDay()&&g.children.length)return;g.innerHTML='';
+ YARD={key:own.join(',')+'|'+petDay(),pets:own.map((t,i)=>{const im=document.createElement('img');im.src=petSrc(t);im.className='ypet';im.alt=BOSS[t];im.dataset.pet=t;g.appendChild(im);
+  return{t,im,row:i%2,x:.08+.84*(i+.5)/own.length,vx:0,wait:Math.random()*3,dir:Math.random()<.5?1:-1,bub:null,bt:0}}),last:performance.now()}}
+function yardSay(p,txt){if(YARD)for(const q of YARD.pets)if(q.bub){q.bub.remove();q.bub=null}const b=document.createElement('div');b.className='ybub';b.textContent=txt;document.getElementById('yardG').appendChild(b);p.bub=b;p.bt=2.6}
+function yardTick(){requestAnimationFrame(yardTick);if(!YARD||cur!=='hub')return;const n=performance.now(),dt=Math.min(.1,(n-YARD.last)/1000);YARD.last=n;const g=document.getElementById('yardG');if(!g)return;const W0=g.clientWidth||300,np=YARD.pets.length,two=np*58>W0,ph=Math.round(Math.max(40,Math.min(64,(two?2:1)*W0/np*.9)));
+ const ps=YARD.pets;for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j];if(two&&a.row!==b.row)continue;const wa=(a.im.clientWidth||ph)/W0,wb=(b.im.clientWidth||ph)/W0,need=(wa+wb)*.42,dx=b.x-a.x;if(Math.abs(dx)<need){const push=(need-Math.abs(dx))*.5*Math.min(1,dt*6),sg=dx>=0?1:-1;a.x-=sg*push;b.x+=sg*push;if(a.vx&&a.dir===sg)a.dir=-sg;if(b.vx&&b.dir===-sg)b.dir=sg}}
+ for(const p of YARD.pets){p.im.style.height=(two&&p.row?ph*.85:ph)+'px';p.im.style.zIndex=two&&p.row?1:2;p.wait-=dt;if(p.wait<=0){if(p.vx){p.vx=0;p.wait=2+Math.random()*4;if(Math.random()<.18)yardSay(p,PETL[p.t][Math.random()*3|0])}else{p.dir=Math.random()<.5?1:-1;p.vx=.025+Math.random()*.03;p.wait=1.5+Math.random()*2.5}}
+  p.x+=p.dir*p.vx*dt;if(p.x<.04){p.x=.04;p.dir=1}if(p.x>.96){p.x=.96;p.dir=-1}
+  const w=p.im.clientWidth||60;p.im.style.left=(p.x*W0-w/2)+'px';p.im.style.transform=p.dir<0?'scaleX(-1)':'';
+  const bob=p.vx?Math.abs(Math.sin(n/140+p.t))*3:0;p.im.style.bottom=(2+bob+(two&&p.row?18:0))+'px';
+  if(p.bub){p.bt-=dt;const bw=p.bub.offsetWidth||80;p.bub.style.left=Math.max(bw/2+2,Math.min(W0-bw/2-2,p.x*W0))+'px';if(p.bt<=0){p.bub.remove();p.bub=null}}}}
+requestAnimationFrame(yardTick);
+function yardTap(t){if(!YARD)return;const p=YARD.pets.find(q=>q.t===t);if(!p)return;p.im.classList.remove('hop');void p.im.offsetWidth;p.im.classList.add('hop');
+ const d=new Date().toDateString();S.yardT=S.yardT||{};if(S.yardT[t]!==d){S.yardT[t]=d;const g=10*(t+1);S.stones+=g;persist();$('#stones').textContent=S.stones;yardSay(p,PETL[p.t][Math.random()*3|0]+` (+${g}靈石)`)}else yardSay(p,PETL[p.t][Math.random()*3|0])}
+document.addEventListener('click',ev=>{const im=ev.target.closest&&ev.target.closest('.ypet');if(im)yardTap(+im.dataset.pet)});
 function pauseMenu(){if(!B||B.state==='done')return;B.hold=true;const sm=matchMedia('(max-width:900px),(max-height:600px)').matches;
  openModal(`<div class="pzbox"><h2 style="text-align:center">⏸ 暫停中</h2><p class="small" style="text-align:center;opacity:.6;margin:-6px 0 8px">版本 ${APPV}</p><div class="row">
  <button class="primary" data-act="go">▶ 繼續戰鬥</button>
