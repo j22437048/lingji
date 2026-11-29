@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
 <title>靈機錄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -492,10 +492,10 @@ h2{color:var(--ind)}
 /* ===== 全螢幕戰鬥(手機友善):左欄技能、右欄召喚/速度/暫停,狀態列浮在戰場上 ===== */
 body.inbattle header.top,body.inbattle .top{display:none!important}
 body.inbattle{overflow:hidden}
-#battle.screen.on{position:fixed!important;inset:0;width:100vw;width:100dvw;height:100vh;height:100dvh;max-width:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:6px;background:#07100f;z-index:8;overflow:hidden;zoom:1!important;transform:none}
+#battle.screen.on{position:fixed!important;inset:0;width:100vw;width:100dvw;height:100vh;height:100dvh;max-width:none!important;margin:0!important;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)!important;box-sizing:border-box;display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:6px;background:#07100f;z-index:8;overflow:hidden;zoom:1!important;transform:none}
 body.rot #battle.screen.on{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
-#battle .frame{position:relative;flex:none;margin:0!important;width:auto!important;border-width:2px!important;border-radius:10px;padding:0;background:#0a1214}
-#battle #cv{display:block;width:100%;height:100%;border-radius:8px}
+#battle .frame{position:relative;flex:none;margin:0!important;overflow:hidden;border-width:2px!important;border-radius:10px;padding:0;background:#0a1214}
+#battle #cv{display:block;width:100%!important;height:100%!important;max-width:none!important;border-radius:8px}
 #battle .bcol{flex:none;width:var(--bcw,84px);height:100%;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:6px 0;box-sizing:border-box}
 #battle .bright{justify-content:space-between;align-items:stretch}
 #battle #skills{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:6px;flex:none!important;order:0!important;flex-basis:auto!important;width:100%}
@@ -1133,7 +1133,7 @@ const SND=(()=>{let on=true,cur=null,want='hub',unlocked=false;const BGM={},FX={
  return{play,stop,fx,unlock,toggle,get on(){return on}}})();
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>SND.unlock(),{capture:true}));
 let UIZ=1;
-function fitBattle(){const bt=document.getElementById('battle');if(!bt||cur!=='battle')return;const fr=bt.querySelector('.frame');const BW=bt.clientWidth,BH=bt.clientHeight;const cw=Math.round(Math.max(68,Math.min(110,BW*.09)));bt.style.setProperty('--bcw',cw+'px');const sk=document.getElementById('skills'),hasL=!!(sk&&sk.children.length);bt.querySelector('.bleft').classList.toggle('none',!hasL);let w=BW-(hasL?2:1)*cw-(hasL?24:16),h=BH-8;if(w/h>W/H)w=h*W/H;else h=w*H/W;fr.style.width=Math.floor(w)+'px';fr.style.height=Math.floor(h)+'px'}
+function fitBattle(){const bt=document.getElementById('battle');if(!bt||cur!=='battle')return;const fr=bt.querySelector('.frame');const cs=getComputedStyle(bt),BW=bt.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0),BH=bt.clientHeight;const cw=Math.round(Math.max(68,Math.min(110,BW*.09)));bt.style.setProperty('--bcw',cw+'px');const sk=document.getElementById('skills'),hasL=!!(sk&&sk.children.length);bt.querySelector('.bleft').classList.toggle('none',!hasL);let w=BW-(hasL?2:1)*cw-(hasL?24:16),h=BH-8;if(w/h>W/H)w=h*W/H;else h=w*H/W;fr.style.setProperty('width',Math.floor(w)+'px','important');fr.style.setProperty('height',Math.floor(h)+'px','important');fr.style.setProperty('max-width','none','important')}
 function fitUI(){const rot=document.body.classList.contains('rot');UIZ=rot?1:Math.max(1,Math.min(1.8,innerWidth/1250));
  document.querySelectorAll('.screen,header.top').forEach(e=>e.style.zoom=UIZ===1||e.id==='battle'?'':UIZ);fitBattle();
  const els=[];
