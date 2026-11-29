@@ -1133,14 +1133,14 @@ const SND=(()=>{let on=true,cur=null,want='hub',unlocked=false;const BGM={},FX={
  return{play,stop,fx,unlock,toggle,get on(){return on}}})();
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>SND.unlock(),{capture:true}));
 let UIZ=1;
-function fitBattle(){const bt=document.getElementById('battle');if(!bt||cur!=='battle')return;const fr=bt.querySelector('.frame');const cs=getComputedStyle(bt),BW=bt.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0),BH=bt.clientHeight;const cw=Math.round(Math.max(68,Math.min(110,BW*.09)));bt.style.setProperty('--bcw',cw+'px');const sk=document.getElementById('skills'),hasL=!!(sk&&sk.children.length);bt.querySelector('.bleft').classList.toggle('none',!hasL);let w=BW-(hasL?2:1)*cw-(hasL?24:16),h=BH-8;if(w/h>W/H)w=h*W/H;else h=w*H/W;fr.style.setProperty('width',Math.floor(w)+'px','important');fr.style.setProperty('height',Math.floor(h)+'px','important');fr.style.setProperty('max-width','none','important')}
+function fitBattle(){const bt=document.getElementById('battle');if(!bt||cur!=='battle')return;const fr=bt.querySelector('.frame');const cs=getComputedStyle(bt),BW=bt.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0),BH=bt.clientHeight;const cw=Math.round(Math.max(68,Math.min(110,BW*.09)));bt.style.setProperty('--bcw',cw+'px');const sk=document.getElementById('skills'),hasL=!!(sk&&sk.children.length);bt.querySelector('.bleft').classList.toggle('none',!hasL);let w=BW-(hasL?2:1)*cw-(hasL?24:16),h=BH-8;if(w/h>W/H)w=h*W/H;else h=w*H/W;fr.style.setProperty('width',Math.floor(w)+'px','important');fr.style.setProperty('height',Math.floor(h)+'px','important');fr.style.setProperty('max-width','none','important');const c0=document.getElementById('cv');if(c0){c0.style.setProperty('width',Math.floor(w)-4+'px','important');c0.style.setProperty('height',Math.floor(h)-4+'px','important')}}
 function fitUI(){const rot=document.body.classList.contains('rot');UIZ=rot?1:Math.max(1,Math.min(1.8,innerWidth/1250));
  document.querySelectorAll('.screen,header.top').forEach(e=>e.style.zoom=UIZ===1||e.id==='battle'?'':UIZ);fitBattle();
  const els=[];
  if(rot){els.forEach(e=>e.style.width='');return}
  const hdr=document.querySelector('header'),hh=hdr?hdr.getBoundingClientRect().height:70;
  const w=Math.max(320,(innerHeight-hh)/UIZ-150)*960/460;els.forEach(e=>e.style.width=`min(100%,${Math.round(w)}px)`)}
-addEventListener('resize',()=>setTimeout(fitUI,0));
+addEventListener('resize',()=>setTimeout(fitUI,0));addEventListener('orientationchange',()=>setTimeout(fitBattle,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fitBattle,50));setInterval(()=>{if(cur==='battle')fitBattle()},1000);
 try{new MutationObserver(()=>fitBattle()).observe(document.getElementById('skills'),{childList:true})}catch(e){}
 function show(id){cur=id;setTimeout(applyRot,0);setTimeout(fitUI,5);if(id==='battle')SND.play('battle');else SND.play('hub');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#stones').textContent=S.stones;if(id==='hub')renderHub();if(id==='start')renderStart();window.scrollTo(0,0);if(!S.prolog&&(id==='start'||id==='hub')&&!window._prQ){window._prQ=1;storyWhenFree(()=>{window._prQ=0;if(S.prolog)return;S.prolog=1;persist();storyShow(PROLOG,()=>{})})}}
 function renderStart(){document.querySelectorAll('[data-gd]').forEach(b=>b.classList.toggle('primary',(S.gender||'m')===b.dataset.gd));
@@ -2718,7 +2718,7 @@ function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=nul
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
 function pauseMenu(){if(!B||B.state==='done')return;B.hold=true;const sm=matchMedia('(max-width:900px),(max-height:600px)').matches;
- openModal(`<div class="pzbox"><h2 style="text-align:center">⏸ 暫停中</h2><div class="row">
+ openModal(`<div class="pzbox"><h2 style="text-align:center">⏸ 暫停中</h2><p class="small" style="text-align:center;opacity:.6;margin:-6px 0 8px">版本 1129-B</p><div class="row">
  <button class="primary" data-act="go">▶ 繼續戰鬥</button>
  <button id="pzAutoSk"${B.autoSk?' class="primary"':''}>自動技能:${B.autoSk?'開':'關'}</button>
  <button id="pzHelp">📖 戰鬥說明</button>
