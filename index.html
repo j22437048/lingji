@@ -1166,22 +1166,83 @@ function renderStart(){document.querySelectorAll('[data-gd]').forEach(b=>b.class
  document.querySelectorAll('.icons').forEach(el=>{for(const k of el.dataset.p==='beast'?[0,4,5,3]:[0,1,2,3]){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const c=cv.getContext('2d');c.scale(2,2);drawUnit(c,30,36,el.dataset.p,k,k===3?5:2,.95,k);el.appendChild(cv)}});
 }
 function unitArt(p,k){return (p==='tianji'&&S.branch==='yinyang'&&k<2&&IMG['utg'+k])||IMG[({beast:'u',xian:fbNow()&&fbNow()!=='sword'?'__':'ux',tianji:'ut',mech:S.branch==='fort'?'us':'um',yao:'uy'})[p]+k]}
-function drawPortrait(){
- const c=$('#portrait').getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,220,220);c.filter='none';c.globalCompositeOperation='source-over';
+let PBG=null,PHC=null,pRAF=0,pLast=0;
+function drawPortrait(){PBG=null;PHC=null;portDraw(performance.now()/1000);portLoop()}
+function portLoop(){if(pRAF)return;const f=now=>{pRAF=0;const pc=$('#portrait');if(cur!=='hub'||document.hidden||!pc||!pc.offsetParent)return;if(now-pLast>=33){pLast=now;portDraw(now/1000)}pRAF=requestAnimationFrame(f)};pRAF=requestAnimationFrame(f)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='hub')portLoop()});
+const PFX={beast:'#c08cff',xian:'#a8dcff',mech:'#ffc766',tianji:'#ffe39a',yao:'#ff6fae',body:'#ffa25a'};
+let PGL=null;
+function portGL(ha,HH){if(PGL===false)return null;const m=HH/ha.height,w=ha.width*m,px=12,pt=12,cw=Math.ceil(w+px*2),ch=Math.ceil(HH+pt);
+ if(PGL&&PGL.img===ha&&PGL.cw===cw)return PGL;
+ try{const cv=document.createElement('canvas');cv.width=cw*2;cv.height=ch*2;const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true});if(!gl)throw 0;
+  const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform sampler2D T;uniform float t,b,px,pt,yt,xh,xf;varying vec2 v;
+void main(){vec2 uv=vec2((v.x-px)/(1.-2.*px),(v.y-pt)/(1.-pt));float y=uv.y;
+ float xc=mix(xh,xf,smoothstep(yt,1.,y));float dn=abs(uv.x-xc);
+ float yn=yt+(1.-yt)*.15,yw=yt+(1.-yt)*.42;
+ float fr=smoothstep(.11,.30,dn)*smoothstep(yn-.04,yn+.12,y);
+ float hang=smoothstep(yn,1.,y);
+ float wv=sin(t*1.7-y*10.+uv.x*3.)*.55+sin(t*2.9-y*17.+uv.x*7.)*.22+sin(t*.73-y*4.3)*.45;
+ vec2 d=vec2(.011*fr*(.35+hang)*wv,.004*fr*sin(t*2.2-y*13.+uv.x*6.));
+ d.x+=.0045*hang*hang*sin(t*1.05-y*3.1);
+ float lf=clamp((yw-y)/(yw-yn),0.,1.);lf=lf*lf*(3.-2.*lf);
+ d.y-=.0042*b*lf;
+ float ch=exp(-pow((y-(yn+.08))/.075,2.));
+ d.x+=(uv.x-xc)*.022*b*ch*(1.-fr);
+ d.x+=max(yn-y,0.)*.035*sin(t*.55);
+ vec2 s=uv-d;
+ if(s.x<0.||s.x>1.||s.y<0.||s.y>1.){gl_FragColor=vec4(0.);return;}
+ gl_FragColor=texture2D(T,s);}`));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw 0;gl.useProgram(pr);
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ha);
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  // 量測頭頂、頭部中心、腳部中心
+  const q=document.createElement('canvas'),qw=64,qh=96;q.width=qw;q.height=qh;const qx=q.getContext('2d');qx.drawImage(ha,0,0,qw,qh);const dd=qx.getImageData(0,0,qw,qh).data;
+  let top=0;for(let y=0;y<qh;y++){let n=0;for(let x=0;x<qw;x++)if(dd[(y*qw+x)*4+3]>140)n++;if(n>=2){top=y;break}}
+  const cx=(y0,y1)=>{let sx=0,n=0;for(let y=y0;y<y1;y++)for(let x=0;x<qw;x++){const al=dd[(y*qw+x)*4+3];if(al>140){sx+=x*al;n+=al}}return n?sx/n/qw:.5};
+  const yt=top/qh,hh=Math.round(top+(qh-top)*.12);
+  const U=k=>gl.getUniformLocation(pr,k);
+  PGL={img:ha,cv,gl,cw,ch,U:{t:U('t'),b:U('b')},px:px/cw,pt:pt/ch};
+  gl.uniform1f(U('px'),px/cw);gl.uniform1f(U('pt'),pt/ch);gl.uniform1f(U('yt'),yt);gl.uniform1f(U('xh'),cx(top,hh));gl.uniform1f(U('xf'),cx(qh-8,qh));
+  gl.viewport(0,0,cv.width,cv.height);return PGL}catch(e){PGL=false;return null}}
+function portHero(ha,HH,t){const G=portGL(ha,HH);
+ if(G){const gl=G.gl;gl.uniform1f(G.U.t,t);gl.uniform1f(G.U.b,Math.sin(t*Math.PI*2/3.8));gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return {cv:G.cv,w:G.cw,h:G.ch}}const m=HH/ha.height,w=ha.width*m,pad=8,cw=Math.ceil(w+pad*2),ch=Math.ceil(HH+pad);
+ if(!PHC||PHC.width!==cw*2){PHC=document.createElement('canvas');PHC.width=cw*2;PHC.height=ch*2}
+ const x=PHC.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,cw,ch);
+ const b=Math.sin(t*Math.PI*2/3.8),sY=1+.0065*b,foot=ch,cx=cw/2,S=4;
+ for(let sy=0;sy<ha.height;sy+=S){const r=sy/ha.height,r2=Math.min(1,(sy+S)/ha.height);
+  const bump=Math.exp(-(((r-.34)/.11)**2)),sx=1+.013*b*bump;
+  const dx=1.7*Math.sin(t*1.25+r*3.1)*Math.pow(r,2.3)+.5*Math.sin(t*.9+r*5)*Math.exp(-(((r-.45)/.2)**2));
+  const y0=foot-(1-r)*HH*sY,y1=foot-(1-r2)*HH*sY,ww=w*sx;
+  x.drawImage(ha,0,sy,ha.width,Math.min(S,ha.height-sy),cx-ww/2+dx,y0,ww,y1-y0+.6)}
+ return {cv:PHC,w:cw,h:ch,pad}}
+function portDraw(t){
+ const c=$('#portrait').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,440,440);c.filter='none';c.globalCompositeOperation='source-over';
+ const ha=heroArt(S.path);
+ if(!PBG){PBG=document.createElement('canvas');PBG.width=PBG.height=440;const c=PBG.getContext('2d');c.setTransform(2,0,0,2,0,0);
  let g=c.createLinearGradient(0,0,0,220);g.addColorStop(0,'#0b171b');g.addColorStop(1,'#1d3530');c.fillStyle=g;c.fillRect(0,0,220,220);
- const ha=heroArt(S.path),im=IMG.sect||IMG.bg0;
+ const im=IMG.sect||IMG.bg0;
  if(im){c.filter='blur(1.6px) saturate(.8)';c.drawImage(im,im.width*.3,0,im.height,im.height,-6,-6,232,232);c.filter='none';c.fillStyle='rgba(8,16,22,.42)';c.fillRect(0,0,220,220)}
  // 月光從右上照下
  g=c.createRadialGradient(176,30,4,176,30,150);g.addColorStop(0,'rgba(230,236,255,.22)');g.addColorStop(1,'rgba(230,236,255,0)');c.fillStyle=g;c.fillRect(0,0,220,220);
  // 地面與霧
- g=c.createLinearGradient(0,150,0,220);g.addColorStop(0,'rgba(10,18,20,0)');g.addColorStop(1,'rgba(10,18,20,.55)');c.fillStyle=g;c.fillRect(0,150,220,70);
+ g=c.createLinearGradient(0,150,0,220);g.addColorStop(0,'rgba(10,18,20,0)');g.addColorStop(1,'rgba(10,18,20,.55)');c.fillStyle=g;c.fillRect(0,150,220,70);}
+ c.drawImage(PBG,0,0);c.setTransform(2,0,0,2,0,0);let g;
  const comp=()=>{let art=null,h=96,x=166;
   if(S.branch==='wuwei'){}
   else{const o=pickOpts(),k=S.pick==='none'?null:o.includes(S.pick)?S.pick:o[0];if(k!=null){art=unitArt(S.path,k);if(!art){drawUnit(c,x,182,S.path,k,1,1.3,0,true);return}}}
   if(!art)return;const m=h/art.height,w=art.width*m,fy=214;
   c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(x,fy-2,w*.42,5,0,0,7);c.fill();
-  c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=10;c.shadowOffsetX=-3;c.shadowOffsetY=2;c.drawImage(art,x-w/2,fy-h,w,h);c.restore()};
- if(ha){const HH=268,m=HH/ha.height,w=ha.width*m;c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=14;c.shadowOffsetX=-4;c.drawImage(ha,72-w/2,8,w,HH);c.restore();comp()}
+  const bb=Math.sin(t*Math.PI*2/3.1+1.3)*.012;c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=10;c.shadowOffsetX=-3;c.shadowOffsetY=2;c.drawImage(art,x-w*(1-bb)/2,fy-h*(1+bb),w*(1-bb),h*(1+bb));c.restore()};
+ if(ha){const HH=268,P=portHero(ha,HH,t);c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=14;c.shadowOffsetX=-4;c.drawImage(P.cv,72-P.w/2,8+HH-P.h,P.w,P.h);c.restore();
+  const col=PFX[S.branch==='body'?'body':S.path]||'#ffe39a';c.save();c.globalCompositeOperation='lighter';
+  for(let i=0;i<9;i++){const L=((t/7+i/9+Math.sin(i*7.3)*.05)%1+1)%1,px=72+Math.sin(i*12.9)*46+Math.sin(t*.8+i*2)*7,py=206-L*175,al=Math.sin(L*Math.PI)*.75,rr=1.6+(i%3)*.7;
+   const gg=c.createRadialGradient(px,py,0,px,py,rr*3.2);gg.addColorStop(0,col);gg.addColorStop(.35,col+'88');gg.addColorStop(1,col+'00');c.globalAlpha=al;c.fillStyle=gg;c.beginPath();c.arc(px,py,rr*3.2,0,7);c.fill()}
+  c.restore();comp()}
  else{drawHero(c,82,128,meRole(),S.path,2.4,false,0,0,null,isF());comp()}
  // 整體調色:冷色月夜、邊緣暗角、底部融入
  c.globalCompositeOperation='soft-light';g=c.createLinearGradient(220,0,0,220);g.addColorStop(0,'rgba(190,210,255,.55)');g.addColorStop(1,'rgba(20,40,60,.6)');c.fillStyle=g;c.fillRect(0,0,220,220);
@@ -2733,7 +2794,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-K';
+const APPV='1129-L';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
