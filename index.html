@@ -756,11 +756,12 @@ function localSave(){try{localStorage.setItem(slotKey(SLOT),JSON.stringify(S))}c
 function slotSum(o){if(!o||!o.path)return '空的存檔';const p=PATHS[o.path];return p?`${p.n}${o.branch&&BRANCH[o.branch]?' · '+BRANCH[o.branch].n:''} ・ ${p.ranks[o.tier||0]} · ${SUBS[o.sub||0]} ・ 靈石 ${o.stones||0}`:'存檔'}
 function slotModal(){if(!slotModal.k)slotDel=null;slotModal.k=0;openModal(`<h2>存檔欄位</h2><p class="small">共 3 個欄位,各自獨立,也各自同步到雲端。切換時會先保存目前的進度。</p><p class="small">目前存檔狀態:<b style="color:${CLOUDST==='ok'?'#2f8f72':'#c0302a'}">${({ok:'雲端已同步',sync:'同步中',off:'僅存於本機(沒有雲端)',err:'雲端同步失敗',ro:'無法寫入雲端',slow:'雲端連線較慢'})[CLOUDST]||CLOUDST}</b>${CLOUDST==='ro'?'<br><span style="color:#c0302a">你目前用「僅檢視」權限開啟,雲端不讓寫入(登入也一樣)。請記得按下方「備份存檔碼」,或請分享者把你改成可編輯權限。</span>':''}${FBA&&UID?'<br><button onclick="fbLogout()" style="margin-top:6px;padding:4px 10px">登出 Google</button>':''}${FBA&&!UID?'<br><button onclick="fbLogin()" style="margin-top:6px;padding:4px 10px">Google 登入以雲端存檔</button>':''}${LSOK?'':' ・ <b style="color:#c0302a">這個瀏覽器不允許本機存檔</b>'}</p>
  <div class="roster" style="grid-template-columns:1fr">${[0,1,2].map(i=>{const o=i===SLOT?S:peek(i);return `<div class="slotrow"><button class="mem${i===SLOT?' in':''}" data-slot="${i}" style="text-align:left;flex:1"><b>欄位 ${i+1}${i===SLOT?'(目前)':''}</b><span class="small">${esc(slotSum(o))}</span></button>${o&&o.path?`<button class="slotdel" data-act="del${i}">${slotDel===i?'再按一次確定刪除':'🗑 刪除'}</button>`:''}</div>`}).join('')}</div>
+ ${DL.ok?`<div class="sec">離線資源包</div><p class="small" id="dlInfo">${DL.text()}</p><div class="row"><button data-act="dl" ${DL.run||DL.done?'disabled':''}>${DL.done?'✅ 已下載完成':DL.run?'下載中⋯':'⬇ 下載完整資源(約 '+DL.mb()+'MB)'}</button></div>`:''}
  <div class="sec">存檔碼(備份/搬家)</div><p class="small">複製下面這串存檔碼貼到記事本或傳給自己,換手機、換瀏覽器或進度不見時,貼回來就能還原到目前這個欄位。${CLOUDST==='ok'?'':'<b style="color:#c0302a">目前沒有雲端同步,強烈建議備份。</b>'}</p>
  <textarea id="saveCode" readonly style="width:100%;height:70px;font-size:12px">${exportCode()}</textarea>
  <div class="row"><button class="primary" data-act="copy">複製存檔碼</button></div>
  <textarea id="loadCode" placeholder="在這裡貼上存檔碼" style="width:100%;height:60px;font-size:12px"></textarea>
- <div class="row"><button data-act="imp">用存檔碼還原到目前欄位</button><button data-act="close">關閉</button></div>`,Object.assign({close:()=>{},copy:()=>{const t=exportCode();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('已複製存檔碼')).catch(()=>{toast('請長按上方文字手動複製')});slotModal()},imp:()=>{const v=(document.getElementById('loadCode')||{}).value||'';importCode(v)}},Object.fromEntries([0,1,2].map(i=>['del'+i,()=>{if(slotDel!==i){slotDel=i;slotModal.k=1;slotModal();return}slotDel=null;delSlot(i)}]))))}
+ <div class="row"><button data-act="imp">用存檔碼還原到目前欄位</button><button data-act="close">關閉</button></div>`,Object.assign({close:()=>{},dl:()=>{DL.start();setTimeout(slotModal,50)},copy:()=>{const t=exportCode();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('已複製存檔碼')).catch(()=>{toast('請長按上方文字手動複製')});slotModal()},imp:()=>{const v=(document.getElementById('loadCode')||{}).value||'';importCode(v)}},Object.fromEntries([0,1,2].map(i=>['del'+i,()=>{if(slotDel!==i){slotDel=i;slotModal.k=1;slotModal();return}slotDel=null;delSlot(i)}]))))}
 let slotDel=null;
 async function delSlot(i){try{localStorage.removeItem(slotKey(i))}catch(e){}const ref=cloudRef(i);if(ref){try{await ref.delete()}catch(e){}}
  if(i===SLOT){S=fresh();if(ref)try{await ref.set({save:JSON.stringify(S),ts:Date.now()})}catch(e){}localSave();B=null;tab='stages';closeModal();show('start')}else slotModal();toast(`欄位 ${i+1} 已刪除`)}
@@ -2928,7 +2929,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1130-A';
+const APPV='1130-B';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3545,7 +3546,23 @@ cloudInit();
 addEventListener('resize',applyRot);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur!=='battle')cloudPull()});
 addEventListener('online',()=>{cloudChk=true;if(cur!=='battle')cloudPull();else cloudPush()});
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude&&/github\.io$/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{const kick=()=>{const w=navigator.serviceWorker.controller||r.active;if(w)w.postMessage({t:'prefetch'})};setTimeout(kick,8000)}).catch(()=>{})})}
+const DL={ok:false,n:0,all:0,bytes:0,total:106e6,done:false,run:false,
+ mb(){return Math.round(this.total/1e6)},
+ text(){if(this.done)return '所有圖片和音樂都已存在這台裝置,沒有網路也能玩。';if(this.run)return `下載中 ${Math.floor(this.bytes/this.total*100)}%(${Math.round(this.bytes/1e6)} / ${this.mb()} MB),可以繼續玩。`;const have=this.total?Math.round(this.bytes/1e6):0;return `把全部圖片和音樂(約 ${this.mb()}MB)存在這台裝置,之後讀取更快、沒網路也能玩。建議在 Wi-Fi 下載。${have?`目前已存 ${have}MB(玩過的部分會自動存)。`:''}`},
+ post(m){const w=navigator.serviceWorker&&navigator.serviceWorker.controller;if(w)w.postMessage(m);return !!w},
+ start(){if(this.done||this.run)return;if(!this.post({t:'prefetch'}))return toast('請重新開啟遊戲後再試');this.run=true;try{localStorage.setItem('lingji-dl-ask','1')}catch(e){}this.bar()},
+ bar(){let b=document.getElementById('dlBar');if(!this.run){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='dlBar';b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:45;background:rgba(14,23,25,.88);color:#fff3c8;border:1px solid #e2b04a;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700;pointer-events:none';document.body.appendChild(b)}b.textContent=`⬇ 下載資源 ${Math.floor(this.bytes/this.total*100)}%`},
+ msg(d){if(!d||d.t!=='dl')return;this.n=d.n;this.all=d.all;this.bytes=d.bytes;this.total=d.total||this.total;if(d.run)this.run=true;
+  if(d.end){this.run=false;this.done=!!d.done;if(d.done)toast('完整資源下載完成,現在沒網路也能玩了');else toast('有部分資源沒下載到,可到「存檔欄位」再按一次下載')}
+  else if(!d.run){this.done=!!d.done}
+  this.bar();const el=document.getElementById('dlInfo');if(el)el.textContent=this.text();if(!d.run&&!d.end)this.maybeAsk()},
+ maybeAsk(){let asked=null;try{asked=localStorage.getItem('lingji-dl-ask')}catch(e){}if(asked||this.done||this.run||this.askQ)return;this.askQ=1;
+  const go=()=>{if(!S.path||cur!=='hub'){setTimeout(()=>{this.askQ=0;this.maybeAsk()},5000);return}try{localStorage.setItem('lingji-dl-ask','1')}catch(e){}
+   openModal(`<h2>下載完整資源?</h2><p>要把全部圖片和音樂(約 <b>${this.mb()}MB</b>)一次存到這台裝置嗎?</p><ul class="small" style="padding-left:20px;margin:6px 0"><li>之後開遊戲讀取更快,不會卡圖</li><li>沒有網路也能玩</li><li>會用掉約 ${this.mb()}MB 流量,<b>建議在 Wi-Fi 下載</b></li></ul><p class="small" style="opacity:.8">下載時可以照常遊玩。選「之後再說」的話,玩到哪就存到哪,不會額外用流量;之後也能在「存檔欄位」裡下載。</p><div class="row"><button class="primary" data-act="y">現在下載</button><button data-act="n">之後再說</button></div>`,{y:()=>this.start(),n:()=>{}})};
+  storyWhenFree(go)}};
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude&&/github\.io$/.test(location.hostname)){DL.ok=true;
+ navigator.serviceWorker.addEventListener('message',e=>DL.msg(e.data));
+ addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const ask=()=>{if(!DL.post({t:'status'}))setTimeout(ask,1500)};setTimeout(ask,3000)}).catch(()=>{DL.ok=false})})}
 }
 </script>
 <div id="yardFull" hidden><div class="yfbg" id="yfBg"></div><div class="yfsky"></div><div class="yfground"></div><div class="yfrail"></div><div class="yfhd"><b>宗門庭院</b><span id="yfN" class="small" style="opacity:.8"></span><button id="yfX" aria-label="離開庭院">✕</button></div><div id="yfG" style="position:absolute;inset:0"></div></div>
