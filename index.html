@@ -567,6 +567,64 @@ body.inbattle #battle .bleft:empty,#battle .bleft.none{display:none}
 @media(max-width:700px){.top{padding-top:calc(8px + env(safe-area-inset-top))!important;padding-left:calc(12px + env(safe-area-inset-left))!important;padding-right:calc(12px + env(safe-area-inset-right))!important}}
 #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 body{padding-bottom:env(safe-area-inset-bottom)}
+
+
+/* 1130-Q 橫拿時套用窄版規則 */
+@media (orientation:landscape) and (max-height:520px){
+.pinfo .picols{grid-template-columns:1fr}
+.pinfo .pibr{grid-template-columns:1fr}
+.shrine{grid-template-columns:1fr}.pool{margin:0 auto}
+
+ .herocard{grid-template-columns:1fr;justify-items:center;text-align:center}
+ .stages{grid-template-columns:1fr}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--muted)}
+
+
+.pframes{grid-template-columns:1fr}.pslots{grid-template-columns:repeat(2,1fr)}
+.danp{grid-template-columns:1fr}.dang{width:140px;margin:auto}
+.ybmain{grid-template-columns:1fr}.ybparts{grid-template-columns:1fr}
+.lkrule{grid-template-columns:1fr 1fr}.tube{grid-template-columns:repeat(3,1fr)}.casino{grid-template-columns:1fr}
+.tghead{grid-template-columns:1fr}.tggrid{grid-template-columns:1fr}
+.zwrap{grid-template-columns:1fr}.zst{min-width:44px;padding:2px 4px}.zst b{font-size:13px}.zcore b{font-size:22px}
+.cave{grid-template-columns:1fr}#fbcv{width:240px;height:240px}
+.tcards{grid-template-columns:1fr}.tcard{min-height:0}
+.tower{grid-template-columns:1fr}.mnode{width:56px;height:56px}.mnode span{font-size:22px}.mnode small{top:58px;font-size:12px}
+.top{padding:8px 12px}h1{font-size:22px}h1 small{display:none}#cloud{font-size:11px!important;margin-right:6px;white-space:nowrap;line-height:1.2;text-align:right}.top button{min-height:36px;padding:4px 8px!important;font-size:14px}#portrait{width:100%;height:auto;max-width:330px;aspect-ratio:1}.herocard{grid-template-columns:1fr!important}.stages{grid-template-columns:1fr}.tabs button{flex:1 1 auto}
+.top{padding-top:calc(8px + env(safe-area-inset-top))!important;padding-left:calc(12px + env(safe-area-inset-left))!important;padding-right:calc(12px + env(safe-area-inset-right))!important}
+}
+/* 1130-Q 手機橫拿:宗門雙欄 */
+@media (orientation:landscape) and (max-height:520px){
+ body:not(.inbattle) .top{padding-top:calc(4px + env(safe-area-inset-top))!important;padding-bottom:4px!important}
+ .top h1{font-size:20px}.top h1 small{display:none}.top button{min-height:30px!important;padding:2px 9px!important;font-size:14px}
+ #cloud[data-s]{font-size:0!important;margin-right:8px}
+ #cloud[data-s]::before{font-size:15px;content:'☁️✓'}#cloud[data-s=sync]::before{content:'☁️…'}#cloud[data-s=off]::before,#cloud[data-s=ro]::before{content:'💾'}#cloud[data-s=err]::before,#cloud[data-s=slow]::before{content:'☁️⚠'}
+ #hub.screen.on{display:grid;grid-template-columns:clamp(220px,31vw,300px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:10px;max-width:none;margin:0;
+  padding:8px calc(10px + env(safe-area-inset-right)) 4px calc(10px + env(safe-area-inset-left));height:calc(100vh - var(--toph,46px));height:calc(100dvh - var(--toph,46px));box-sizing:border-box;overflow:hidden}
+ #hub #saveWarn{grid-column:1/-1;grid-row:1;margin:0 0 6px;font-size:12px}
+ #hub .herocard{grid-column:1;grid-row:2/4;align-self:stretch;overflow-y:auto;display:grid!important;grid-template-columns:92px minmax(0,1fr)!important;column-gap:8px;row-gap:2px;align-items:start;align-content:start;padding:10px 9px!important;margin:0;text-align:left!important;justify-items:stretch!important}
+ #hub .herocard>div:not(.pwrap){display:contents}
+ #hub .herocard .pwrap{grid-column:1;grid-row:1/5}
+ #hub #portrait{width:92px!important;height:92px!important;max-width:none}
+ #hub .pathname{grid-column:2;font-size:13px!important}
+ #hub .rank{grid-column:2;font-size:17px!important;line-height:1.15}
+ #hub .herocard .bar{grid-column:2;height:8px;margin:4px 0 2px}
+ #hub #hExpTxt{grid-column:2;font-size:12px!important}
+ #hub .herocard .row{grid-column:1/-1;margin:6px 0 0;justify-content:center;flex-wrap:wrap;gap:4px}
+ #hub #btnBreak{width:100%;padding:6px!important;font-size:15px!important;min-height:0}
+ #hub #breakHint{font-size:11px!important;text-align:center;width:100%}
+ #hub #hStats{grid-column:1/-1;font-size:11.5px!important;margin:4px 0 0;text-align:center}
+ #hub #yard{grid-column:1/-1;margin-top:6px}
+ #hub .foot{grid-column:1;grid-row:4;margin:6px 0 0;gap:6px;flex-wrap:nowrap}
+ #hub .foot .small{display:none}#hub .foot button{font-size:12px!important;padding:4px 8px!important;min-height:0;flex:1}
+ #hub .tabs{grid-column:2;grid-row:2;margin:0 0 6px!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:4px!important}
+ #hub .tabs::-webkit-scrollbar{display:none}
+ #hub .tabs button{font-size:13.5px!important;padding:6px 11px!important;flex:none!important;min-height:0;white-space:nowrap}
+ #hub{font-size:15px}#hub .small{font-size:13px}#hub button{font-size:15px}#hub .tier h3{font-size:18px}#hub .stage b{font-size:16px}#hub .stage small{font-size:13px}
+ #hub .sec{font-size:18px}#hub .tal{padding:8px 12px}#hub .tal b{font-size:15px}#hub table,#hub th{font-size:14px}#hub .lg b{font-size:16px}#hub .lg p{font-size:13px}#hub .lg .lgi{width:40px;height:40px;font-size:22px}
+ #hub .mnode{width:56px;height:56px}#hub .mnode span{font-size:22px}#hub .mnode small{top:58px;font-size:12px}
+ #hub #saveWarn span{display:none}#hub #saveWarn{padding:4px 10px!important;gap:10px}#hub #saveWarn b{font-size:13px}#hub #saveWarn button{font-size:12px!important;padding:3px 10px!important;min-height:0}
+ #hub #tabBody{grid-column:2;grid-row:3/5;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;padding-bottom:10px;overscroll-behavior:contain}
+}
 </style>
 </head>
 <body>
@@ -807,7 +865,7 @@ function conflictModal(d){if(conflictModal.on)return;conflictModal.on=1;cloudHol
  if(cur==='battle'||!$('#modal').classList.contains('hidden'))storyWhenFree(go);else go()}
 const cloudRef=i=>CDB&&UID?CDB.doc('data/users/'+UID+'/'+(i===0?'save':'save'+i)):null;
 let CLOUDST='off';const LSOK=(()=>{try{localStorage.setItem('lingji-t','1');return localStorage.getItem('lingji-t')==='1'}catch(e){return false}})();
-function setCloud(st){CLOUDST=st;const sw=document.getElementById('saveWarn');if(sw)sw.hidden=!(st==='off'||st==='err'||st==='ro'||!LSOK);const el=document.getElementById('cloud');if(!el)return;const m={ok:['雲端已同步','ok'],sync:['同步中…',''],off:['僅本機','warn'],err:['同步失敗','warn'],ro:['僅本機','warn'],slow:['連線較慢','warn']}[st];el.textContent=m[0];el.className='small '+m[1]}
+function setCloud(st){CLOUDST=st;const sw=document.getElementById('saveWarn');if(sw)sw.hidden=!(st==='off'||st==='err'||st==='ro'||!LSOK);const el=document.getElementById('cloud');if(!el)return;const m={ok:['雲端已同步','ok'],sync:['同步中…',''],off:['僅本機','warn'],err:['同步失敗','warn'],ro:['僅本機','warn'],slow:['連線較慢','warn']}[st];el.textContent=m[0];el.className='small '+m[1];el.dataset.s=st}
 async function cloudPush(){
  if(!CLOUD||cloudRO||cloudHold)return;if(cloudBusy){cloudDirty=true;return}
  cloudBusy=true;setCloud('sync');
@@ -833,7 +891,7 @@ async function cloudPull(){
 const FBCONF={apiKey:"AIzaSyAe2Qz5JpAHAp5zg5JjWZA0T7B1oziLlRU",authDomain:"lingji-f210c.firebaseapp.com",projectId:"lingji-f210c",storageBucket:"lingji-f210c.firebasestorage.app",messagingSenderId:"189432458076",appId:"1:189432458076:web:ba218fe0bf666b18b42f99"};
 let FBA=null;
 function fbLoad(src){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-function fbBtn(){const el=document.getElementById('cloud');if(!el)return;el.innerHTML='';const b=document.createElement('button');b.textContent='Google 登入';b.style.cssText='padding:3px 8px;font-size:12px';b.onclick=fbLogin;el.appendChild(b);el.className='small'}
+function fbBtn(){const el=document.getElementById('cloud');if(!el)return;el.innerHTML='';delete el.dataset.s;const b=document.createElement('button');b.textContent='Google 登入';b.style.cssText='padding:3px 8px;font-size:12px';b.onclick=fbLogin;el.appendChild(b);el.className='small'}
 async function fbLogin(){if(!FBA)return;const pv=new firebase.auth.GoogleAuthProvider();try{await FBA.signInWithPopup(pv)}catch(e){if(e&&/popup/.test(e.code||''))FBA.signInWithRedirect(pv);else toast('登入失敗:'+(e&&e.code||''))}}
 async function fbLogout(){if(!FBA)return;await FBA.signOut();CDB=null;UID=null;CLOUD=null;closeModal();toast('已登出,進度仍保存在這台裝置')}
 async function fbInit(){
@@ -3021,7 +3079,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1130-O';
+const APPV='1130-Q';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3679,6 +3737,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude&&/
  navigator.serviceWorker.addEventListener('message',e=>DL.msg(e.data));
  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const ask=()=>{if(!DL.post({t:'status'}))setTimeout(ask,1500)};setTimeout(ask,3000)}).catch(()=>{DL.ok=false})})}
 }
+
+(function(){const f=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--toph',t.offsetHeight+'px')};addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,300));setTimeout(f,0);setTimeout(f,800)})();
 </script>
 <div id="yardFull" hidden><div class="yfbg" id="yfBg"></div><div class="yfsky"></div><div class="yfground"></div><div class="yfrail"></div><div class="yfhd"><b>宗門庭院</b><span id="yfN" class="small" style="opacity:.8"></span><button id="yfX" aria-label="離開庭院">✕</button></div><div id="yfG" style="position:absolute;inset:0"></div></div>
 </body>
