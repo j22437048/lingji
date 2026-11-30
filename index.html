@@ -772,28 +772,48 @@ function switchSlot(i){if(i===SLOT){closeModal();return}
  S=load();START_FRESH=!S.path;cloudPull.done=false;CLOUD=cloudRef(i);B=null;tab='stages';closeModal();
  show(S.path?'hub':'start');checkBond();toast(`已切換到欄位 ${i+1}`);if(CLOUD)cloudPull();}
 function persist(){S.ts=Date.now();localSave();clearTimeout(persist.h);persist.h=setTimeout(cloudPush,1500)}
-let CLOUD=null,CDB=null,UID=null,cloudBusy=false,cloudDirty=false,cloudRO=false;
+let CLOUD=null,CDB=null,UID=null,cloudBusy=false,cloudDirty=false,cloudRO=false,cloudHold=false,cloudChk=true;
+const syncKey=()=>'lingji-sync-'+SLOT+'-'+(UID||'');
+const getSync=()=>{try{const v=localStorage.getItem(syncKey());return v==null?null:+v}catch(e){return null}};
+const setSync=t=>{try{localStorage.setItem(syncKey(),String(t||0))}catch(e){}};
+const tStr=t=>{if(!t)return '未知時間';const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function isConflict(d){if(!d||typeof d.save!=='string'||!/"path":"/.test(d.save)||!S.path)return false;const ls=getSync();if((d.ts||0)===(S.ts||0))return false;
+ if(ls==null)return true;return (d.ts||0)!==ls&&(S.ts||0)!==ls}
+function conflictModal(d){if(conflictModal.on)return;conflictModal.on=1;cloudHold=true;
+ const go=()=>{let o=null;try{o=JSON.parse(d.save)}catch(e){}
+  openModal(`<h2>存檔不一致</h2><p class="small">這台裝置和雲端(欄位 ${SLOT+1})的進度不一樣,可能是在別台裝置玩過,或離線時玩過。請選擇要保留哪一份,<b>另一份會被覆蓋</b>。</p>
+  <div class="roster" style="grid-template-columns:1fr 1fr;gap:10px">
+   <div class="mem" style="text-align:left"><b>📱 這台裝置</b><p class="small" style="margin:6px 0 0">${slotSum(S)}</p><p class="small" style="margin:4px 0 0;opacity:.75">最後存檔:${tStr(S.ts)}</p></div>
+   <div class="mem" style="text-align:left"><b>☁ 雲端</b><p class="small" style="margin:6px 0 0">${slotSum(o)}</p><p class="small" style="margin:4px 0 0;opacity:.75">最後存檔:${tStr(d.ts)}</p></div></div>
+  <p class="small" style="opacity:.8">不確定的話,可以先到「存檔欄位」複製存檔碼備份再選。</p>
+  <div class="row"><button class="primary" data-act="loc">保留這台裝置的</button><button class="primary" data-act="cld">保留雲端的</button></div>`,
+  {loc:()=>{conflictModal.on=0;cloudHold=false;S.ts=Date.now();localSave();cloudChk=false;cloudPush()},
+   cld:()=>{conflictModal.on=0;cloudHold=false;S=norm(Object.assign(fresh(),o));localSave();setSync(S.ts||d.ts||0);show(S.path?'hub':'start');checkBond();toast('已載入雲端存檔');setCloud('ok')}});
+  };
+ if(cur==='battle'||!$('#modal').classList.contains('hidden'))storyWhenFree(go);else go()}
 const cloudRef=i=>CDB&&UID?CDB.doc('data/users/'+UID+'/'+(i===0?'save':'save'+i)):null;
 let CLOUDST='off';const LSOK=(()=>{try{localStorage.setItem('lingji-t','1');return localStorage.getItem('lingji-t')==='1'}catch(e){return false}})();
 function setCloud(st){CLOUDST=st;const sw=document.getElementById('saveWarn');if(sw)sw.hidden=!(st==='off'||st==='err'||st==='ro'||!LSOK);const el=document.getElementById('cloud');if(!el)return;const m={ok:['雲端已同步','ok'],sync:['同步中…',''],off:['僅本機','warn'],err:['同步失敗','warn'],ro:['僅本機','warn'],slow:['連線較慢','warn']}[st];el.textContent=m[0];el.className='small '+m[1]}
 async function cloudPush(){
- if(!CLOUD||cloudRO)return;if(cloudBusy){cloudDirty=true;return}
+ if(!CLOUD||cloudRO||cloudHold)return;if(cloudBusy){cloudDirty=true;return}
  cloudBusy=true;setCloud('sync');
- try{await CLOUD.set({save:JSON.stringify(S),ts:S.ts||Date.now()});setCloud('ok')}
- catch(e){if(e&&e.code==='invalid_argument'){cloudRO=true;setCloud('ro')}else{setCloud('err');setTimeout(cloudPush,4000+Math.random()*2000)}}
+ try{if(cloudChk){const snap=await CLOUD.get();const d=snap.exists?snap.data():null;cloudChk=false;if(isConflict(d)){cloudBusy=false;setCloud('ok');conflictModal(d);return}}
+  const ts=S.ts||Date.now();await CLOUD.set({save:JSON.stringify(S),ts});setSync(ts);setCloud('ok')}
+ catch(e){cloudChk=true;if(e&&e.code==='invalid_argument'){cloudRO=true;setCloud('ro')}else{setCloud('err');setTimeout(cloudPush,4000+Math.random()*2000)}}
  cloudBusy=false;if(cloudDirty){cloudDirty=false;cloudPush()}
 }
 async function cloudPull(){
- if(!CLOUD)return;
+ if(!CLOUD||cloudHold)return;
  const t=setTimeout(()=>setCloud('slow'),10000);
  try{const snap=await CLOUD.get();clearTimeout(t);const d=snap.exists?snap.data():null;
-  const firstOnFresh=!cloudPull.done&&START_FRESH;cloudPull.done=true;
+  const firstOnFresh=!cloudPull.done&&START_FRESH;cloudPull.done=true;cloudChk=false;
+  if(d&&isConflict(d)){setCloud('ok');conflictModal(d);return}
   if(d&&typeof d.save==='string'&&((d.ts||0)>(S.ts||0)||(firstOnFresh&&/"path":"/.test(d.save)))){
    if(cur==='battle')return;
-   S=norm(Object.assign(fresh(),JSON.parse(d.save)));localSave();show(S.path?'hub':'start');checkBond();toast(`已載入雲端存檔(欄位 ${SLOT+1})`);setCloud('ok')}
+   S=norm(Object.assign(fresh(),JSON.parse(d.save)));localSave();setSync(d.ts||0);show(S.path?'hub':'start');checkBond();toast(`已載入雲端存檔(欄位 ${SLOT+1})`);setCloud('ok')}
   else if(S.path&&(!d||(S.ts||0)>(d.ts||0)))cloudPush();
-  else setCloud('ok')}
- catch(e){clearTimeout(t);setCloud('err')}
+  else{if(d&&(d.ts||0)===(S.ts||0))setSync(d.ts||0);setCloud('ok')}}
+ catch(e){clearTimeout(t);cloudChk=true;setCloud('err')}
 }
 // ── 自架版設定:把 Firebase 網頁應用程式的設定貼在這裡(在 Claude 上執行時不會用到) ──
 const FBCONF={apiKey:"AIzaSyAe2Qz5JpAHAp5zg5JjWZA0T7B1oziLlRU",authDomain:"lingji-f210c.firebaseapp.com",projectId:"lingji-f210c",storageBucket:"lingji-f210c.firebasestorage.app",messagingSenderId:"189432458076",appId:"1:189432458076:web:ba218fe0bf666b18b42f99"};
@@ -2908,7 +2928,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1129-ZH';
+const APPV='1130-A';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3524,6 +3544,8 @@ checkBond();
 cloudInit();
 addEventListener('resize',applyRot);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur!=='battle')cloudPull()});
+addEventListener('online',()=>{cloudChk=true;if(cur!=='battle')cloudPull();else cloudPush()});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude&&/github\.io$/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{const kick=()=>{const w=navigator.serviceWorker.controller||r.active;if(w)w.postMessage({t:'prefetch'})};setTimeout(kick,8000)}).catch(()=>{})})}
 }
 </script>
 <div id="yardFull" hidden><div class="yfbg" id="yfBg"></div><div class="yfsky"></div><div class="yfground"></div><div class="yfrail"></div><div class="yfhd"><b>宗門庭院</b><span id="yfN" class="small" style="opacity:.8"></span><button id="yfX" aria-label="離開庭院">✕</button></div><div id="yfG" style="position:absolute;inset:0"></div></div>
