@@ -1396,12 +1396,14 @@ const BRIG=(()=>{const N=10;let cv=null,gl=null,pr=null,U={},ok=null;const TX=ne
  const FC=new WeakMap();let FB=0;
  function cached(c,src,rig,x0,y0,dw,dh,t,ph){if(!rig||!src||!src.width)return false;const k=Math.min(2.2,(c.getTransform?Math.abs(c.getTransform().a):1)||1),bh=Math.max(16,Math.ceil(dh*k/16)*16);
   let m=FC.get(src);if(!m){m=new Map();FC.set(src,m)}let e=m.get(bh);
-  if(!e){if(FB>0||(typeof B!=='undefined'&&B&&B.time<1.5)||!init()||(typeof document!=='undefined'&&!(typeof PKOPEN!=='undefined'&&PKOPEN)&&document.querySelector('#modal:not(.hidden)')))return false;FB=1;const N=12,fh=Math.round(bh*1.2),fw=Math.round(bh*src.width/src.height*1.28),cv=document.createElement('canvas');cv.width=fw*N;cv.height=fh;const x=cv.getContext('2d'),iw=fw/1.28,ih=fh/1.2;
-   for(let i=0;i<N;i++){const tt=i/N*3.2;x.save();x.beginPath();x.rect(i*fw,0,fw,fh);x.clip();draw(x,src,rig,i*fw+(fw-iw)/2,fh-ih-ih*.0,iw,ih,{t:tt});x.restore();x.clearRect(i*fw,0,fw,Math.ceil((fh-ih)*.6))}
-   e={cv,N,fw,fh};m.set(bh,e)}
-  const per=6.4,u=((t+ph)%per)/per,f=u<.5?u*2:2-u*2,i=Math.min(e.N-1,Math.round(f*(e.N-1)));const sw=dw*1.28,sh=dh*1.2;
-  c.drawImage(e.cv,i*e.fw,0,e.fw,e.fh,x0-(sw-dw)/2,y0-(sh-dh),sw,sh);return true}
- if(typeof setInterval!=='undefined')setInterval(()=>{FB=0},250);
+  // 每格:左右各留 14%、上留 12%、下留 10%(和 draw 的外框一致),格與格之間空 6px 避免相鄰格滲色
+  const PX=.14,PT=.12,PB=.10;
+  if(!e){if(FB>0||(typeof B!=='undefined'&&B&&B.time<1.5)||!init()||(typeof document!=='undefined'&&!(typeof PKOPEN!=='undefined'&&PKOPEN)&&document.querySelector('#modal:not(.hidden)')))return false;FB=1;
+   const N=12,ih=bh,iw=Math.round(bh*src.width/src.height),fw=Math.ceil(iw*(1+PX*2)),fh=Math.ceil(ih*(1+PT+PB)),G=6,cv=document.createElement('canvas');cv.width=(fw+G)*N;cv.height=fh;const x=cv.getContext('2d');
+   for(let i=0;i<N;i++){const tt=i/N*3.2,ox=i*(fw+G);x.save();x.beginPath();x.rect(ox,0,fw,fh);x.clip();draw(x,src,rig,ox+iw*PX,ih*PT,iw,ih,{t:tt});x.restore()}
+   e={cv,N,fw,fh,G};m.set(bh,e)}
+  const per=6.4,u=((t+ph)%per)/per,f=u<.5?u*2:2-u*2,i=Math.min(e.N-1,Math.round(f*(e.N-1)));
+  c.drawImage(e.cv,i*(e.fw+e.G),0,e.fw,e.fh,x0-dw*PX,y0-dh*PT,dw*(1+PX*2),dh*(1+PT+PB));return true}
  return{draw,init,atkK,cached}})();
 /* RIGENGINE-END */
 /* RIGS-BEGIN 每張妖王圖的拆件設定(座標為圖片寬高比例) */
@@ -1902,7 +1904,7 @@ function renderStart(){document.querySelectorAll('[data-gd]').forEach(b=>b.class
   <button class="pinfoBtn" data-pinfo="${k}">📖 詳細介紹</button><button class="primary" data-path="${k}">修${p.n}</button></div>`).join('');
  document.querySelectorAll('.icons').forEach(el=>{for(const k of el.dataset.p==='beast'?[0,4,5,3]:[0,1,2,3]){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const c=cv.getContext('2d');c.scale(2,2);drawUnit(c,30,36,el.dataset.p,k,k===3?5:2,.95,k);el.appendChild(cv)}});
 }
-function unitArt(p,k){return (p==='tianji'&&S.branch==='yinyang'&&k<2&&IMG['utg'+k])||IMG[({beast:'u',xian:fbNow()&&fbNow()!=='sword'?'__':'ux',tianji:'ut',mech:S.branch==='fort'?'us':'um',yao:'uy'})[p]+k]}
+function unitArt(p,k){if(p==='yao'){const im=k===0?IMG.en_n:k===1?IMG.en_t:k===2?IMG.en_f:k===3?(IMG.b0_1||IMG.boss0):k===4?IMG.ym_poison:k===5?IMG.ym_ice:k===6?IMG.ym_fire:null;if(im)return im}return (p==='tianji'&&S.branch==='yinyang'&&k<2&&IMG['utg'+k])||IMG[({beast:'u',xian:fbNow()&&fbNow()!=='sword'?'__':'ux',tianji:'ut',mech:S.branch==='fort'?'us':'um',yao:'uy'})[p]+k]}
 let PBG=null,PHC=null,pRAF=0,pLast=0;
 function drawPortrait(){PBG=null;PHC=null;portDraw(performance.now()/1000);portLoop()}
 function portLoop(){if(pRAF)return;const f=now=>{pRAF=0;const pc=$('#portrait');if(cur!=='hub'||document.hidden||!pc||!pc.offsetParent)return;if(now-pLast>=33){pLast=now;portDraw(now/1000)}pRAF=requestAnimationFrame(f)};pRAF=requestAnimationFrame(f)}
@@ -3679,7 +3681,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1130-ZA';
+const APPV='1130-ZB';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
