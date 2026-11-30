@@ -769,6 +769,22 @@ body.lockL .myH{margin-top:4px;font-size:11px!important}
 #battle .bright .skill small{font-size:9.5px}
 #battle .bright:has(#skills > :nth-child(3)) .controls button{min-height:34px;padding:3px 4px}
 #battle .bright:has(#skills > :nth-child(3)) .controls{gap:4px}
+
+/* 1130-Z5 橫拿時劇情插圖縮小 */
+@media (orientation:landscape) and (max-height:520px){.story .sart{aspect-ratio:auto!important;height:30vh;margin:-4px 0 8px!important}.story .sart img{width:100%;height:100%;object-fit:cover}}
+body.lockL .story .sart{aspect-ratio:auto!important;height:30vw;margin:-4px 0 8px!important}body.lockL .story .sart img{width:100%;height:100%;object-fit:cover}
+
+/* 收服插曲 */
+.yep{display:flex;gap:18px;align-items:center}
+.yepi{position:relative;flex:none;width:min(38%,220px);aspect-ratio:1;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#3a2a5a,#140c24);border:2px solid #b48cff;box-shadow:0 0 18px rgba(180,140,255,.45)}
+.yepi img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.yep:not(.yb) .yepi{background:radial-gradient(circle at 50% 60%,#2a4a3a,#0c1a14);border-color:#6ad0a0;box-shadow:0 0 18px rgba(100,210,160,.4)}
+.yseal{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.2);font:900 40px "Noto Serif TC",serif;color:#e8c8ff;text-shadow:0 0 12px #b048ff,0 0 26px #8020ff;opacity:0;animation:yseal 1.6s .3s ease-out forwards;font-style:normal}
+@keyframes yseal{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}70%{transform:translate(-50%,-50%) scale(.95)}100%{opacity:.85;transform:translate(-50%,-50%) scale(1)}}
+.yept{flex:1;min-width:0}.yept h2{margin:2px 0 8px}.yepk{margin:0;color:#b0306a;font-weight:800;letter-spacing:.2em;font-size:14px}.yep:not(.yb) .yepk{color:#2f8f72}
+.yept p:not(.yepk){font:500 17px/1.7 "Noto Serif TC",serif;margin:6px 0}
+@media(max-width:560px){.yep{flex-direction:column}.yepi{width:60%}}
+.yepl{display:flex;flex-wrap:wrap;gap:8px}.yepl button{min-height:0;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -1333,7 +1349,7 @@ const BRIG=(()=>{const N=10;let cv=null,gl=null,pr=null,U={},ok=null;const TX=ne
  function atkK(p){if(p<=0||p>=1)return 0;if(p<.3)return -.35*ease(p/.3);if(p<.45)return -.35+1.35*ease((p-.3)/.15);return 1-ease((p-.45)/.55)}
  // 繪製:rig=RIG[key];st={t,atk(0..1 進度),hurt(0..1)};回傳是否成功
  function draw(c,src,rig,x0,y0,dw,dh,st){if(!rig||!init()||!src||!src.width)return false;const W=src.width,H=src.height,px=.14,py=.1;
-  const k=Math.min(2.2,(c.getTransform?Math.abs(c.getTransform().a):1)||1),ow=Math.max(8,Math.round(dw*(1+px*2)*k)),oh=Math.max(8,Math.round(dh*(1+py*2)*k));
+  const k=Math.min(dh>200?1.15:1.6,(c.getTransform?Math.abs(c.getTransform().a):1)||1),ow=Math.max(8,Math.round(dw*(1+px*2)*k)),oh=Math.max(8,Math.round(dh*(1+py*2)*k));
   if(cv.width<ow||cv.height<oh){cv.width=Math.max(cv.width,ow,64);cv.height=Math.max(cv.height,oh,64)}gl.viewport(0,0,ow,oh);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,ow,oh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texOf(src));
   const t=st.t||0,a=atkK(st.atk||0),hu=Math.max(0,st.hurt||0),f=rig.f||[.5,.97],fx=f[0]*W,fy=f[1]*H,at=rig.atk||{};
@@ -1348,12 +1364,12 @@ const BRIG=(()=>{const N=10;let cv=null,gl=null,pr=null,U={},ok=null;const TX=ne
  const FC=new WeakMap();let FB=0;
  function cached(c,src,rig,x0,y0,dw,dh,t,ph){if(!rig||!src||!src.width)return false;const k=Math.min(2.2,(c.getTransform?Math.abs(c.getTransform().a):1)||1),bh=Math.max(16,Math.ceil(dh*k/16)*16);
   let m=FC.get(src);if(!m){m=new Map();FC.set(src,m)}let e=m.get(bh);
-  if(!e){if(FB>0||!init())return false;FB=1;const N=12,fh=Math.round(bh*1.2),fw=Math.round(bh*src.width/src.height*1.28),cv=document.createElement('canvas');cv.width=fw*N;cv.height=fh;const x=cv.getContext('2d'),iw=fw/1.28,ih=fh/1.2;
+  if(!e){if(FB>0||(typeof B!=='undefined'&&B&&B.time<1.5)||!init()||(typeof document!=='undefined'&&document.querySelector('#modal:not(.hidden)')))return false;FB=1;const N=12,fh=Math.round(bh*1.2),fw=Math.round(bh*src.width/src.height*1.28),cv=document.createElement('canvas');cv.width=fw*N;cv.height=fh;const x=cv.getContext('2d'),iw=fw/1.28,ih=fh/1.2;
    for(let i=0;i<N;i++){const tt=i/N*3.2;x.save();x.beginPath();x.rect(i*fw,0,fw,fh);x.clip();draw(x,src,rig,i*fw+(fw-iw)/2,fh-ih-ih*.0,iw,ih,{t:tt});x.restore()}
    e={cv,N,fw,fh};m.set(bh,e)}
   const per=6.4,u=((t+ph)%per)/per,f=u<.5?u*2:2-u*2,i=Math.min(e.N-1,Math.round(f*(e.N-1)));const sw=dw*1.28,sh=dh*1.2;
   c.drawImage(e.cv,i*e.fw,0,e.fw,e.fh,x0-(sw-dw)/2,y0-(sh-dh),sw,sh);return true}
- if(typeof requestAnimationFrame!=='undefined')(function fb(){FB=0;requestAnimationFrame(fb)})();
+ if(typeof setInterval!=='undefined')setInterval(()=>{FB=0},250);
  return{draw,init,atkK,cached}})();
 /* RIGENGINE-END */
 /* RIGS-BEGIN 每張妖王圖的拆件設定(座標為圖片寬高比例) */
@@ -1898,7 +1914,7 @@ void main(){vec2 uv=vec2((v.x-px)/(1.-2.*px),(v.y-pt)/(1.-pt));float y=uv.y;
   PGL={img:ha,cv,gl,cw,ch,U:{t:U('t'),b:U('b')},px:px/cw,pt:pt/ch};
   gl.uniform1f(U('px'),px/cw);gl.uniform1f(U('pt'),pt/ch);gl.uniform1f(U('yt'),yt);gl.uniform1f(U('xh'),cx(top,hh));gl.uniform1f(U('xf'),cx(qh-8,qh));
   gl.viewport(0,0,cv.width,cv.height);return PGL}catch(e){PGL=false;return null}}
-function portHero(ha,HH,t){const rk=imgKey(ha);if(rk&&RIG[rk]&&FXQ!==false){const m=HH/ha.height,w=ha.width*m,cw=Math.ceil(w*1.3),ch=Math.ceil(HH*1.2);
+function portHero(ha,HH,t){const rk=imgKey(ha);if(rk&&RIG[rk]&&FXQ!==false&&!document.querySelector('#modal:not(.hidden)')){const m=HH/ha.height,w=ha.width*m,cw=Math.ceil(w*1.3),ch=Math.ceil(HH*1.2);
   if(!PRC)PRC=document.createElement('canvas');if(PRC.width!==cw*2||PRC.height!==ch*2){PRC.width=cw*2;PRC.height=ch*2}const x=PRC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,PRC.width,PRC.height);x.setTransform(2,0,0,2,0,0);
   const cyc=t%9,st={t,dir:-1,atk:cyc>6&&cyc<6.9?(cyc-6)/.9:0};if(BRIG.draw(x,ha,RIG[rk],(cw-w)/2,HH*.2,w,HH,st))return{cv:PRC,w:cw,h:ch}}
  const G=portGL(ha,HH);
@@ -3081,7 +3097,29 @@ const GSP=[['atk','群妖傷害',.08],['boom','丟擲爆炸威力',.15],['spd','
 const GNAME=t=>BOSS[t]+'將';
 const genPow=g=>g.lv*10+g.t*6;
 function genBonus(){const z=wyz(),o={atk:0,boom:0,spd:0,hp:0,qi:0};if(!isWY())return o;for(const id of z.seat){const g=z.gens.find(x=>x.id===id);if(!g||g.off)continue;for(const k in g.b)o[k]+=g.b[k]*g.lv}return o}
-function genGain(b,ups){if(!isWY()||!b.boss||b.mys||b.kind==='tower')return;const z=wyz();if(z.gens.length>=8)return;if(Math.random()>.35&&z.gens.some(g=>g.t===b.t))return;const sp=GSP[b.t%5];const g={id:'g'+Date.now()%1e7+'_'+(Math.random()*999|0),t:b.t,n:GNAME(b.t),lv:1,loyal:100,b:{[sp[0]]:sp[2]}};z.gens.push(g);if(z.seat.length<seatN())z.seat.push(g.id);ups.push(`<b style="color:#b0306a">${BOSS[b.t]}被你種下魂印,收為妖將「${g.n}」</b>`)}
+function genGain(b,ups){if(!isWY()||!b.boss||b.mys||b.kind==='tower')return;const z=wyz();if(z.gens.length>=8)return;if(Math.random()>.35&&z.gens.some(g=>g.t===b.t))return;const sp=GSP[b.t%5];const g={id:'g'+Date.now()%1e7+'_'+(Math.random()*999|0),t:b.t,n:GNAME(b.t),lv:1,loyal:100,b:{[sp[0]]:sp[2]}};z.gens.push(g);if(z.seat.length<seatN())z.seat.push(g.id);ups.push(`<b style="color:#b0306a">${BOSS[b.t]}被你種下魂印,收為妖將「${g.n}」</b>`);yepQ('b'+b.t)}
+
+// 1130-Z7 收服插曲(妖將、小妖)
+const YEPB=[
+ ['「呵……竟敢在本座額上落印。」','印記一亮，她反而輕笑：「也罷，跟著你，總比守那座破山有趣。往後……請多疼愛呢，主人～」'],
+ ['「區區凡人，也配……」魂印一燙，龍首低了下來。','「……本座只是暫時借你使喚。記住，是『暫時』。」'],
+ ['「放開！老子把你燒成灰！」火焰被魂印硬生生壓熄。','「……哼，下次換你跪著。」'],
+ ['雷光在你掌下亂竄，牠咆哮、掙扎，最後趴下來，用頭蹭了蹭你的手。','（雷獸低吼一聲，算是認主了。）'],
+ ['「你以為……印得住『無相』？」它的臉不斷變換，最後停在一張和你一模一樣的臉上。','「有意思。那就讓我看看，你能撐多久。」'],
+ ['「嘻，被抓住啦～不過掌門大人，你那些弟子，真的都對你忠心嗎？」','魂印一緊，牠立刻改口：「開玩笑的！我最忠心了！」'],
+ ['「不服。」魂印亮起。「……不服。」又亮一次。','「……先跟著。但，不服。」'],
+ ['「好餓……你身上的妖氣，聞起來好香……」','魂印落下，牠舔了舔嘴：「跟著你，有得吃吧？那就成交。」'],
+ ['「咦？這是什麼？亮亮的！」牠好奇地摸著額頭上的魂印。','「好玩！那我以後都跟著你！你要去哪裡？我也要去！」']];
+const YEPS={t:{n:'石妖',img:'assets/enemy/en_t1.png',l:['「……你，打得，很痛。」掌門：「跟我走，有地方住。」','石妖想了很久：「……好。石頭，不怕冷。」']},
+ f:{n:'疾妖',img:'assets/enemy/en_f1.png',l:['「哼，剛才是我故意讓你的！再比一次——」掌門還沒開口，牠已經繞了你三圈。','「算了，跟著你，應該比較好玩！」']},
+ h:{n:'毒蛛妖',img:'assets/enemy/ym_poison.png',l:['「掌門的手，真暖呢……要不要讓奴家替你織一張網？」掌門往後退了半步。','她掩嘴輕笑：「放心，網住的，只會是你的敵人。」']},
+ r:{n:'冰魄妖',img:'assets/enemy/ym_ice.png',l:['「我不需要同伴。」轉身要走，又停了下來。','「……你的山門，冬天冷嗎？」掌門：「很冷。」「那我留下。只是因為冷。」']},
+ m:{n:'火鼠妖',img:'assets/enemy/ym_fire.png',l:['「吱！不准抓我尾巴！」被拎起來後，立刻換了口氣：','「掌門大人英明神武！有沒有烤栗子？」']}};
+function yepQ(k){S.yep=S.yep||{};if(S.yep[k])return;S.yep[k]=1;if(B){B.yepQ=B.yepQ||[];B.yepQ.push(k)}}
+function yepHTML(k){const bo=k[0]==='b',t=bo?+k.slice(1):0,d=bo?null:YEPS[k];if(!bo&&!d)return '';const img=bo?petSrc(t):d.img,ln=bo?YEPB[t]:d.l,nm=bo?BOSS[t]:d.n;
+ return `<div class="yep${bo?' yb':''}"><div class="yepi"><img src="${img}" alt="${nm}">${bo?'<i class="yseal">印</i>':''}</div><div class="yept"><p class="yepk">${bo?'種下魂印':'收服小妖'}</p><h2>${nm}</h2>${ln.map(x=>`<p>${x}</p>`).join('')}<button class="primary" data-act="ok">${bo?'收為妖將':'收入麾下'}</button></div></div>`}
+function yepShow(k,cb){const h=yepHTML(k);if(!h){cb&&cb();return}openModal(h,{ok:()=>{cb&&cb()}})}
+function yepRun(cb){const q=(B&&B.yepQ)?B.yepQ.splice(0):[];const nx=()=>{const k=q.shift();if(k==null){cb();return}yepShow(k,nx)};nx()}
 const seatN=()=>S.tier>=6?3:2;
 function genBattle(b){b.gens=null;if(!isWY())return;const z=wyz();b.gens=[];for(const id of z.seat){const g=z.gens.find(x=>x.id===id);if(!g)continue;g.loyal=Math.max(0,g.loyal-5);g.off=false;if(g.loyal<30&&Math.random()<.3){g.off=true;b.wall=Math.max(1,b.wall-2);setTimeout(()=>banner(`${g.n}陽奉陰違,不肯出力!山門 −2`),800)}b.gens.push(g.id)}b.genQi=genBonus().qi}
 function genBlast(id){const b=B,z=wyz(),g=z.gens.find(x=>x.id===id);if(!b||!g||b.state==='done')return;if(!confirm0(id))return;const me=b.heroes.find(h=>h.me)||b.heroes[0],d=heroDmg(me||{pow:10})*12*g.lv;b.en.filter(t=>!t.dead&&t.x<W).forEach(t=>{dealt(t,t.type==='boss'?d*.6:d,true);burst(t.x,t.y,'#ff3b6a',14)});b.shake=1;z.gens=z.gens.filter(x=>x.id!==id);z.seat=z.seat.filter(x=>x!==id);b.gens=b.gens.filter(x=>x!==id);persist();banner(`一念之間・引爆妖將「${g.n}」!`);SND.fx('fusion');const el=document.querySelector(`[data-gb="${id}"]`);if(el)el.remove()}
@@ -3595,6 +3633,7 @@ function tabLore(){pagesSync();const n=pageN();
  <div class="row" style="margin:6px 0 12px"><button data-lore="prolog">重看序章</button>${S.ending?'<button data-lore="end">重看結局</button>':''}</div><div class="lorep">`;
  for(let t=0;t<9;t++){const own=S.pages&&S.pages[t];h+=own?`<button class="lpg on" data-lore="p${t}"><b>第 ${t+1} 頁</b><span>${PAGEST[t].t}</span></button>`:`<div class="lpg"><b>第 ${t+1} 頁</b><span>被「${BOSS[t]}」奪走</span></div>`}
  h+='</div><div class="sec" style="margin-top:16px">妖王錄 · 守關妖王</div><div class="ldex">';for(let t=0;t<9;t++){const own=S.pages&&S.pages[t];h+=`<div><img src="${petSrc(t)}" alt="${BOSS[t]}" class="${own?'':'lock'}"><div><b>${own?BOSS[t]:'???'}</b></div><div class="q">${own?'「'+BOSSLINE[t]+'」':'尚未收服'}</div></div>`}
+ {const yo=Object.assign({},S.yep||{});['t','f','h','r','m'].forEach(k=>{if(S.yu&&S.yu[k])yo[k]=1});try{if(S.wy&&S.wy.gens)S.wy.gens.forEach(g=>yo['b'+g.t]=1)}catch(e){}const ks=Object.keys(yo).filter(k=>k[0]==='b'?YEPB[+k.slice(1)]:YEPS[k]);if(ks.length)h+='</div><div class="sec" style="margin-top:16px">收服插曲</div><div class="yepl">'+ks.map(k=>`<button data-yep="${k}">${k[0]==='b'?BOSS[+k.slice(1)]:YEPS[k].n}</button>`).join('')}
  h+='</div><div class="sec" style="margin-top:16px">妖王錄 · 秘境之主</div><div class="ldex">';for(let t=0;t<9;t++){const own=S.mk&&S.mk[t];h+=`<div><img src="${mpetSrc(t)}" alt="${MYSB[t]}" class="${own?'':'lock'}" style="${MPETN?'':'object-fit:contain;max-width:100%'}"><div><b>${own?MYSB[t]:'???'}</b></div><div class="q">${own?(MPETN?'「'+MPETL[t][2]+'」':'Q 版製作中'):'尚未擊敗'}</div></div>`}
  return h+'</div><div class="sec" style="margin-top:16px">音樂提供</div><div class="small" style="line-height:1.8">配樂取自 OpenTracks(原 DOVA-SYNDROME),感謝各位作曲者:<br><b>Noru</b>:霧深き森、秋声に消ゆ、静かに、忍び寄る、それは。<br><b>蒲鉾さちこ</b>:新しい朝、風に乗って／新緑芽吹く頃／不思議な森<br><b>Sharou</b>:神隠しの真相<br><b>MATSU</b>:露草<br><b>KK</b>:日曜の午後、昼下がり気分、orchestral_mission、全てを創造する者「Dominus Deus」<br><b>yuhei komatsu</b>:世界の端っこで<br><b>かずち</b>:マーブルコーヒー、基地出撃５分前、Devil Disaster<br><b>Yuyake Monster</b>:超頭脳バトル<br><b>FLASH☆BEAT</b>:Destiny、Thunderbolt、Runners High<br><b>MFP【Marron Fields Production】</b>:Mechanical Runner<br><b>まんぼう二等兵</b>:Will you still cry?<br><b>田中芳典</b>:急げ!!、追憶のプライベートアイ</div>'}
 function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')storyShow(ENDING,()=>{});else if(a[0]==='p')pageStory(+a.slice(1),()=>{})}
@@ -3602,7 +3641,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1130-Z4';
+const APPV='1130-Z7';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3628,7 +3667,7 @@ function yardSay(p,txt){if(YARD)for(const q of YARD.pets)if(q.bub){q.bub.remove(
 // 1130-Z2 庭院靈獸拆件:把 <img> 換成會動的 canvas
 const PETC=new Set();
 function petEl(src){const key='p_'+src.split('/').pop().replace('.png','');const c=document.createElement('canvas');c.dataset.rk=key;c.width=c.height=8;Object.defineProperty(c,'naturalWidth',{get:()=>c._im?c.width:0});Object.defineProperty(c,'naturalHeight',{get:()=>c.height});
- const im=new Image();im.onload=()=>{const W=im.width,H=im.height,k=Math.min(1,320/H);c.width=Math.round(W*k*1.16);c.height=Math.round(H*k*1.08);c._im=im;petPaint(c,performance.now()/1000)};im.src=src;PETC.add(c);return c}
+ const im=new Image();im.onload=()=>{const W=im.width,H=im.height,k=Math.min(1,200/H);c.width=Math.round(W*k*1.16);c.height=Math.round(H*k*1.08);c._im=im;petPaint(c,performance.now()/1000)};im.src=src;PETC.add(c);return c}
 function petPaint(c,t){const im=c._im;if(!im)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const dw=c.width/1.16,dh=c.height/1.08,x0=(c.width-dw)/2,y0=c.height-dh;
  if(!(FXQ!==false&&RIG[c.dataset.rk]&&BRIG.cached(x,im,RIG[c.dataset.rk],x0,y0,dw,dh,t,(c.dataset.rk.length*1.7)%6)))x.drawImage(im,x0,y0,dw,dh)}
 let PETLT=0;(function petLoop(n){requestAnimationFrame(petLoop);if(n-PETLT<40)return;PETLT=n;if(document.hidden)return;const t=n/1000;for(const c of PETC){if(!c.isConnected){PETC.delete(c);continue}if(c.getClientRects().length)petPaint(c,t)}})(0);
@@ -3791,9 +3830,9 @@ const heroDmg=h=>{const e=B.E;return (h.me&&S.yaoPact?1.15:1)*h.pow*(1+e.atk+e.h
 function shoot(x,y,tg,d,k,lv,c){let crit=false;if(Math.random()<B.E.crit+(B.lot&&B.lot.crit||0)+(B.hy>0?1:0)){d*=gOn('guangong')?2.5+.05*(gLv('guangong')-1):2;crit=true;if(B.luck&&!(B.hy>0))lkLuck(.6)}B.pr.push({x,y,tg,d,k,lv,c,crit})}
 function yaoKill(en){const b=B;if(b.body&&b.body.yh)yhHeal(.03);S.souls=(S.souls||0)+1;S.danExp=(S.danExp||0)+(DANG[en.type]||1)*(1+(b.E.soulCap||0));{const z=yb();z.soul=Math.round((z.soul+1+(b.E.ybSoul||0))*10)/10}b.yq=Math.min(100,b.yq+3*(1+b.E.night));
  if(en.type!=='boss'){S.ys[en.type]=(S.ys[en.type]||0)+1;const th=Math.round(20*(1-b.E.tame));
-  if(en.type==='t'&&!S.yu.t&&S.ys.t>=th){S.yu.t=true;b.pool.push(1);banner('收服了石妖!')}
-  if(en.type==='f'&&!S.yu.f&&S.ys.f>=th){S.yu.f=true;b.pool.push(2);banner('收服了疾妖!')}
-  if(isWY()){if(en.type==='h'&&!S.yu.h&&S.ys.h>=th){S.yu.h=true;b.pool.push(4);banner('收服了毒蛛妖!')}if(en.type==='r'&&!S.yu.r&&S.ys.r>=th){S.yu.r=true;b.pool.push(5);banner('收服了冰魄妖!')}if(en.type==='n'&&S.tier>=3&&!S.yu.m){S.ysm=(S.ysm||0)+1;if(S.ysm>=Math.round(40*(1-b.E.tame))){S.yu.m=true;b.pool.push(6);banner('收服了火鼠妖!')}}}}
+  if(en.type==='t'&&!S.yu.t&&S.ys.t>=th){S.yu.t=true;b.pool.push(1);banner('收服了石妖!');yepQ('t')}
+  if(en.type==='f'&&!S.yu.f&&S.ys.f>=th){S.yu.f=true;b.pool.push(2);banner('收服了疾妖!');yepQ('f')}
+  if(isWY()){if(en.type==='h'&&!S.yu.h&&S.ys.h>=th){S.yu.h=true;b.pool.push(4);banner('收服了毒蛛妖!');yepQ('h')}if(en.type==='r'&&!S.yu.r&&S.ys.r>=th){S.yu.r=true;b.pool.push(5);banner('收服了冰魄妖!');yepQ('r')}if(en.type==='n'&&S.tier>=3&&!S.yu.m){S.ysm=(S.ysm||0)+1;if(S.ysm>=Math.round(40*(1-b.E.tame))){S.yu.m=true;b.pool.push(6);banner('收服了火鼠妖!');yepQ('m')}}}}
  if(b.yq>=100&&b.night<=0){b.yq=0;b.night=8;if(isWY())wyNightStart();else banner('萬妖朝宗!')}}
 function pacify(en){en.dead=true;B.qi+=Math.round(en.q*1.5*(1+B.E.killQi));txt(en.x,en.y-en.r-16,'感化','#9fe0b0');burst(en.x,en.y,'#9fe0b0',10);B.pacN=(B.pacN||0)+1;if((B.pacEggs||0)<2&&Math.random()<.02){B.pacEggs=(B.pacEggs||0)+1;const k=randSpecies(),q=rollQ();addEgg(k,q);txt(en.x,en.y-en.r-36,'掉落靈獸蛋!','#ffe08a')}}
 function dealt(en,d,crit,q){
@@ -3983,9 +4022,9 @@ function finish(win){
  for(const id of S.team){if(id==='me')continue;const d=S.dis.find(x=>x.id===id);if(!d)continue;const cap=ROOTS[d.root][3];let up=false;
   d.exp+=Math.round(exp*.8);while(d.lv<cap&&d.exp>=dneed(d)){d.exp-=dneed(d);d.lv++;up=true}if(d.lv>=cap)d.exp=0;if(up)ups.push(`${esc(d.name)} 升到 Lv ${d.lv}`)}
  persist();
- setTimeout(()=>openModal(`<h2>${TW?(win?`第 ${b.cfg.floor} 層・突破!`:`止步第 ${b.cfg.floor} 層`):b.mys?(win?'秘境告捷!':'敗退出秘境'):win?'守住山門!':'山門失守'}</h2><p>${win?(TW?(b.boss?`塔主「${BOSS[b.t]}」已被擊敗。`:'這一層的妖物已被清除。'):b.mys?`${MB[b.t].rk}「${MYSB[b.t]}」倒下了。(已擊敗 ${(S.mk||{})[b.t]||1} 次)`:b.boss?`守關妖王「${BOSS[b.t]}」已被擊敗。`:'妖潮已全數擊退。'):b.mys?`「${MYSB[b.t]}」踏破了山門,秘境隨之崩塌。`:'妖潮攻破了山門,只帶回了部分收穫。'}</p>
+ setTimeout(()=>yepRun(()=>openModal(`<h2>${TW?(win?`第 ${b.cfg.floor} 層・突破!`:`止步第 ${b.cfg.floor} 層`):b.mys?(win?'秘境告捷!':'敗退出秘境'):win?'守住山門!':'山門失守'}</h2><p>${win?(TW?(b.boss?`塔主「${BOSS[b.t]}」已被擊敗。`:'這一層的妖物已被清除。'):b.mys?`${MB[b.t].rk}「${MYSB[b.t]}」倒下了。(已擊敗 ${(S.mk||{})[b.t]||1} 次)`:b.boss?`守關妖王「${BOSS[b.t]}」已被擊敗。`:'妖潮已全數擊退。'):b.mys?`「${MYSB[b.t]}」踏破了山門,秘境隨之崩塌。`:'妖潮攻破了山門,只帶回了部分收穫。'}</p>
  <ul><li>修為 +${fmt(exp)}</li><li>靈石 +${st}${first?'(首次通關雙倍)':''}</li>${ups.map(u=>`<li>${u}</li>`).join('')}</ul>
- ${canBreak()?`<p class="pathname">修為已圓滿,可以回宗門突破境界了!</p>`:''}${TW&&win?'<button class="primary" data-act="card">選擇機遇,繼續往上</button> ':''}<button ${TW&&win?'':'class="primary"'} data-act="ok">${MP?'返回地圖':'返回宗門'}</button>`,{ok:()=>{B=null;if(TW)tab='tower';else if(MP)tab='stages';show('hub')},next:()=>{B=null;towerGo()},card:()=>{B=null;cardModal(()=>openModal(`<h2>機遇加身</h2><div class="tcards">${S.towerBuf.slice(-1).map(id=>cardHtml(cardOf(id))).join('')}</div><p class="small">目前共有 ${S.towerBuf.length} 張機遇。</p><div class="row"><button class="primary" data-act="next">挑戰第 ${(S.tower||0)+1} 層</button><button data-act="home">先回宗門</button></div>`,{next:towerGo,home:()=>{tab='tower';show('hub')}}))}}),900);
+ ${canBreak()?`<p class="pathname">修為已圓滿,可以回宗門突破境界了!</p>`:''}${TW&&win?'<button class="primary" data-act="card">選擇機遇,繼續往上</button> ':''}<button ${TW&&win?'':'class="primary"'} data-act="ok">${MP?'返回地圖':'返回宗門'}</button>`,{ok:()=>{B=null;if(TW)tab='tower';else if(MP)tab='stages';show('hub')},next:()=>{B=null;towerGo()},card:()=>{B=null;cardModal(()=>openModal(`<h2>機遇加身</h2><div class="tcards">${S.towerBuf.slice(-1).map(id=>cardHtml(cardOf(id))).join('')}</div><p class="small">目前共有 ${S.towerBuf.length} 張機遇。</p><div class="row"><button class="primary" data-act="next">挑戰第 ${(S.tower||0)+1} 層</button><button data-act="home">先回宗門</button></div>`,{next:towerGo,home:()=>{tab='tower';show('hub')}}))}})),900);
 }
 const dS=y=>Math.max(.9,Math.min(1.04,.9+(y-RY[0])/(RY[3]-RY[0])*.14));
 const FG=(()=>{const r=[];let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;for(let c=0;c<7;c++){const cx=500+c*66+rnd()*30,n=4+(rnd()*5|0);for(let i=0;i<n;i++)r.push({x:cx+(rnd()-.5)*36,h:22+rnd()*70*(c%2?1:.6),l:(rnd()-.5)*40,w:2+rnd()*3})}return r})();
@@ -4285,6 +4324,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude&&/
 (function(){const f=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--toph',t.offsetHeight+'px')};addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,300));setTimeout(f,0);setTimeout(f,800)})();
 
 (function(){const b=document.getElementById('btnLock');if(b&&matchMedia('(pointer:coarse)').matches)b.hidden=false;applyLock();const f=()=>setTimeout(()=>{try{applyRot()}catch(e){applyLock()}},250);addEventListener('resize',f);addEventListener('orientationchange',f)})();
+
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-yep]');if(b)yepShow(b.dataset.yep,()=>{closeModal();renderHub()})});
 </script>
 <div id="yardFull" hidden><div class="yfbg" id="yfBg"></div><div class="yfsky"></div><div class="yfground"></div><div class="yfrail"></div><div class="yfhd"><b>宗門庭院</b><span id="yfN" class="small" style="opacity:.8"></span><button id="yfX" aria-label="離開庭院">✕</button></div><div id="yfG" style="position:absolute;inset:0"></div></div>
 </body>
