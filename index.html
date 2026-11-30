@@ -1098,7 +1098,7 @@ function drawUnit(c,x,y,p,k,lv,s,tm,nb){
    if(tier===3){c.beginPath();c.ellipse(0,22,R*.6,R*.18,0,0,7);c.lineDashOffset=tm*30;c.setLineDash([3,6]);c.stroke();c.setLineDash([])}}}
  c.translate(0,Math.sin(tm*3+x*.05)*2);
  const bph=p==='beast'&&k>=20;if(bph&&'filter' in c)c.filter=`hue-rotate(${BHU[k]}deg) saturate(1.2)`;const lgm=p==='mech'&&!nb&&legOf(k);if(lgm){if('filter' in c)c.filter=`hue-rotate(${({muyuan:150,muniu:50,yanshi:290,zhinan:20})[lgm]}deg) saturate(1.3)`}if(lgm==='muyuan')c.translate(0,-18+Math.sin(tm*3)*4);const art=(bph&&IMG['u'+BPH[k]])||(p==='tianji'&&S.branch==='yinyang'&&k<2&&IMG['utg'+k])||IMG[({beast:'u',xian:fbNow()&&fbNow()!=='sword'?'__':'ux',tianji:'ut',mech:S.branch==='fort'?'us':'um'})[p]+k];
- if(art){const m=80/Math.max(art.width,art.height),fa=featherOf(art),R=null;if(R){c.globalAlpha=.4;c.drawImage(R.cv,-art.width*m/2-R.p*m,22-art.height*m-R.p*m,R.w*m,R.h*m);c.globalAlpha=1}c.drawImage(fa,-art.width*m/2,22-art.height*m,art.width*m,art.height*m)}
+ if(art){const m=80/Math.max(art.width,art.height),fa=featherOf(art),R=null,uk=FXQ!==false&&!DUP&&RGB.n++<RGB.max+12&&imgKey(art);if(uk&&RIG[uk]&&BRIG.cached(c,fa,RIG[uk],-art.width*m/2,22-art.height*m,art.width*m,art.height*m,tm,x*.013));else{if(R){c.globalAlpha=.4;c.drawImage(R.cv,-art.width*m/2-R.p*m,22-art.height*m-R.p*m,R.w*m,R.h*m);c.globalAlpha=1}c.drawImage(fa,-art.width*m/2,22-art.height*m,art.width*m,art.height*m)}}
  else if(p==='beast'&&k===4){
   c.scale(-1,1);
   c.fillStyle=shade(col,-40);[[-14,16],[12,16],[-16,4],[14,4]].forEach(([a,bb])=>{c.beginPath();c.ellipse(a,bb,6,4,0,0,7);c.fill()});
@@ -1188,7 +1188,7 @@ function drawHero(c,x,y,role,p,s,ready,trans,tm,art,fem){
  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,27,18,5,0,0,7);c.fill();
  if(trans>0){const g=c.createRadialGradient(0,0,4,0,0,42);g.addColorStop(0,'rgba(255,122,58,.7)');g.addColorStop(1,'rgba(255,122,58,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,42,0,7);c.fill()}
  if(ready){c.strokeStyle='rgba(226,176,74,'+(.45+.35*Math.sin(tm*5))+')';c.lineWidth=2;c.beginPath();c.ellipse(0,27,22,7,0,0,7);c.stroke()}
- if(art){const m=86/art.height,rk=FXQ!==false&&imgKey(art);if(!(rk&&RIG[rk]&&BRIG.draw(c,art,RIG[rk],-art.width*m/2,28-86,art.width*m,86,{t:tm,dir:-1,atk:HST.atk||0,ph:x*.01})))c.drawImage(art,-art.width*m/2,28-86,art.width*m,86);c.restore();return}
+ if(art){const m=86/art.height,rk=FXQ!==false&&imgKey(art);if(!(rk&&RIG[rk]&&(HST.atk?BRIG.draw(c,art,RIG[rk],-art.width*m/2,28-86,art.width*m,86,{t:tm,dir:-1,atk:HST.atk,ph:x*.01}):BRIG.cached(c,art,RIG[rk],-art.width*m/2,28-86,art.width*m,86,tm,x*.01))))c.drawImage(art,-art.width*m/2,28-86,art.width*m,86);c.restore();return}
  if(fem){c.fillStyle='#1a1414';c.beginPath();c.moveTo(-9,-22);c.quadraticCurveTo(-14,-6,-12,6);c.lineTo(12,6);c.quadraticCurveTo(14,-6,9,-22);c.closePath();c.fill()}
  if(p==='xian'){c.strokeStyle='#d8e2e6';c.lineWidth=2.5;c.beginPath();c.moveTo(-11,-2);c.lineTo(13,-36);c.stroke()}
  c.fillStyle=rc;c.beginPath();c.moveTo(0,-10);c.lineTo(16,26);c.lineTo(-16,26);c.closePath();c.fill();
@@ -1321,7 +1321,7 @@ const BRIG=(()=>{const N=10;let cv=null,gl=null,pr=null,U={},ok=null;const TX=ne
  // 繪製:rig=RIG[key];st={t,atk(0..1 進度),hurt(0..1)};回傳是否成功
  function draw(c,src,rig,x0,y0,dw,dh,st){if(!rig||!init()||!src||!src.width)return false;const W=src.width,H=src.height,px=.14,py=.1;
   const k=Math.min(2.2,(c.getTransform?Math.abs(c.getTransform().a):1)||1),ow=Math.max(8,Math.round(dw*(1+px*2)*k)),oh=Math.max(8,Math.round(dh*(1+py*2)*k));
-  if(cv.width!==ow||cv.height!==oh){cv.width=ow;cv.height=oh}gl.viewport(0,0,ow,oh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  if(cv.width<ow||cv.height<oh){cv.width=Math.max(cv.width,ow,64);cv.height=Math.max(cv.height,oh,64)}gl.viewport(0,0,ow,oh);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,ow,oh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texOf(src));
   const t=st.t||0,a=atkK(st.atk||0),hu=Math.max(0,st.hurt||0),f=rig.f||[.5,.97],fx=f[0]*W,fy=f[1]*H,at=rig.atk||{};
   gl.uniform2f(U.S,W,H);gl.uniform4f(U.pad,W*px,H*py,W*(1+px*2),H*(1+py*2));gl.uniform1f(U.t,t+(st.ph||0));gl.uniform1f(U.hurt,hu);gl.uniform1f(U.flash,Math.max(0,hu-.6)*2.5);
@@ -1330,8 +1330,18 @@ const BRIG=(()=>{const N=10;let cv=null,gl=null,pr=null,U={},ok=null;const TX=ne
   const D=rig.d||[],n=Math.min(N,D.length),Cv=new Float32Array(N*4),Pv=new Float32Array(N*4),Av=new Float32Array(N*4);
   for(let i=0;i<n;i++){const d=D[i];Cv.set([d.c[0]*W,d.c[1]*H,d.r[0]*W,d.r[1]*H],i*4);Pv.set([d.p[0]*W,d.p[1]*H,(d.g||0)*H,(d.l||0)/H],i*4);Av.set([d.a||0,d.f||1.2,d.ph||0,(d.k||0)*a],i*4)}
   gl.uniform4fv(U.C,Cv);gl.uniform4fv(U.P,Pv);gl.uniform4fv(U.A,Av);gl.uniform1i(U.n,n);gl.drawArrays(gl.TRIANGLES,0,6);
-  c.drawImage(cv,x0-dw*px,y0-dh*py,dw*(1+px*2),dh*(1+py*2));return true}
- return{draw,init,atkK}})();
+  c.drawImage(cv,0,cv.height-oh,ow,oh,x0-dw*px,y0-dh*py,dw*(1+px*2),dh*(1+py*2));return true}
+ // 小圖:預先算好 12 格待機動畫(來回播放),之後只貼圖,很省效能
+ const FC=new WeakMap();let FB=0;
+ function cached(c,src,rig,x0,y0,dw,dh,t,ph){if(!rig||!src||!src.width)return false;const k=Math.min(2.2,(c.getTransform?Math.abs(c.getTransform().a):1)||1),bh=Math.max(16,Math.ceil(dh*k/16)*16);
+  let m=FC.get(src);if(!m){m=new Map();FC.set(src,m)}let e=m.get(bh);
+  if(!e){if(FB>0||!init())return false;FB=1;const N=12,fh=Math.round(bh*1.2),fw=Math.round(bh*src.width/src.height*1.28),cv=document.createElement('canvas');cv.width=fw*N;cv.height=fh;const x=cv.getContext('2d'),iw=fw/1.28,ih=fh/1.2;
+   for(let i=0;i<N;i++){const tt=i/N*3.2;x.save();x.beginPath();x.rect(i*fw,0,fw,fh);x.clip();draw(x,src,rig,i*fw+(fw-iw)/2,fh-ih-ih*.0,iw,ih,{t:tt});x.restore()}
+   e={cv,N,fw,fh};m.set(bh,e)}
+  const per=6.4,u=((t+ph)%per)/per,f=u<.5?u*2:2-u*2,i=Math.min(e.N-1,Math.round(f*(e.N-1)));const sw=dw*1.28,sh=dh*1.2;
+  c.drawImage(e.cv,i*e.fw,0,e.fw,e.fh,x0-(sw-dw)/2,y0-(sh-dh),sw,sh);return true}
+ if(typeof requestAnimationFrame!=='undefined')(function fb(){FB=0;requestAnimationFrame(fb)})();
+ return{draw,init,atkK,cached}})();
 /* RIGENGINE-END */
 /* RIGS-BEGIN 每張妖王圖的拆件設定(座標為圖片寬高比例) */
 const RIG=(()=>{
@@ -1471,9 +1481,176 @@ const RIG=(()=>{
  m8_0_1:Q({f:[.5,.9],br:[.2,.8,.2,.8],d:[hd(.2,.25,.12,-.15),tl(.7,.25,.3,.2,.5,.35,.04),tl(.5,.8,.45,.15,.5,.6,.035)]}),
  m8_1_1:Q({f:[.5,.9],br:[.2,.8,.2,.8],d:[hd(.5,.55,.15,-.1),tl(.15,.55,.15,.35,.3,.5,.04),tl(.85,.55,.15,.35,.7,.5,.04)]}),
  m8_2_1:Q({f:[.5,.9],br:[.2,.8,.2,.8],d:[hd(.5,.45,.15,-.1),tl(.15,.5,.15,.35,.3,.45,.05),tl(.85,.5,.15,.35,.7,.45,.05)]}),
+ // ===== 小妖 =====
+ ym_poison:H({d:[hd(.42,.12,.1),tl(.15,.55,.15,.3,.3,.4,.06),tl(.8,.5,.15,.3,.65,.4,.05)]}),
+ ym_ice:H({d:[hd(.5,.15,.1),tl(.15,.45,.15,.3,.3,.4,.05),tl(.85,.45,.15,.3,.7,.4,.05)]}),
+ ym_fire:Q({d:[hd(.35,.15,.1,-.15),tl(.65,.75,.35,.2,.45,.55,.08)]}),
+ en_n:Q({f:[.5,.92],br:[.15,.85,.2,.8],ba:.012,d:[d(.55,.4,.22,.22,.55,.6,.02,1.5,0,0,-.2),tl(.85,.5,.12,.2,.72,.5,.06)]}),
+ en_n1:Q({f:[.5,.92],br:[.15,.85,.2,.8],ba:.012,d:[d(.55,.4,.22,.22,.55,.6,.02,1.5,0,0,-.2),tl(.85,.55,.12,.2,.72,.55,.06)]}),
+ en_n2:Q({f:[.5,.92],br:[.15,.85,.2,.8],ba:.012,d:[d(.55,.35,.25,.2,.55,.6,.02,1.5,0,0,-.2),tl(.75,.8,.12,.12,.65,.7,.06)]}),
+ en_n3:Q({f:[.5,.92],br:[.15,.85,.2,.8],ba:.012,d:[d(.45,.3,.22,.2,.45,.55,.02,1.5,0,0,-.2),tl(.2,.25,.15,.2,.3,.3,.04)]}),
+ en_n4:Q({f:[.5,.92],br:[.15,.85,.2,.8],ba:.012,d:[d(.5,.3,.2,.2,.5,.55,.02,1.5,0,0,-.2),tl(.85,.6,.12,.15,.72,.6,.06)]}),
+ en_n5:Q({f:[.5,.92],br:[.15,.85,.2,.8],ba:.012,d:[d(.45,.35,.22,.2,.45,.6,.02,1.5,0,0,-.2),tl(.15,.6,.12,.15,.25,.6,.06)]}),
+ en_f:Q({d:[hd(.4,.15,.1,-.15),tl(.75,.6,.22,.22,.55,.55,.08)]}),
+ en_f1:Q({d:[hd(.4,.15,.1,-.15),tl(.75,.6,.22,.22,.55,.55,.08)]}),
+ en_f2:Q({d:[hd(.15,.3,.1,-.15),tl(.6,.15,.35,.12,.4,.3,.06),tl(.7,.7,.25,.2,.5,.6,.06)]}),
+ en_f3:Q({d:[hd(.25,.15,.12,-.15),tl(.7,.55,.25,.3,.5,.5,.08)]}),
+ en_f4:Q({d:[hd(.15,.3,.1,-.15),tl(.5,.15,.4,.15,.4,.3,.06),tl(.7,.7,.25,.2,.5,.6,.06)]}),
+ en_t:H({d:[hd(.5,.12,.1),tl(.2,.45,.15,.3,.35,.35,.04),tl(.8,.45,.15,.3,.65,.35,.04)],atk:{lean:.07,dx:.06}}),
+ en_t1:H({d:[hd(.5,.12,.1),tl(.2,.45,.15,.3,.35,.35,.04),tl(.8,.45,.15,.3,.65,.35,.04)],atk:{lean:.07,dx:.06}}),
+ en_t2:H({d:[hd(.5,.15,.1),tl(.15,.45,.15,.3,.3,.35,.04),tl(.85,.45,.15,.3,.7,.35,.04)],atk:{lean:.07,dx:.06}}),
+ en_t3:H({d:[hd(.5,.12,.1),tl(.2,.3,.18,.25,.35,.3,.05),tl(.8,.3,.18,.25,.65,.3,.05)],atk:{lean:.07,dx:.06}}),
+ en_t4:H({d:[hd(.45,.15,.1),tl(.2,.5,.15,.3,.35,.4,.04),tl(.8,.6,.15,.3,.65,.45,.04)],atk:{lean:.07,dx:.06}}),
+ en_r1:H({d:[hd(.5,.15,.12),d(.2,.4,.15,.35,.35,.4,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_r2:H({d:[hd(.55,.12,.12),d(.25,.45,.18,.35,.4,.4,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_r3:H({d:[hd(.5,.15,.12),d(.15,.45,.12,.4,.3,.4,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_r4:H({d:[hd(.45,.12,.12),d(.15,.5,.12,.4,.3,.45,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_r5:H({d:[hd(.55,.15,.12),d(.25,.45,.15,.35,.4,.45,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_r6:H({d:[hd(.5,.12,.12),d(.15,.55,.12,.35,.3,.5,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_r7:H({d:[hd(.5,.15,.12),d(.2,.35,.15,.3,.35,.4,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_r8:H({d:[hd(.45,.15,.12),d(.3,.4,.2,.25,.45,.45,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_r9:H({d:[hd(.5,.15,.12),d(.45,.3,.3,.25,.5,.4,.015,1.2,0,0,.15),hem(.85,.3)]}),
+ en_r10:H({d:[hd(.5,.12,.12),d(.15,.4,.15,.3,.3,.4,.02,1.2,0,0,.25),hem(.85,.3)]}),
+ en_c1:H({d:[hd(.5,.12,.1),tl(.2,.5,.15,.3,.35,.4,.05),hem(.88,.35)]}),
+ en_c2:H({d:[hd(.45,.15,.12),tl(.15,.5,.15,.3,.3,.4,.05),hem(.88,.35)]}),
+ en_c3:H({d:[hd(.5,.12,.12),tl(.8,.5,.15,.3,.65,.4,.05),hem(.88,.35)]}),
+ en_c4:H({d:[hd(.45,.15,.12),d(.2,.55,.18,.2,.35,.5,.02,1.2,0,0,.3),hem(.88,.35)]}),
+ en_c5:H({d:[hd(.45,.12,.12),d(.3,.65,.25,.15,.45,.55,.02,1.2,0,0,.3),hem(.88,.35)]}),
+ en_h1:H({d:[hd(.45,.15,.1),tl(.65,.15,.12,.12,.55,.25,.05),hem(.88,.35)]}),
+ en_h2:H({d:[hd(.5,.15,.1),tl(.25,.2,.2,.2,.4,.3,.05),hem(.88,.35)]}),
+ en_h3:H({d:[hd(.45,.1,.1),tl(.75,.35,.15,.15,.6,.4,.05),hem(.88,.35)]}),
+ en_h4:H({d:[hd(.45,.15,.1),tl(.75,.12,.15,.12,.62,.25,.05),hem(.88,.35)]}),
+ // ===== 弟子 =====
+ d_luck:H({d:[hd(.45,.12,.08),tl(.15,.4,.15,.3,.3,.35,.04),tl(.8,.4,.15,.3,.65,.35,.04),hem(.9,.35)]}),
+ d_yinyang:H({d:[hd(.45,.1,.08),tl(.15,.6,.15,.25,.3,.45,.05),tl(.85,.4,.12,.25,.7,.35,.05),hem(.9,.3)]}),
+ d_beastKing:H({d:[hd(.55,.15,.08),hd(.25,.2,.12,0),tl(.15,.65,.12,.25,.3,.5,.04)]}),
+ d_beastHorde:H({d:[hd(.45,.12,.08),tl(.15,.6,.15,.3,.3,.45,.04),tl(.85,.6,.15,.3,.7,.45,.04),hem(.9,.35)]}),
+ d_sword:H({d:[hd(.45,.1,.08),d(.8,.45,.12,.25,.7,.4,.02,1.2,0,0,.35),tl(.2,.55,.15,.3,.35,.45,.04),hem(.9,.35)]}),
+ d_pill:H({d:[hd(.42,.1,.08),tl(.15,.45,.15,.3,.3,.35,.05),tl(.75,.55,.15,.2,.62,.5,.04),hem(.9,.3)]}),
+ d_puppet:H({d:[hd(.45,.1,.08),tl(.15,.15,.12,.12,.25,.25,.04),tl(.8,.45,.15,.3,.65,.4,.04),hem(.9,.3)]}),
+ d_fort:H({d:[hd(.45,.12,.08),tl(.8,.3,.15,.2,.65,.35,.05),d(.15,.3,.12,.12,.28,.35,.02,1.2,0,0,.3),hem(.9,.25)]}),
+ // ===== 戰鬥單位 =====
+ u0:Q({d:[hd(.45,.2,.12,-.12),tl(.2,.3,.2,.3,.35,.4,.07)]}),
+ u1:Q({d:[hd(.45,.2,.15,-.1),tl(.15,.5,.15,.3,.3,.45,.05),tl(.85,.5,.15,.3,.7,.45,.05)]}),
+ u2:Q({d:[hd(.65,.35,.1,-.12),tl(.3,.3,.3,.25,.5,.4,.07)]}),
+ u3:H({br:[.2,.8,.2,.8],d:[tl(.3,.4,.3,.35,.5,.5,.06),tl(.75,.6,.25,.35,.5,.5,.06)]}),
+ u4:Q({d:[hd(.12,.6,.12,-.1),tl(.5,.3,.3,.15,.5,.45,.02)]}),
+ u5:Q({br:[.2,.8,.2,.8],d:[hd(.45,.25,.12,-.1),tl(.5,.75,.35,.2,.5,.55,.05)]}),
+ u6:Q({br:[.1,.9,.2,.8],ba:.012,d:[hd(.75,.3,.15,0)]}),
+ ut0:H({d:[tl(.5,.25,.3,.25,.5,.5,.08),d(.5,.75,.15,.2,.5,.55,.01,1.3,0,0,0)]}),
+ ut1:H({d:[tl(.3,.35,.3,.3,.5,.5,.07),tl(.7,.75,.3,.2,.5,.55,.07)]}),
+ ut2:H({d:[tl(.3,.35,.3,.3,.5,.5,.07),tl(.7,.7,.3,.25,.5,.55,.07)]}),
+ ut3:H({br:[.2,.8,.2,.8],d:[d(.5,.5,.48,.48,.5,.5,.03,.6,0,0,0)]}),
+ ut4:H({d:[hd(.5,.12,.08),tl(.2,.45,.15,.3,.35,.4,.05),d(.8,.45,.12,.2,.7,.4,.02,1.2,0,0,.35)]}),
+ ut5:H({d:[hd(.45,.15,.08),tl(.2,.4,.15,.3,.35,.35,.05),tl(.8,.4,.15,.3,.65,.35,.05)]}),
+ ut7:H({d:[hd(.45,.1,.08),d(.75,.55,.2,.3,.6,.45,.02,1.2,0,0,.35),tl(.2,.4,.15,.3,.35,.35,.05)]}),
+ utg0:H({d:[hd(.5,.12,.08),tl(.15,.45,.15,.35,.3,.4,.06),tl(.85,.45,.15,.35,.7,.4,.06)]}),
+ utg1:H({d:[hd(.5,.15,.08),tl(.15,.45,.15,.35,.3,.4,.06),tl(.85,.45,.15,.35,.7,.4,.06)]}),
+ ux0:H({d:[tl(.4,.25,.35,.25,.5,.5,.07),tl(.5,.75,.4,.2,.5,.55,.06)]}),
+ ux1:H({d:[tl(.5,.4,.4,.3,.5,.6,.06)]}),
+ ux2:H({d:[tl(.5,.35,.45,.3,.5,.6,.05)]}),
+ ux3:H({d:[tl(.5,.35,.45,.3,.5,.6,.05)]}),
+ us0:H({d:[hd(.45,.15,.08),tl(.2,.45,.18,.35,.35,.4,.05),tl(.8,.45,.15,.35,.65,.4,.05)]}),
+ us1:H({d:[hd(.5,.15,.08),tl(.15,.4,.15,.3,.3,.35,.05),tl(.85,.4,.15,.3,.7,.35,.05)]}),
+ us2:H({d:[hd(.5,.3,.1),tl(.15,.25,.15,.15,.3,.3,.04),tl(.85,.25,.15,.15,.7,.3,.04)],atk:{lean:.05,dx:.05}}),
+ us3:H({d:[hd(.5,.15,.08),tl(.15,.3,.15,.3,.3,.35,.05),tl(.85,.3,.15,.3,.7,.35,.05)]}),
+ um0:H({d:[hd(.42,.12,.1),d(.55,.25,.3,.1,.42,.25,.02,1.2,0,0,.3)],atk:{lean:.05,dx:.05}}),
+ um1:H({d:[hd(.35,.15,.1),tl(.75,.35,.2,.3,.55,.35,.05),hem(.88,.35)]}),
+ um2:H({d:[hd(.35,.3,.12),d(.75,.25,.2,.15,.55,.35,.02,1.2,0,0,.35)],atk:{lean:.05,dx:.05}}),
+ um3:H({d:[hd(.5,.12,.08),tl(.2,.35,.15,.25,.35,.35,.05),tl(.8,.35,.15,.25,.65,.35,.05)]}),
+ // ===== 庭院靈獸 Q 版 =====
+ p_cq1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.3,0.25,0.263,0.4,0.525,.04,1.1,0,0,0)]}),
+ p_cq2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.25,0.263,0.45,0.525,.04,1.1,0,0,0),tl(0.85,0.3,0.12,0.25,0.75,0.4,.07)]}),
+ p_cq3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.3,0.22,0.231,0.35,0.498,.04,1.1,0,0,0)]}),
+ p_cq4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.35,0.22,0.231,0.35,0.548,.04,1.1,0,0,0)]}),
+ p_cq5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.3,0.35,0.22,0.231,0.3,0.548,.04,1.1,0,0,0)]}),
+ p_cq6:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.3,0.22,0.231,0.35,0.498,.04,1.1,0,0,0),tl(0.55,0.08,0.15,0.08,0.5,0.18,.07)]}),
+ p_cq7:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.25,0.35,0.22,0.231,0.25,0.548,.04,1.1,0,0,0)]}),
+ p_pb0_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07),tl(0.15,0.55,0.15,0.3,0.3,0.5,.07)]}),
+ p_pb0_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.55,0.3,0.2,0.21,0.55,0.48,.04,1.1,0,0,0),tl(0.15,0.45,0.18,0.35,0.35,0.5,.07)]}),
+ p_pb0_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07),tl(0.12,0.5,0.12,0.3,0.25,0.5,.07)]}),
+ p_pb0_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.3,0.2,0.21,0.4,0.48,.04,1.1,0,0,0),tl(0.85,0.45,0.15,0.35,0.7,0.5,.07)]}),
+ p_pb0_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.85,0.5,0.15,0.35,0.7,0.5,.07),tl(0.12,0.55,0.12,0.3,0.25,0.5,.07)]}),
+ p_pb1_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.85,0.6,0.15,0.3,0.7,0.6,.07)]}),
+ p_pb1_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.25,0.2,0.21,0.4,0.43,.04,1.1,0,0,0),tl(0.85,0.6,0.15,0.3,0.7,0.6,.07)]}),
+ p_pb1_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.15,0.5,0.15,0.3,0.3,0.5,.07)]}),
+ p_pb1_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07)]}),
+ p_pb1_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.35,0.25,0.263,0.5,0.575,.04,1.1,0,0,0),tl(0.2,0.2,0.18,0.15,0.35,0.3,.07)]}),
+ p_pb2_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.2,0.2,0.21,0.45,0.38,.04,1.1,0,0,0),tl(0.12,0.45,0.12,0.3,0.25,0.45,.07),tl(0.88,0.45,0.12,0.3,0.75,0.45,.07)]}),
+ p_pb2_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.2,0.2,0.21,0.5,0.38,.04,1.1,0,0,0),tl(0.12,0.5,0.12,0.3,0.25,0.45,.07)]}),
+ p_pb2_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.2,0.2,0.21,0.5,0.38,.04,1.1,0,0,0),tl(0.1,0.4,0.1,0.3,0.25,0.45,.07),tl(0.9,0.4,0.1,0.3,0.75,0.45,.07)]}),
+ p_pb2_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.25,0.22,0.231,0.35,0.448,.04,1.1,0,0,0),tl(0.85,0.3,0.15,0.2,0.7,0.35,.07)]}),
+ p_pb2_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.3,0.22,0.231,0.4,0.498,.04,1.1,0,0,0),tl(0.1,0.7,0.1,0.2,0.2,0.6,.07)]}),
+ p_pb3_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.3,0.22,0.231,0.5,0.498,.04,1.1,0,0,0),tl(0.15,0.4,0.15,0.3,0.3,0.45,.07),tl(0.85,0.4,0.15,0.3,0.7,0.45,.07)]}),
+ p_pb3_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.3,0.22,0.231,0.5,0.498,.04,1.1,0,0,0),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07)]}),
+ p_pb3_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.4,0.25,0.263,0.5,0.625,.04,1.1,0,0,0),tl(0.15,0.3,0.15,0.2,0.3,0.35,.07)]}),
+ p_pb3_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.3,0.22,0.231,0.4,0.498,.04,1.1,0,0,0),tl(0.8,0.3,0.2,0.3,0.6,0.4,.07)]}),
+ p_pb3_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.35,0.22,0.231,0.5,0.548,.04,1.1,0,0,0),tl(0.15,0.3,0.15,0.25,0.3,0.35,.07)]}),
+ p_pb4_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.3,0.25,0.263,0.5,0.525,.04,1.1,0,0,0),tl(0.15,0.6,0.12,0.3,0.3,0.55,.07),tl(0.85,0.6,0.12,0.3,0.7,0.55,.07)]}),
+ p_pb4_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.3,0.25,0.263,0.5,0.525,.04,1.1,0,0,0),tl(0.15,0.6,0.12,0.3,0.3,0.55,.07),tl(0.85,0.6,0.12,0.3,0.7,0.55,.07)]}),
+ p_pb4_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.3,0.22,0.231,0.5,0.498,.04,1.1,0,0,0),tl(0.15,0.6,0.12,0.3,0.3,0.55,.07)]}),
+ p_pb4_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.3,0.22,0.231,0.5,0.498,.04,1.1,0,0,0),tl(0.15,0.6,0.12,0.3,0.3,0.55,.07),tl(0.85,0.6,0.12,0.3,0.7,0.55,.07)]}),
+ p_pb4_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.35,0.25,0.263,0.5,0.575,.04,1.1,0,0,0),tl(0.15,0.4,0.15,0.3,0.3,0.45,.07)]}),
+ p_pb5_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.25,0.2,0.21,0.35,0.43,.04,1.1,0,0,0),tl(0.75,0.35,0.2,0.25,0.6,0.4,.07)]}),
+ p_pb5_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.25,0.2,0.21,0.35,0.43,.04,1.1,0,0,0),tl(0.8,0.3,0.18,0.25,0.6,0.4,.07)]}),
+ p_pb5_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.25,0.2,0.21,0.4,0.43,.04,1.1,0,0,0),tl(0.85,0.3,0.15,0.25,0.7,0.4,.07)]}),
+ p_pb5_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.3,0.2,0.21,0.35,0.48,.04,1.1,0,0,0),tl(0.8,0.3,0.2,0.25,0.6,0.4,.07)]}),
+ p_pb5_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.3,0.25,0.18,0.189,0.3,0.412,.04,1.1,0,0,0),tl(0.75,0.3,0.2,0.25,0.6,0.4,.07)]}),
+ p_pb6_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.35,0.25,0.263,0.4,0.575,.04,1.1,0,0,0),tl(0.85,0.2,0.12,0.15,0.75,0.3,.07)]}),
+ p_pb6_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.3,0.22,0.231,0.35,0.498,.04,1.1,0,0,0),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07)]}),
+ p_pb6_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.35,0.25,0.263,0.35,0.575,.04,1.1,0,0,0),tl(0.85,0.2,0.12,0.15,0.75,0.3,.07)]}),
+ p_pb6_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.4,0.25,0.263,0.4,0.625,.04,1.1,0,0,0)]}),
+ p_pb6_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.3,0.35,0.25,0.263,0.3,0.575,.04,1.1,0,0,0),tl(0.75,0.6,0.18,0.25,0.6,0.6,.07)]}),
+ p_pb7_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.35,0.25,0.263,0.45,0.575,.04,1.1,0,0,0)]}),
+ p_pb7_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.45,0.2,0.21,0.45,0.63,.04,1.1,0,0,0),tl(0.65,0.2,0.25,0.15,0.55,0.3,.07)]}),
+ p_pb7_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.5,0.3,0.315,0.45,0.77,.04,1.1,0,0,0)]}),
+ p_pb7_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.45,0.3,0.315,0.45,0.72,.04,1.1,0,0,0)]}),
+ p_pb7_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.35,0.4,0.22,0.231,0.35,0.598,.04,1.1,0,0,0),tl(0.7,0.5,0.25,0.3,0.55,0.5,.07)]}),
+ p_pb8_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.35,0.25,0.263,0.5,0.575,.04,1.1,0,0,0),tl(0.15,0.35,0.12,0.25,0.3,0.35,.07),tl(0.85,0.35,0.12,0.25,0.7,0.35,.07)]}),
+ p_pb8_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.5,0.15,0.158,0.5,0.635,.04,1.1,0,0,0),tl(0.2,0.3,0.2,0.25,0.4,0.45,.07),tl(0.8,0.3,0.2,0.25,0.6,0.45,.07)]}),
+ p_pb8_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.4,0.18,0.189,0.5,0.562,.04,1.1,0,0,0),tl(0.2,0.35,0.2,0.25,0.4,0.4,.07),tl(0.8,0.35,0.2,0.25,0.6,0.4,.07)]}),
+ p_pb8_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.5,0.15,0.158,0.5,0.635,.04,1.1,0,0,0),tl(0.2,0.3,0.2,0.3,0.4,0.45,.07),tl(0.8,0.3,0.2,0.3,0.6,0.45,.07)]}),
+ p_pb8_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.4,0.3,0.315,0.5,0.67,.04,1.1,0,0,0)]}),
+ p_pm0_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.35,0.22,0.231,0.5,0.548,.04,1.1,0,0,0),tl(0.15,0.3,0.15,0.3,0.3,0.4,.07),tl(0.85,0.3,0.15,0.3,0.7,0.4,.07)]}),
+ p_pm0_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.35,0.2,0.21,0.5,0.53,.04,1.1,0,0,0),tl(0.15,0.4,0.15,0.35,0.3,0.45,.07),tl(0.85,0.4,0.15,0.35,0.7,0.45,.07)]}),
+ p_pm0_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.4,0.22,0.231,0.5,0.598,.04,1.1,0,0,0),tl(0.15,0.3,0.15,0.3,0.3,0.4,.07),tl(0.85,0.3,0.15,0.3,0.7,0.4,.07)]}),
+ p_pm0_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.35,0.2,0.21,0.5,0.53,.04,1.1,0,0,0),tl(0.15,0.4,0.15,0.35,0.3,0.45,.07),tl(0.85,0.4,0.15,0.35,0.7,0.45,.07)]}),
+ p_pm1_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.25,0.18,0.189,0.4,0.412,.04,1.1,0,0,0),tl(0.8,0.5,0.2,0.35,0.6,0.5,.07)]}),
+ p_pm1_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.4,0.3,0.2,0.21,0.4,0.48,.04,1.1,0,0,0),tl(0.8,0.5,0.2,0.35,0.6,0.5,.07)]}),
+ p_pm1_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.8,0.4,0.2,0.35,0.6,0.45,.07)]}),
+ p_pm1_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.15,0.5,0.15,0.35,0.3,0.5,.07)]}),
+ p_pm1_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.25,0.2,0.21,0.45,0.43,.04,1.1,0,0,0),tl(0.15,0.5,0.15,0.3,0.3,0.5,.07)]}),
+ p_pm2_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.85,0.6,0.15,0.25,0.7,0.55,.07)]}),
+ p_pm2_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.15,0.7,0.12,0.2,0.3,0.65,.07),tl(0.85,0.7,0.12,0.2,0.7,0.65,.07)]}),
+ p_pm2_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.15,0.6,0.12,0.25,0.3,0.55,.07)]}),
+ p_pm2_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.15,0.65,0.12,0.2,0.3,0.6,.07),tl(0.85,0.65,0.12,0.2,0.7,0.6,.07)]}),
+ p_pm3_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.15,0.6,0.15,0.25,0.3,0.55,.07)]}),
+ p_pm3_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.4,0.25,0.263,0.5,0.625,.04,1.1,0,0,0),tl(0.2,0.2,0.2,0.15,0.35,0.3,.07)]}),
+ p_pm3_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.4,0.25,0.263,0.5,0.625,.04,1.1,0,0,0),tl(0.2,0.3,0.15,0.2,0.35,0.35,.07),tl(0.8,0.3,0.15,0.2,0.65,0.35,.07)]}),
+ p_pm3_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.25,0.2,0.21,0.45,0.43,.04,1.1,0,0,0),tl(0.15,0.6,0.12,0.25,0.3,0.55,.07)]}),
+ p_pm4_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.35,0.2,0.21,0.5,0.53,.04,1.1,0,0,0),tl(0.15,0.4,0.15,0.3,0.3,0.45,.07),tl(0.85,0.4,0.15,0.3,0.7,0.45,.07)]}),
+ p_pm4_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.35,0.25,0.263,0.45,0.575,.04,1.1,0,0,0),tl(0.85,0.4,0.15,0.3,0.7,0.45,.07)]}),
+ p_pm4_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.4,0.25,0.263,0.45,0.625,.04,1.1,0,0,0),tl(0.15,0.4,0.15,0.3,0.3,0.45,.07),tl(0.85,0.4,0.15,0.3,0.7,0.45,.07)]}),
+ p_pm5_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.15,0.5,0.15,0.3,0.3,0.5,.07),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07)]}),
+ p_pm5_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.15,0.6,0.15,0.25,0.3,0.55,.07)]}),
+ p_pm5_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.22,0.231,0.45,0.498,.04,1.1,0,0,0),tl(0.85,0.6,0.15,0.25,0.7,0.55,.07)]}),
+ p_pm5_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.15,0.6,0.15,0.25,0.3,0.55,.07)]}),
+ p_pm6_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.25,0.2,0.21,0.5,0.43,.04,1.1,0,0,0),tl(0.15,0.4,0.15,0.35,0.3,0.4,.07),tl(0.85,0.4,0.15,0.35,0.7,0.4,.07)]}),
+ p_pm6_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.25,0.2,0.21,0.5,0.43,.04,1.1,0,0,0),tl(0.15,0.4,0.15,0.35,0.3,0.4,.07),tl(0.85,0.4,0.15,0.35,0.7,0.4,.07)]}),
+ p_pm6_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.3,0.2,0.21,0.5,0.48,.04,1.1,0,0,0),tl(0.15,0.3,0.15,0.3,0.3,0.35,.07),tl(0.85,0.3,0.15,0.3,0.7,0.35,.07)]}),
+ p_pm6_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.5,0.3,0.2,0.21,0.5,0.48,.04,1.1,0,0,0),tl(0.15,0.3,0.15,0.3,0.3,0.35,.07),tl(0.85,0.3,0.15,0.3,0.7,0.35,.07)]}),
+ p_pm6_5:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.35,0.2,0.21,0.45,0.53,.04,1.1,0,0,0),tl(0.15,0.35,0.15,0.3,0.3,0.4,.07)]}),
+ p_pm7_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.15,0.6,0.15,0.3,0.3,0.55,.07),tl(0.85,0.6,0.15,0.3,0.7,0.55,.07)]}),
+ p_pm7_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.15,0.6,0.15,0.3,0.3,0.55,.07),tl(0.85,0.6,0.15,0.3,0.7,0.55,.07)]}),
+ p_pm7_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.3,0.2,0.21,0.45,0.48,.04,1.1,0,0,0),tl(0.15,0.6,0.15,0.3,0.3,0.55,.07),tl(0.85,0.6,0.15,0.3,0.7,0.55,.07)]}),
+ p_pm7_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.35,0.2,0.21,0.45,0.53,.04,1.1,0,0,0),tl(0.15,0.6,0.15,0.3,0.3,0.55,.07),tl(0.85,0.6,0.15,0.3,0.7,0.55,.07)]}),
+ p_pm8_1:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.35,0.2,0.21,0.45,0.53,.04,1.1,0,0,0),tl(0.15,0.5,0.15,0.3,0.3,0.5,.07),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07)]}),
+ p_pm8_2:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.35,0.2,0.21,0.45,0.53,.04,1.1,0,0,0),tl(0.15,0.6,0.15,0.3,0.3,0.55,.07)]}),
+ p_pm8_3:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.4,0.2,0.21,0.45,0.58,.04,1.1,0,0,0),tl(0.15,0.5,0.15,0.3,0.3,0.5,.07),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07)]}),
+ p_pm8_4:H({f:[.5,.96],br:[.15,.85,.35,.85],ba:.012,sw:.02,d:[d(0.45,0.35,0.2,0.21,0.45,0.53,.04,1.1,0,0,0),tl(0.85,0.5,0.15,0.3,0.7,0.5,.07)]}),
  }})();
 /* RIGS-END */
-const IMGK=new WeakMap();function imgKey(im){if(!im)return null;let k=IMGK.get(im);if(k!==undefined)return k;k=null;for(const n in IMG)if(IMG[n]===im){k=n;break}IMGK.set(im,k);return k}
+const RGB={n:0,max:80};const IMGK=new WeakMap();function imgKey(im){if(!im)return null;let k=IMGK.get(im);if(k!==undefined)return k;k=null;for(const n in IMG)if(IMG[n]===im){k=n;break}IMGK.set(im,k);return k}
 let PRC=null;
 function drawEnemy(c,e,tm){
  const w=Math.sin(tm*6+e.ph)*1.5,r=e.r;
@@ -1487,9 +1664,10 @@ function drawEnemy(c,e,tm){
   if(e.hf>0&&'filter' in c)c.filter='brightness(2.2)';else if(e.fr>0&&e.frK==='ice'&&'filter' in c)c.filter='saturate(.35) brightness(1.2)';else if(e.fr>0&&e.frK==='stone'&&'filter' in c)c.filter='grayscale(.8) brightness(.8)';else if(e.pt>0&&e.ptK==='fire'&&'filter' in c)c.filter='sepia(.4) saturate(1.6) brightness(.9)';else if(e.pt>0&&'filter' in c)c.filter='sepia(.35) hue-rotate(50deg) saturate(1.2)';else if(e.mega&&!IMG['m'+B.t+'_0_1']&&'filter' in c)c.filter=`hue-rotate(${MB[B.t].h}deg) saturate(1.5) contrast(1.1)`;else if(e.type==='boss'&&B.t>=5&&!IMG['b'+B.t+'_1']&&'filter' in c)c.filter=`hue-rotate(${BHUE[B.t]}deg) saturate(1.3)`;
   const gl=e.type==='boss'&&!e.mega&&!IMG['b'+B.t+'_1']&&glowFor(B.t),src=gl?gl.cv:e.mega?art:featherOf(art),pd=gl?gl.p*m:0,dw=src.width*m,dh=src.height*m,x0=-art.width*m/2-pd,y0=-art.height*m-bob-pd,SP=.6,NS=5;
   const rg=false;
-  const rk=FXQ===false||gl?null:e.mega?(IMG['m'+B.t+'_'+(e.stg||0)+'_'+(e.v||1)]?'m'+B.t+'_'+(e.stg||0)+'_'+(e.v||1):IMG['m'+B.t+'_0_1']?'m'+B.t+'_0_1':null):e.type==='boss'?(IMG['b'+B.t+'_'+e.v]?'b'+B.t+'_'+e.v:'b'+B.t+'_1'):null;
+  const rk=FXQ===false||gl?null:(!e.mega&&e.type!=='boss')?(RGB.n++<RGB.max?imgKey(art):null):e.mega?(IMG['m'+B.t+'_'+(e.stg||0)+'_'+(e.v||1)]?'m'+B.t+'_'+(e.stg||0)+'_'+(e.v||1):IMG['m'+B.t+'_0_1']?'m'+B.t+'_0_1':null):e.type==='boss'?(IMG['b'+B.t+'_'+e.v]?'b'+B.t+'_'+e.v:'b'+B.t+'_1'):null;
   if(rk&&RIG[rk]){if(e.atk>0&&!e._rs)e._rs=tm;let ap=e._rs?(tm-e._rs)/.9:0;if(ap>=1){e._rs=0;ap=0}e._hu=Math.max(e._hu||0,e.hf>0?1:0);e._hu=Math.max(0,e._hu-.05)}
-  if(rk&&RIG[rk]&&(c.filter='none',true)&&BRIG.draw(c,src,RIG[rk],x0,y0+bob,dw,dh,{t:tm,ph:e.ph||0,atk:e._rs?(tm-e._rs)/.9:0,hurt:e._hu||0})){}
+  if(rk&&RIG[rk]&&!e.mega&&e.type!=='boss'&&BRIG.cached(c,src,RIG[rk],x0,y0+bob,dw,dh,tm,e.ph||0)){}
+  else if(rk&&RIG[rk]&&(e.mega||e.type==='boss')&&(c.filter='none',true)&&BRIG.draw(c,src,RIG[rk],x0,y0+bob,dw,dh,{t:tm,ph:e.ph||0,atk:e._rs?(tm-e._rs)/.9:0,hurt:e._hu||0})){}
   else if(rg&&IMG[rg.body]&&rg.parts.every(q=>IMG[q[0]])){const yf=-art.height*m;
    for(const q of rg.parts){const im=IMG[q[0]],sg=q[2]===0?Math.sin(ph):q[2]===1?-Math.sin(ph):Math.sin(ph*.5);c.save();
     if(q[1]==='lift')c.drawImage(im,x0,yf-(moving?rg.lift*m*Math.max(0,sg):0),dw,dh);
@@ -3411,7 +3589,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1130-Z';
+const APPV='1130-Z2';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3430,9 +3608,17 @@ function yardRender(){const el=document.getElementById('yard');if(!el)return;con
  el.hidden=!own.length;if(!own.length){YARD=null;return}const today=petToday(own);
  document.getElementById('yardN').textContent=`已收服 ${own.length} / ${MPETN?18:9}`;
  const g=document.getElementById('yardG'),key=today.join(',')+'|'+petDay();if(YARD&&YARD.key===key&&g.children.length)return;g.innerHTML='';
- YARD={key,pets:today.map((k,i)=>{const t=+k.slice(1),im=document.createElement('img');im.src=k[0]==='b'?petSrc(t):mpetSrc(t);im.className='ypet';im.alt=petName(k);im.dataset.pet=k;g.appendChild(im);
+ YARD={key,pets:today.map((k,i)=>{const t=+k.slice(1),im=petEl(k[0]==='b'?petSrc(t):mpetSrc(t));im.className='ypet';im.alt=petName(k);im.dataset.pet=k;g.appendChild(im);
   return{k,t,im,row:i%2,x:.08+.84*(i+.5)/today.length,vx:0,wait:Math.random()*3,dir:Math.random()<.5?1:-1,bub:null,bt:0}}),last:performance.now()}}
 function yardSay(p,txt){if(YARD)for(const q of YARD.pets)if(q.bub){q.bub.remove();q.bub=null}const b=document.createElement('div');b.className='ybub';b.textContent=txt;document.getElementById('yardG').appendChild(b);p.bub=b;p.bt=2.6}
+
+// 1130-Z2 庭院靈獸拆件:把 <img> 換成會動的 canvas
+const PETC=new Set();
+function petEl(src){const key='p_'+src.split('/').pop().replace('.png','');const c=document.createElement('canvas');c.dataset.rk=key;c.width=c.height=8;Object.defineProperty(c,'naturalWidth',{get:()=>c._im?c.width:0});Object.defineProperty(c,'naturalHeight',{get:()=>c.height});
+ const im=new Image();im.onload=()=>{const W=im.width,H=im.height,k=Math.min(1,320/H);c.width=Math.round(W*k*1.16);c.height=Math.round(H*k*1.08);c._im=im;petPaint(c,performance.now()/1000)};im.src=src;PETC.add(c);return c}
+function petPaint(c,t){const im=c._im;if(!im)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const dw=c.width/1.16,dh=c.height/1.08,x0=(c.width-dw)/2,y0=c.height-dh;
+ if(!(FXQ!==false&&RIG[c.dataset.rk]&&BRIG.cached(x,im,RIG[c.dataset.rk],x0,y0,dw,dh,t,(c.dataset.rk.length*1.7)%6)))x.drawImage(im,x0,y0,dw,dh)}
+let PETLT=0;(function petLoop(n){requestAnimationFrame(petLoop);if(n-PETLT<40)return;PETLT=n;if(document.hidden)return;const t=n/1000;for(const c of PETC){if(!c.isConnected){PETC.delete(c);continue}if(c.getClientRects().length)petPaint(c,t)}})(0);
 function yardTick(){requestAnimationFrame(yardTick);if(!YARD||cur!=='hub')return;const n=performance.now(),dt=Math.min(.1,(n-YARD.last)/1000);YARD.last=n;const g=document.getElementById('yardG');if(!g)return;
  const W0=g.clientWidth||300,np=YARD.pets.length,two=np*58>W0,ph=Math.round(Math.max(40,Math.min(64,(two?2:1)*W0/np*.9)));
  const ps=YARD.pets;for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j];if(two&&a.row!==b.row)continue;const wa=(a.im.clientWidth||ph)/W0,wb=(b.im.clientWidth||ph)/W0,need=(wa+wb)*.42,dx=b.x-a.x;if(Math.abs(dx)<need){const push=(need-Math.abs(dx))*.5*Math.min(1,dt*6),sg=dx>=0?1:-1;a.x-=sg*push;b.x+=sg*push;if(a.vx&&a.dir===sg)a.dir=-sg;if(b.vx&&b.dir===-sg)b.dir=sg}}
@@ -3450,14 +3636,13 @@ let CW=null;
 const CAPYQ=7,capyQ=()=>'assets/pet/cq'+((petDay()%CAPYQ)+1)+'.png';
 const capyOwn=()=>!!(S.beasts&&S.beasts.some(b=>b.k===6));
 function capyRender(){const box=document.getElementById('capyWalk');if(!box)return;const on=cur==='hub'&&capyOwn();box.hidden=!on;if(!on){CW=null;return}
- if(!CW||!box.children.length||CW.day!==petDay()){box.innerHTML='';const im=document.createElement('img');im.src=capyQ();im.className='ypet capyw';im.alt='澹然水豚';box.appendChild(im);CW={day:petDay(),im,x:.72,dir:-1,vx:0,wait:1,bub:null,bt:0,last:performance.now()}}}
+ if(!CW||!box.children.length||CW.day!==petDay()){box.innerHTML='';const im=petEl(capyQ());im.className='ypet capyw';im.alt='澹然水豚';box.appendChild(im);CW={day:petDay(),im,x:.72,dir:-1,vx:0,wait:1,bub:null,bt:0,last:performance.now()}}}
 // ---------- 宗門庭院(全畫面) ----------
 let YF=null;
 function yfOpen(){const own=petOwned();if(!own.length)return;const el=document.getElementById('yardFull');document.getElementById('yfBg').style.backgroundImage=`url(${ART.sect})`;el.hidden=false;
  document.getElementById('yfN').textContent=`已收服 ${own.length} / ${MPETN?18:9}`;
  const g=document.getElementById('yfG');g.innerHTML='';const list=own.slice();if(capyOwn())list.push('capy');
- YF={pets:list.map((k,i)=>{const im=document.createElement('img');im.className='yfpet';im.dataset.yf=k;
-   if(k==='capy'){im.src=capyQ();im.alt='水豚'}else{const t=+k.slice(1);im.src=k[0]==='b'?petSrc(t):mpetSrc(t);im.alt=petName(k)}
+ YF={pets:list.map((k,i)=>{const im=petEl(k==='capy'?capyQ():(k[0]==='b'?petSrc(+k.slice(1)):mpetSrc(+k.slice(1))));im.className='yfpet';im.dataset.yf=k;
    g.appendChild(im);const nn=list.length,cols=Math.ceil(Math.sqrt(nn*1.4)),rows=Math.ceil(nn/cols),cx=i%cols,cy=Math.floor(i/cols);return{k,im,x:.1+.8*(cx+.5+(Math.random()-.5)*.5)/cols,y:Math.min(1,Math.max(0,(cy+.5+(Math.random()-.5)*.4)/rows)),tx:0,ty:0,mv:false,wait:Math.random()*3,dir:Math.random()<.5?1:-1,bub:null,bt:0,ph:Math.random()*6}}),last:performance.now()};
  if(SND.has&&SND.has('yard'))SND.play('yard');requestAnimationFrame(yfTick)}
 function yfClose(){document.getElementById('yardFull').hidden=true;YF=null;if(cur==='hub')SND.play('hub')}
@@ -3804,7 +3989,7 @@ function xrayPass(c,b,t){if(!FXQ||b.body||isWY()||!b.en.length)return;let mx=-1;
  g.filter='none';g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#a8dcff';g.fillRect(px0,py0,rw,rh);
  g.globalCompositeOperation='destination-in';g.setTransform(T);g.beginPath();for(const e of es){const r=e.r,hh=(e.mega?380:e.type==='boss'?215:r*(e.type==='t'?5.2:4.3))*(e.mega?1:dS(e.y)),rx=e.mega?150:e.type==='boss'?70:r*1.15;g.moveTo(e.x+rx,e.y+r*.85-hh*.45);g.ellipse(e.x,e.y+r*.85-hh*.45,rx,hh*.5,0,0,7)}g.fill();
  g.restore();g.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=.45;c.drawImage(GH,px0,py0,rw,rh,px0,py0,rw,rh);c.restore()}
-function render(){
+function render(){RGB.n=0;
  ctx.setTransform(cv._k||1,0,0,cv._k||1,0,0);ctx.imageSmoothingQuality='high';const b=B,c=ctx,t=b.time,cm=b.cam,sw=Math.sin(t*.25)*6;c.save();
  if(b.shake>0)c.translate((Math.random()-.5)*10*b.shake,(Math.random()-.5)*10*b.shake);
  if(cm&&!b.drag&&Math.abs(cm.z-1)>.002){c.translate(cm.fx,cm.fy);c.scale(cm.z,cm.z);c.translate(-cm.fx,-cm.fy)}
