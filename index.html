@@ -817,6 +817,15 @@ body.lockL #hub .yhd{font-size:11px;white-space:nowrap;gap:6px} body.lockL #hub 
 @media(max-width:600px){.pkm{flex-direction:column}.pkbig{width:100%;max-width:300px;margin:0 auto}}
 @media (orientation:landscape) and (max-height:520px){.pkbig{width:min(40%,calc(100dvh - 70px));align-self:center}.pkside h2{font-size:18px;margin:0 0 2px}.pkside .small{margin:0 0 4px;font-size:12px}.pkgrid{max-height:calc(100dvh - 170px);grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.pkc canvas,.pkno{width:56px;height:56px}}
 body.lockL .pkbig{width:min(40%,calc(100dvw - 70px));align-self:center}body.lockL .pkside h2{font-size:18px;margin:0 0 2px}body.lockL .pkgrid{max-height:calc(100dvw - 170px);grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}body.lockL .pkc canvas,body.lockL .pkno{width:56px;height:56px}
+
+/* 機遇選卡:一律三張橫排、不用捲動就看得到 */
+#mbox .tcards:not(.mini){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:8px 0!important}
+#mbox .tcards:not(.mini) .tcard{min-height:0!important;padding:10px 6px!important;gap:3px!important}
+#mbox .tcards:not(.mini) .tci{font-size:30px!important}
+#mbox .tcards:not(.mini) b{font-size:18px!important}
+#mbox .tcards:not(.mini) small{font-size:13px!important;line-height:1.35!important}
+#mbox .tcards:not(.mini) i{font-size:12px!important}
+#mbox{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -2010,7 +2019,8 @@ function pickModal(){if(S.branch==='wuwei')return toast('無為流的掌門身�
    if(art){const h=66,m=h/art.height,w=art.width*m,rk=imgKey(art);if(!(rk&&RIG[rk]&&BRIG.cached(c,featherOf(art),RIG[rk],40-w/2,74-h,w,h,t,k*.7)))c.drawImage(art,40-w/2,74-h,w,h)}else drawUnit(c,40,52,S.path,k,k===3?5:2,1.05,t,true)});
   requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pkk]');if(!b)return;const v=b.dataset.pkk;S.pick=v==='none'?'none':+v;persist();document.querySelectorAll('[data-pkk]').forEach(x=>x.classList.toggle('on',x===b));PBG=null});
-function renderHub(){setTimeout(yardRender,0);setTimeout(capyRender,0);
+function isekaiSync(){isekaiIntro();try{localStorage.setItem('lingji-isekai-in',JSON.stringify({tier:S.tier||0,path:S.path,gender:S.gender||'',ts:Date.now()}));const o=JSON.parse(localStorage.getItem('lingji-isekai-out')||'null');if(o&&o.stones>0){localStorage.removeItem('lingji-isekai-out');S.stones=(S.stones||0)+o.stones;persist();setTimeout(()=>openModal(`<h2>異界來信</h2><p>異界的同伴送回了討伐獎勵。</p><ul><li>靈石 +${o.stones}</li><li class="small">討伐:${(o.log||[]).map(esc).join('、')}</li></ul><button class="primary" data-act="ok">好</button>`,{ok:renderHub}),400)}}catch(e){}}
+function renderHub(){isekaiSync();setTimeout(yardRender,0);setTimeout(capyRender,0);
  S.pills=S.pills||{d:0,s:0,f:0};S.fires=S.fires||[];S.herbs=S.herbs||0;S.furn=S.furn||1;if(S.mys===undefined)S.mys=null;
  const p=PATHS[S.path],e=E();
  $('#stones').textContent=S.stones;
@@ -2028,7 +2038,7 @@ function renderHub(){setTimeout(yardRender,0);setTimeout(capyRender,0);
 }
 function tabStages(){
  let h=S.foxKills>=5&&S.path!=='yao'&&S.tier<=3?`<div class="mem in foxcard" style="margin-bottom:16px"><img src="assets/boss_1_fox.png" alt=""><b>九尾妖狐出現在宗門裡</b><span class="small">她靜靜倚在山門邊,似乎在等你。她只會等到你踏入第 5 階之前。${S.yaoPact?'你已與她結契,她仍在等你做出更深的抉擇。':''}</span><div class="btns"><button class="primary" data-yao="1">去見她</button></div></div>`:'';
- h+=`<div class="row" style="margin:0 0 12px">${CO.avail()?'<button data-cojoin="1">🤝 加入隊友的組隊秘境</button>':''}${devOn()||!/github\.io$/.test(location.hostname)?'<a href="survivor.html" style="text-decoration:none"><button>⚔ 妖潮倖存(試玩)</button></a>':''}</div>`;
+ h+=`<div class="row" style="margin:0 0 12px"><a href="isekai/index.html?chk=1" style="text-decoration:none"><button>🌀 異界傳送陣(試玩)</button></a>${CO.avail()?'<button data-cojoin="1">🤝 加入隊友的組隊秘境</button>':''}${devOn()||!/github\.io$/.test(location.hostname)?'<a href="survivor.html" style="text-decoration:none"><button>⚔ 妖潮倖存(試玩)</button></a>':''}</div>`;
  if(S.mys!=null)h+=`<div class="mem in" style="margin-bottom:16px;border-color:#a06aff;background:linear-gradient(120deg,rgba(160,106,255,.18),rgba(14,23,25,.6))"><div><b style="font-size:22px;color:#c9a0ff">秘境入口・第 ${S.mys+1} 階</b><div class="small">擊敗守關妖王後,山中裂開一道秘境。秘境深處沉睡著一隻遠古的凶獸或神祇,牠只有一隻,卻大到佔據整個戰場。${isPill()?`擊敗牠有機會得到第 ${S.mys+1} 階的異火。`:'擊敗牠可得到大量靈石。'}<b style="color:#c0302a">敗了會受罰。</b>入口在下次進入前都會保留。</div></div><div class="btns"><button class="primary" data-mys="1">進入秘境</button></div></div>`;
  for(let t=0;t<5;t++){
   h+=`<div class="tier"><h3>第 ${t+1} 階 · ${ranks()[t]}${S.tier<t?`<span class="small">(達到此境界後開放)</span>`:''}</h3><div class="stages">`;
@@ -2401,7 +2411,7 @@ function devModal(){
   ctall:()=>{if(!isCT())return toast('先與九尾妖狐結契');const z=ctz();z.offer=CTBOSS.filter(id=>!z.own[id]&&!z.grudge[id]);persist();renderHub();toast('到「妖契」分頁看看')},
   prolog:()=>setTimeout(()=>storyShow(PROLOG,()=>{}),50),
   pgall:()=>{S.pages={};for(let t=0;t<9;t++)S.pages[t]=1;persist();renderHub();toast('九頁全部奪回(到「靈機錄」分頁看)')},
-  ending:()=>setTimeout(()=>storyShow(ENDING,()=>{}),50),
+  ending:()=>setTimeout(()=>storyShow(ENDING,()=>storyShow(ISEKAI,()=>{})),50),
   fox:()=>{if(S.path==='yao')return toast('你已經是妖道了,先用上面的選單換回其他道');S.foxKills=Math.max(5,S.foxKills||0);if(S.tier>3){S.tier=3;S.sub=0;S.exp=0}S.yaoPact=false;persist();renderHub();toast('九尾妖狐出現在宗門裡,到「主線地圖」分頁最上方去見她')},
   blood:()=>{const z=yb();z.blood+=500;z.soul+=500;persist();renderHub();toast('精血、妖魂 +500')},
   ybgod:()=>{const z=yb();BLD.forEach(b=>{z.own[b.id]=z.own[b.id]||{p:0}});if(!z.main)z.main='qiongqi';persist();renderHub();toast('九條上古血脈全部覺醒')},
@@ -3490,7 +3500,7 @@ function nodeCfg(t,n){const diff=t*3+Math.min(1.7,n.r/5*1.7);
  return{kind:'map',t,node:n.id,diff,k:0,boss:false,waves:2,label:`${REGION[t]}・妖潮`,afx:Math.random()<.25?rollAfx(1):[]}}
 function tabMap(){S.mapView=Math.min(S.mapView??S.tier,S.tier);const t=S.mapView,m=mapOf(t),av=mapAvail(m),R=m.rows.length,bossDone=m.done.includes(m.rows[R-1][0].id),G=108,H=R*G+80;
  let h=S.foxKills>=5&&S.path!=='yao'&&S.tier<=3?`<div class="mem in foxcard" style="margin-bottom:16px"><img src="assets/boss_1_fox.png" alt=""><b>九尾妖狐出現在宗門裡</b><span class="small">她靜靜倚在山門邊,似乎在等你。她只會等到你踏入第 5 階之前。${S.yaoPact?'你已與她結契,她仍在等你做出更深的抉擇。':''}</span><div class="btns"><button class="primary" data-yao="1">去見她</button></div></div>`:'';
- h+=`<div class="row" style="margin:0 0 12px">${CO.avail()?'<button data-cojoin="1">🤝 加入隊友的組隊秘境</button>':''}${devOn()||!/github\.io$/.test(location.hostname)?'<a href="survivor.html" style="text-decoration:none"><button>⚔ 妖潮倖存(試玩)</button></a>':''}</div>`;
+ h+=`<div class="row" style="margin:0 0 12px"><a href="isekai/index.html?chk=1" style="text-decoration:none"><button>🌀 異界傳送陣(試玩)</button></a>${CO.avail()?'<button data-cojoin="1">🤝 加入隊友的組隊秘境</button>':''}${devOn()||!/github\.io$/.test(location.hostname)?'<a href="survivor.html" style="text-decoration:none"><button>⚔ 妖潮倖存(試玩)</button></a>':''}</div>`;
  if(S.mys!=null)h+=`<div class="mem in" style="margin-bottom:16px;border-color:#a06aff;background:linear-gradient(120deg,rgba(160,106,255,.18),rgba(14,23,25,.6))"><div><b style="font-size:22px;color:#c9a0ff">秘境入口・第 ${S.mys+1} 階</b><div class="small">擊敗守關妖王後,山中裂開一道秘境。秘境深處沉睡著一隻遠古的凶獸或神祇,牠只有一隻,卻大到佔據整個戰場。${isPill()?`擊敗牠有機會得到第 ${S.mys+1} 階的異火。`:'擊敗牠可得到大量靈石。'}<b style="color:#c0302a">敗了會受罰。</b>入口在下次進入前都會保留。</div></div><div class="btns"><button class="primary" data-mys="1">進入秘境</button></div></div>`;
  h+=`<div class="row" style="margin-top:0">${Array.from({length:S.tier+1},(_,i)=>`<button data-mv="${i}" ${i===t?'class="primary"':''}>第 ${i+1} 階・${REGION[i]}</button>`).join('')}</div>
  <div class="sec">${REGION[t]}<span class="small" style="order:3">${bossDone?'守關已破 ・ 可重新探索刷資源':'一路往上,擊敗守關妖王「'+BOSS[t]+'」'}</span></div>
@@ -3664,6 +3674,12 @@ const ENDING=[
  {art:'end',t:'補上縫線',x:'你照著祖師的字跡,在後山的封印陣前結印。古老的陣紋一圈圈亮起,鬆動的封印重新收緊。<br>宗門地底傳來久違的水聲:靈脈,不必再被抽走了。'},
  {art:'night',t:'那一夜',x:'秘境深處,有一隻巨大的眼睛緩緩睜開。晝與夜在你眼前倒轉,你看見了三百年前的那一夜:<br>祖師獨自站在燃燒的山門前,九尾擋在他身前,六條尾巴化為狐火。天外,一顆星辰劃破夜空。<br>它不是墜落。它在追著什麼。'},
  {art:'end',t:'第一章・完',x:'靈機宗重振,弟子們陸續回到山門。<br>但天外裂隙,至今仍未癒合。<br><span class="small">之後仍可繼續挑戰鎮妖塔、秘境與更高的境界。</span>'}];
+const ISEKAI=[
+ {art:'night',t:'星艦文書',x:'封印收緊的那一刻,天外裂隙傳來一陣震動。星隕原那艘星艦的殘骸深處,一卷沉睡了三百年的艦載文書,自己亮了起來。<br>上面記的不是墜落。是一份追擊的紀錄。'},
+ {art:'keeper',t:'不是妖',x:'文書寫著:界壁的另一邊,還有一個世界。那裡的人想要封印底下的東西,卻解不開封印,於是用一種叫「契印」的手段驅使妖族,煽動了三百年前的大妖潮。<br>祖師手記裡那個「不是妖」的人,就是從那裡來的。那一夜的星辰追的,正是他們打開的界門。'},
+ {art:'now',t:'防線',x:'你把文書抄送各大宗門。素來互不往來的宗門破例聯手,在界門的另一側築起一座鎮子,當作防線,取名青石鎮。<br>弟子們換上異界的裝束掩人耳目,也開始學那一邊的修行方式:等級、職業、技能。'},
+ {art:'end',t:'異界篇・序',x:'宗門後山多了一座傳送陣。穿過界壁之後,一身修為會被壓住,只剩一絲本源外洩,一切都得從頭來過。<br>而界壁那一頭,有人還在等著把門重新打開。<br><span class="small">到「關卡」分頁最下方的「異界傳送陣」,前往異界篇。</span>'}];
+function isekaiIntro(){if(S.ending&&!S.isk){S.isk=1;persist();storyWhenFree(()=>storyShow(ISEKAI,()=>{}))}}
 function storyShow(pages,done,i=0){if(i===0){SPICK={};SND.push('story');const d0=done;done=()=>{SND.pop();d0&&d0()}}const p=pages[i],last=i===pages.length-1;
  openModal(`<div class="story">${storyArt(p.art)}<h2>${p.t}</h2><p class="stx">${p.x}</p>${p.by?`<p class="small sby">${p.by}</p>`:''}<div class="row" style="justify-content:space-between;align-items:center"><span class="small">${i+1} / ${pages.length}</span><span>${pages.length>1&&!last?'<button data-act="skip">略過</button> ':''}<button class="primary" data-act="nx">${last?'收起':'下一頁'}</button></span></div></div>`,
   {nx:()=>{if(last){done&&done()}else storyShow(pages,done,i+1)},skip:()=>{done&&done()}});$('#mbox').classList.add('wide')}
@@ -3673,21 +3689,21 @@ function pagesSync(){S.pages=S.pages||{};for(let t=0;t<9;t++)if(S.cleared&&S.cle
 const pageN=()=>Object.keys(S.pages||{}).length;
 function storyAfter(b,win,ups){if(!win||!b.boss||b.mys||b.kind==='tower')return;S.pages=S.pages||{};const t=b.t;if(S.pages[t])return;S.pages[t]=1;
  ups.push(`<b style="color:#b0302a">奪回《靈機錄》第 ${t+1} 頁!</b>(${pageN()}/9)`);
- storyWhenFree(()=>pageStory(t,()=>{if(pageN()>=9&&!S.ending){S.ending=1;persist();storyShow(ENDING,()=>{})}}))}
+ storyWhenFree(()=>pageStory(t,()=>{if(pageN()>=9&&!S.ending){S.ending=1;S.isk=1;persist();storyShow(ENDING,()=>storyShow(ISEKAI,()=>{}))}}))}
 function tabLore(){pagesSync();const n=pageN();
  let h=`<div class="tghead"><div><p class="shQ">「縫線會鬆,所以要有人一直縫下去。」</p><p class="small" style="margin:0">開山祖師留下的典籍。三百年前被妖族搶走九頁,由九隻守關妖王各持一頁。每打倒一隻守關妖王,就奪回一頁。</p></div><div class="tgling">書頁<b>${n}/9</b><span class="small">${n>=9?'已完整':'尚缺 '+(9-n)+' 頁'}</span></div></div>
- <div class="row" style="margin:6px 0 12px"><button data-lore="prolog">重看序章</button>${S.ending?'<button data-lore="end">重看結局</button>':''}</div><div class="lorep">`;
+ <div class="row" style="margin:6px 0 12px"><button data-lore="prolog">重看序章</button>${S.ending?'<button data-lore="end">重看結局</button><button data-lore="isk">重看異界篇序</button>':''}</div><div class="lorep">`;
  for(let t=0;t<9;t++){const own=S.pages&&S.pages[t];h+=own?`<button class="lpg on" data-lore="p${t}"><b>第 ${t+1} 頁</b><span>${PAGEST[t].t}</span></button>`:`<div class="lpg"><b>第 ${t+1} 頁</b><span>被「${BOSS[t]}」奪走</span></div>`}
  h+='</div><div class="sec" style="margin-top:16px">妖王錄 · 守關妖王</div><div class="ldex">';for(let t=0;t<9;t++){const own=S.pages&&S.pages[t];h+=`<div><img src="${petSrc(t)}" alt="${BOSS[t]}" class="${own?'':'lock'}"><div><b>${own?BOSS[t]:'???'}</b></div><div class="q">${own?'「'+BOSSLINE[t]+'」':'尚未收服'}</div></div>`}
  {const yo=Object.assign({},S.yep||{});['t','f','h','r','m'].forEach(k=>{if(S.yu&&S.yu[k])yo[k]=1});try{if(S.wy&&S.wy.gens)S.wy.gens.forEach(g=>yo['b'+g.t]=1)}catch(e){}const ks=Object.keys(yo).filter(k=>k[0]==='b'?YEPB[+k.slice(1)]:YEPS[k]);if(ks.length)h+='</div><div class="sec" style="margin-top:16px">收服插曲</div><div class="yepl">'+ks.map(k=>`<button data-yep="${k}">${k[0]==='b'?BOSS[+k.slice(1)]:YEPS[k].n}</button>`).join('')}
  h+='</div><div class="sec" style="margin-top:16px">妖王錄 · 秘境之主</div><div class="ldex">';for(let t=0;t<9;t++){const own=S.mk&&S.mk[t];h+=`<div><img src="${mpetSrc(t)}" alt="${MYSB[t]}" class="${own?'':'lock'}" style="${MPETN?'':'object-fit:contain;max-width:100%'}"><div><b>${own?MYSB[t]:'???'}</b></div><div class="q">${own?(MPETN?'「'+MPETL[t][2]+'」':'Q 版製作中'):'尚未擊敗'}</div></div>`}
  return h+'</div><div class="sec" style="margin-top:16px">音樂提供</div><div class="small" style="line-height:1.8">配樂取自 OpenTracks(原 DOVA-SYNDROME),感謝各位作曲者:<br><b>Noru</b>:霧深き森、秋声に消ゆ、静かに、忍び寄る、それは。<br><b>蒲鉾さちこ</b>:新しい朝、風に乗って／新緑芽吹く頃／不思議な森<br><b>Sharou</b>:神隠しの真相<br><b>MATSU</b>:露草<br><b>KK</b>:日曜の午後、昼下がり気分、orchestral_mission、全てを創造する者「Dominus Deus」<br><b>yuhei komatsu</b>:世界の端っこで<br><b>かずち</b>:マーブルコーヒー、基地出撃５分前、Devil Disaster<br><b>Yuyake Monster</b>:超頭脳バトル<br><b>FLASH☆BEAT</b>:Destiny、Thunderbolt、Runners High<br><b>MFP【Marron Fields Production】</b>:Mechanical Runner<br><b>まんぼう二等兵</b>:Will you still cry?<br><b>田中芳典</b>:急げ!!、追憶のプライベートアイ</div>'}
-function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')storyShow(ENDING,()=>{});else if(a[0]==='p')pageStory(+a.slice(1),()=>{})}
+function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')storyShow(ENDING,()=>{});else if(a==='isk')storyShow(ISEKAI,()=>{});else if(a[0]==='p')pageStory(+a.slice(1),()=>{})}
 
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1130-ZF';
+const APPV='1201-ZC';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
@@ -3883,6 +3899,7 @@ function yaoKill(en){const b=B;if(b.body&&b.body.yh)yhHeal(.03);S.souls=(S.souls
 function pacify(en){en.dead=true;B.qi+=Math.round(en.q*1.5*(1+B.E.killQi));txt(en.x,en.y-en.r-16,'感化','#9fe0b0');burst(en.x,en.y,'#9fe0b0',10);B.pacN=(B.pacN||0)+1;if((B.pacEggs||0)<2&&Math.random()<.02){B.pacEggs=(B.pacEggs||0)+1;const k=randSpecies(),q=rollQ();addEgg(k,q);txt(en.x,en.y-en.r-36,'掉落靈獸蛋!','#ffe08a')}}
 function dealt(en,d,crit,q){
  if(en.dead||!isFinite(d))return;
+ en.so=0;
  if(B.wuwei&&!q){d*=.6;en.pac=(en.pac||0)+d*1.5*(1+B.E.paci);if(en.type!=='boss'&&en.pac>=en.max*.8){pacify(en);return}}
  if(en.vul>0)d*=1.25;if(en.mega&&en.gd>0)d*=.6;if(en.mega&&B.body)d*=B.body.yh?MGBD:MGBD2;if(en.mega){en.qd=(en.qd||0)+Math.min(d,en.hp);const stp=en.max*.02;while(en.qd>=stp){en.qd-=stp;B.qi+=MGQI;if(Math.random()<.3)txt(en.x-40,en.y-en.r,'+'+MGQI+' '+QNM(),'#9fe0ff')}}if(en.mega&&B.co&&!B.co.ext)B.co.my+=Math.max(0,Math.min(d,en.hp));en.hp-=d;if(!q)en.hf=.1;if(crit)txt(en.x,en.y-en.r-18,fmt(d),'#ffd34a');
  if(en.hp<=0){en.dead=true;SND.fx('kill');if(B.luck&&B.lg&&(Math.random()<.05*trLv('pixiu')||(gOn('caishen')&&Math.random()<.08))){const g=2+B.t;B.bonusSt=(B.bonusSt||0)+g;txt(en.x,en.y-en.r-30,'+'+g+' 靈石','#ffd76a')}if(fireHas('shi')){B.qi+=Math.round(2*fireF('shi'));txt(en.x,en.y-en.r-30,'噬','#c9a0ff')}for(let i=0;i<6;i++)B.pa.push({x:en.x+(Math.random()-.5)*en.r,y:en.y-en.r*.4,vx:(Math.random()-.5)*40,vy:-25-Math.random()*35,smoke:1,R:en.r*(.5+Math.random()*.4),l:.8,L:.8});if(S.path==='yao')yaoKill(en);B.qi+=Math.round(en.q*(1+B.E.killQi)*(afxHas('vein')?2:1));burst(en.x,en.y,en.c,12);if(en.type==='boss'){B.shake=.6;banner(BOSS[B.t]+' 伏誅!')}}
@@ -3996,7 +4013,7 @@ function update(dt){
     for(let r=0;r<4;r++){let bi=-1,bb=-1e9;for(const i of laneUnits(r)){const cx=cellXY(i).x;if(cx<en.x+10&&cx>bb){bb=cx;bi=i}}if(bi>=0&&en.x-en.r*.45-bb<=120){hitUnit(bi,eAtk(en)*MGC);const q=cellXY(bi);burst(q.x,q.y-20,MB[b.t].c,6)}}}}}
   else if(!b.body){let bi=-1,bx=-1e9;for(const i of laneUnits(en.ln)){if(legOf(b.grid[i].k)==='muyuan')continue;const cx=cellXY(i).x;if(cx<en.x+10&&cx>bx){bx=cx;bi=i}}
    if(bi>=0){const gap=en.x-en.r*.7-bx;
-    if(D.rg>0&&gap<=D.rg){en.stop=true;if(en.ac<=0&&!(D.heal&&b.en.some(o=>!o.dead&&o!==en&&o.hp<o.max*.9&&Math.hypot(o.x-en.x,o.y-en.y)<170))){en.ac=D.cd;en.atk=.2;let ti=bi;if(RULE(4)&&en.type==='r'&&b.t>=2){if(!b.arHint){b.arHint=1;txt(en.x,en.y-en.r-14,'箭妖瞄準後排遠程!','#8fb8ff')}let bb=-1e9;for(const j of laneUnits(en.ln)){const ro=roleOf(b.grid[j].k);if((ro==='dps'||ro==='sup')&&cellXY(j).x>bb){bb=cellXY(j).x;ti=j}}}const c0=cellXY(ti);b.ep.push({x:en.x-en.r,y:en.y-en.r*.6,tx:c0.x,ty:c0.y-30,i:ti,d:eAtk(en),cu:D.curse?1:0,c:D.heal?'#7fe09a':D.curse?'#b07aff':'#8fb8ff'})}}
+    if(D.rg>0&&gap<=D.rg&&!b.rampage&&(en.so||0)<6){en.stop=true;en.so=(en.so||0)+dt;if(en.ac<=0&&!(D.heal&&b.en.some(o=>!o.dead&&o!==en&&o.hp<o.max*.9&&Math.hypot(o.x-en.x,o.y-en.y)<170))){en.ac=D.cd;en.atk=.2;let ti=bi;if(RULE(4)&&en.type==='r'&&b.t>=2){if(!b.arHint){b.arHint=1;txt(en.x,en.y-en.r-14,'箭妖瞄準後排遠程!','#8fb8ff')}let bb=-1e9;for(const j of laneUnits(en.ln)){const ro=roleOf(b.grid[j].k);if((ro==='dps'||ro==='sup')&&cellXY(j).x>bb){bb=cellXY(j).x;ti=j}}}const c0=cellXY(ti);b.ep.push({x:en.x-en.r,y:en.y-en.r*.6,tx:c0.x,ty:c0.y-30,i:ti,d:eAtk(en),cu:D.curse?1:0,c:D.heal?'#7fe09a':D.curse?'#b07aff':'#8fb8ff'})}}
     else if(D.rg===0&&gap<=34&&RULE(4)&&en.type==='f'&&!en.jp&&b.t>=2){en.jp=1;en.x=bx-46;burst(en.x,en.y,'#ff9ab0',8);txt(en.x,en.y-en.r-14,'躍!','#ff9ab0')}
     else if(D.rg===0&&gap<=34){en.stop=true;en.x=Math.max(en.x,bx+34+en.r*.7);if(en.ac<=0){en.ac=D.cd;en.atk=.25;hitUnit(bi,eAtk(en));if(en.type==='boss'||en.type==='t')b.shake=Math.max(b.shake,.12)}}}}
   if(D.curse&&b.body&&!(b.body.down>0)&&en.x>b.body.x&&en.x-b.body.x<320&&!(en.tz>0)&&(en.cc||0)<3){if(en.x-b.body.x<300)en.stop=true;if(en.ac<=0){en.ac=D.cd;en.atk=.2;en.cc=(en.cc||0)+1;const bf=b.body;if(!(bf.cur>0))txt(bf.x,bf.y-90,'掌門中咒!出拳變慢','#c9a0ff');bf.cur=3;b.ln.push({x1:en.x-en.r,y1:en.y-en.r*.6,x2:bf.x,y2:bf.y-40,l:.3,c:'#b07aff'})}}
@@ -4070,7 +4087,7 @@ function finish(win){
  persist();
  setTimeout(()=>yepRun(()=>openModal(`<h2>${TW?(win?`第 ${b.cfg.floor} 層・突破!`:`止步第 ${b.cfg.floor} 層`):b.mys?(win?'秘境告捷!':'敗退出秘境'):win?'守住山門!':'山門失守'}</h2><p>${win?(TW?(b.boss?`塔主「${BOSS[b.t]}」已被擊敗。`:'這一層的妖物已被清除。'):b.mys?`${MB[b.t].rk}「${MYSB[b.t]}」倒下了。(已擊敗 ${(S.mk||{})[b.t]||1} 次)`:b.boss?`守關妖王「${BOSS[b.t]}」已被擊敗。`:'妖潮已全數擊退。'):b.mys?`「${MYSB[b.t]}」踏破了山門,秘境隨之崩塌。`:'妖潮攻破了山門,只帶回了部分收穫。'}</p>
  <ul><li>修為 +${fmt(exp)}</li><li>靈石 +${st}${first?'(首次通關雙倍)':''}</li>${ups.map(u=>`<li>${u}</li>`).join('')}</ul>
- ${canBreak()?`<p class="pathname">修為已圓滿,可以回宗門突破境界了!</p>`:''}${TW&&win?'<button class="primary" data-act="card">選擇機遇,繼續往上</button> ':''}<button ${TW&&win?'':'class="primary"'} data-act="ok">${MP?'返回地圖':'返回宗門'}</button>`,{ok:()=>{B=null;if(TW)tab='tower';else if(MP)tab='stages';show('hub')},next:()=>{B=null;towerGo()},card:()=>{B=null;cardModal(()=>openModal(`<h2>機遇加身</h2><div class="tcards">${S.towerBuf.slice(-1).map(id=>cardHtml(cardOf(id))).join('')}</div><p class="small">目前共有 ${S.towerBuf.length} 張機遇。</p><div class="row"><button class="primary" data-act="next">挑戰第 ${(S.tower||0)+1} 層</button><button data-act="home">先回宗門</button></div>`,{next:towerGo,home:()=>{tab='tower';show('hub')}}))}})),900);
+ ${canBreak()?`<p class="pathname">修為已圓滿,可以回宗門突破境界了!</p>`:''}${TW&&win?'<button class="primary" data-act="card">選擇機遇,繼續往上</button> ':''}<button ${TW&&win?'':'class="primary"'} data-act="ok">${MP?'返回地圖':'返回宗門'}</button>`,{ok:()=>{B=null;if(TW)tab='tower';else if(MP)tab='stages';show('hub')},next:()=>{B=null;towerGo()},card:()=>{B=null;tab='tower';show('hub');cardModal(()=>openModal(`<h2>機遇加身</h2><div class="tcards">${S.towerBuf.slice(-1).map(id=>cardHtml(cardOf(id))).join('')}</div><p class="small">目前共有 ${S.towerBuf.length} 張機遇。</p><div class="row"><button class="primary" data-act="next">挑戰第 ${(S.tower||0)+1} 層</button><button data-act="home">先回宗門</button></div>`,{next:towerGo,home:()=>{tab='tower';show('hub')}}))}})),900);
 }
 const dS=y=>Math.max(.9,Math.min(1.04,.9+(y-RY[0])/(RY[3]-RY[0])*.14));
 const FG=(()=>{const r=[];let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;for(let c=0;c<7;c++){const cx=500+c*66+rnd()*30,n=4+(rnd()*5|0);for(let i=0;i<n;i++)r.push({x:cx+(rnd()-.5)*36,h:22+rnd()*70*(c%2?1:.6),l:(rnd()-.5)*40,w:2+rnd()*3})}return r})();
