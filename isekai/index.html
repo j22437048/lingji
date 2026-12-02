@@ -261,7 +261,7 @@ const loc=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
 const IMG={},BURL={};
 function decode1(n){return new Promise(res=>{const P=window.PK,k=P.k,z=P.d[n];if(!z)return res(null);const s=atob(z),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)^k.charCodeAt(i%k.length);const url=URL.createObjectURL(new Blob([u],{type:'image/png'})),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);res(im)};im.onerror=()=>res(null);im.src=url})}
 let HRAW=null,HKEY='';
-const HALI={rg2_m:'rg_m'};
+const HALI={rg2_m:'rg_m',rg_m:'rg2_m'};
 async function heroLoad(){const j0=S.job+'_'+(S.gd||'f'),n='sv_'+(HALI[j0]||j0);if(HKEY!==n){const im=await decode1(n)||await decode1('sv_nov_f');if(im){HRAW=im;HKEY=n;const cn='cb_'+n.slice(3),cb=await decode1(cn);IMG.heroCb=cb?smoothUp(cb):null;if(IMG.heroCb)IMG.heroCb._k=(window.PK.x||{})[cn]||1.3}}heroBuild()}
 const WCOL={1:['#b9c0cc','#8a6a3a'],2:['#dfe6f2','#e0b84a'],3:['#bfe6ff','#ffd76a']};
 const HAND={8:[[16,42],[17,42],[17,42]],7:[[25,42],[10,50],[10,50]],6:[[20,44],[6,41],[7,41]]};
