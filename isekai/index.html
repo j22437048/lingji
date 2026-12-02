@@ -261,7 +261,8 @@ const loc=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
 const IMG={},BURL={};
 function decode1(n){return new Promise(res=>{const P=window.PK,k=P.k,z=P.d[n];if(!z)return res(null);const s=atob(z),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)^k.charCodeAt(i%k.length);const url=URL.createObjectURL(new Blob([u],{type:'image/png'})),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);res(im)};im.onerror=()=>res(null);im.src=url})}
 let HRAW=null,HKEY='';
-async function heroLoad(){const n='sv_'+S.job+'_'+(S.gd||'f');if(HKEY!==n){const im=await decode1(n)||await decode1('sv_nov_f');if(im){HRAW=im;HKEY=n;const cn='cb_'+n.slice(3),cb=await decode1(cn);IMG.heroCb=cb?smoothUp(cb):null;if(IMG.heroCb)IMG.heroCb._k=(window.PK.x||{})[cn]||1.3}}heroBuild()}
+const HALI={rg2_m:'rg_m'};
+async function heroLoad(){const j0=S.job+'_'+(S.gd||'f'),n='sv_'+(HALI[j0]||j0);if(HKEY!==n){const im=await decode1(n)||await decode1('sv_nov_f');if(im){HRAW=im;HKEY=n;const cn='cb_'+n.slice(3),cb=await decode1(cn);IMG.heroCb=cb?smoothUp(cb):null;if(IMG.heroCb)IMG.heroCb._k=(window.PK.x||{})[cn]||1.3}}heroBuild()}
 const WCOL={1:['#b9c0cc','#8a6a3a'],2:['#dfe6f2','#e0b84a'],3:['#bfe6ff','#ffd76a']};
 const HAND={8:[[16,42],[17,42],[17,42]],7:[[25,42],[10,50],[10,50]],6:[[20,44],[6,41],[7,41]]};
 const PXL=[['h_xian_m','修仙・男'],['h_xian_f','修仙・女'],['h_yao_m','妖道・男'],['h_yao_f','妖道・女'],['h_beast_m','御獸・男'],['h_beast_f','御獸・女'],['h_mech_m','機關・男'],['h_mech_f','機關・女'],['h_tianji_m','天機・男'],['h_tianji_f','天機・女'],['h_body_m','體修・男'],['h_body_f','體修・女'],['d_sword','器修'],['d_pill','丹師'],['d_luck','氣運師'],['d_yinyang','陰陽師'],['d_beastking','獸王'],['d_beasthorde','萬獸使'],['d_puppet','機關術師'],['d_fort','星械師']],PXN=Object.fromEntries(PXL),PXI={},PXP={},PXT={};
@@ -297,8 +298,9 @@ function heroBuild(R){if(GH&&!R)return;{const sk=R?R.sk:S.skin;if(sk&&PXN[sk]){c
  for(let m=0;m<18;m++)for(let f=0;f<3;f++){const gx=(m/6|0)*3+f,gy=m%6,dx=gx*FW+PAD,dy=gy*FH+PT;x.save();x.beginPath();x.rect(gx*FW,gy*FH,FW,FH);x.clip();x.translate(dx,dy);
   const rng=wk==='bow'||wk==='xbow',hand=rng?m===8:(wk==='sword'||wk==='staff'||wk==='gsword'||wk==='knuckle'||wk==='spear')?(m===7||m===6):false,lying=m===17||m===16;
   if(!lying){if(sh){const c=sh===1?['#8a5a30','#b8bcc8']:sh===2?['#6c80a0','#c4c8d4']:['#3a4a9a','#ecc45c'];x.fillStyle=OUT;x.fillRect(36,38,12,15);x.fillStyle=c[1];x.fillRect(37,39,10,13);x.fillStyle=c[0];x.fillRect(38,40,8,11);px(42,45,c[1]);px(37,51,OUT);px(46,51,OUT)}
-   if(wk&&!hand){if(wk==='sword')blade(47,27,36,54);else if(wk==='gsword'){if(w.k.slice(0,2)==='wl')gblade(29,25,73,62);else gblade(29,26,75,60)}else if(wk==='staff')blade(31,60,57,10,1);else if(wk==='bow')bowP(50,37,18,12,0,0);else if(wk==='knuckle'){}else if(wk==='spear')spearP(22,62,58,2);else{line(58,22,40,54,OUT,3);line(58,22,40,54,'#9a6a3a',1);bowP(55,27,8,118,0,0,1)}}}
+   if(wk&&!hand){if(wk==='sword')blade(47,27,36,54);else if(wk==='gsword'){if(w.k.slice(0,2)==='wl')gblade(29,25,73,62);else gblade(29,26,75,60)}else if(wk==='staff')blade(31,60,57,10,1);else if(wk==='knuckle'||rng){}else if(wk==='spear')spearP(22,62,58,2);else blade(47,27,36,54)}}
   x.drawImage(HR,gx*64,gy*64,64,64,0,0,64,64);
+  if(rng&&!hand&&!lying){if(wk==='bow')bowP(34,47,14,18,0,0);else{line(23,51,41,47,OUT,4);line(23,51,41,47,'#9a6a3a',2);x.fillStyle=OUT;x.fillRect(21,49,4,6);x.fillStyle='#7a5228';x.fillRect(22,50,2,4);bowP(40,47,8,-12,0,0,1);px(32,48,'#c08a4a')}}
   if(hand){const h=HAND[m][f];
    if(wk==='bow'){const p=[.5,1,0][f],mm=bowP(h[0],h[1],14,0,p,0);x.drawImage(HR,gx*64+h[0]-6,gy*64+h[1]-5,11,11,h[0]-6,h[1]-5,11,11);if(f<2){line(h[0]-12,h[1]-1,mm[0],h[1]-1,'#784e2c',1);px(h[0]-13,h[1]-1,'#dce0ec');px(h[0]-14,h[1]-1,'#dce0ec');px(h[0]-13,h[1]-2,'#dce0ec');px(h[0]-13,h[1],'#dce0ec');x.drawImage(HR,gx*64+mm[0]-1,gy*64+h[1]-4,9,9,mm[0]-1,h[1]-4,9,9)}}
    else if(wk==='xbow'){line(h[0]-9,h[1],h[0]+9,h[1],OUT,3);line(h[0]-9,h[1],h[0]+9,h[1],'#9a6a3a',1);bowP(h[0]-7,h[1],7,0,[.3,.6,0][f]*.6,0,1);if(f<2){line(h[0]-13,h[1]-1,h[0]+2,h[1]-1,'#dce0ec',1)}x.drawImage(HR,gx*64+h[0]-2,gy*64+h[1]-3,8,8,h[0]-2,h[1]-3,8,8)}
