@@ -1185,9 +1185,10 @@ function drawUnit(c,x,y,p,k,lv,s,tm,nb,mo){
  if(fbb&&(FBS||IMG['fb_'+fbb])&&FBHUE[k]&&'filter' in c)c.filter=`hue-rotate(${FBHUE[k]}deg) saturate(1.15)`;
  const bph=p==='beast'&&k>=20,own=bph&&IMG['ub'+k];if(bph&&!own&&!UXI&&'filter' in c)c.filter=`hue-rotate(${BHU[k]}deg) saturate(1.2)`;const lgm=p==='mech'&&!nb&&legOf(k);if(lgm){if('filter' in c)c.filter=`hue-rotate(${({muyuan:150,muniu:50,yanshi:290,zhinan:20})[lgm]}deg) saturate(1.3)`}if(lgm==='muyuan')c.translate(0,-18+Math.sin(tm*3)*4);const art=(fbb&&IMG['fb_'+fbb])||own||(bph&&IMG['u'+BPH[k]])||(p==='tianji'&&S.branch==='yinyang'&&k<2&&IMG['utg'+k])||IMG[({beast:'u',xian:fbNow()&&fbNow()!=='sword'?'__':'ux',tianji:'ut',mech:S.branch==='fort'?'us':'um'})[p]+k];
  if(UXI){const q=UXQ,m=80/Math.max(q[2],q[3]),w=q[2]*m,h=q[3]*m,row=Math.max(0,Math.min(3,mo|0)),f=((tm*6+x*.07)|0)%4;
-  if(UXF)c.scale(-1,1);
+  const _um=frmOf(FBS?('fbx_'+fbb):(SHT?SHT[1]+k:'')),_uf=(UXF?1:0)^((_um>>(row*4+f))&1);
+  if(_uf)c.scale(-1,1);
   c.drawImage(UXI,f*360+q[0],row*312+q[1],q[2],q[3],-w/2,22-h,w,h);
-  if(UXF)c.scale(-1,1)}
+  if(_uf)c.scale(-1,1)}
  else if(art){const m=80/Math.max(art.width,art.height),fa=featherOf(art),R=null,uk=FXQ!==false&&!DUP&&RGB.n++<RGB.max+12&&imgKey(art);if(uk&&RIG[uk]&&BRIG.cached(c,fa,RIG[uk],-art.width*m/2,22-art.height*m,art.width*m,art.height*m,tm,x*.013));else{if(R){c.globalAlpha=.4;c.drawImage(R.cv,-art.width*m/2-R.p*m,22-art.height*m-R.p*m,R.w*m,R.h*m);c.globalAlpha=1}c.drawImage(fa,-art.width*m/2,22-art.height*m,art.width*m,art.height*m)}}
  else if(p==='beast'&&k===4){
   c.scale(-1,1);
@@ -1753,9 +1754,9 @@ const BXK=215/243;
 const BXH={bx0:243,bx1:195,bx2:233,bx3:261,bx4:212,bx5:220,bx6:222,bx7:278,bx8:275,bx9:262,bx10:229,bx11:218,bx12:218,bx13:251,bx14:223,bx15:233,bx16:296,bx17:294,bx18:292,bx19:271,bx20:275,bx21:290,bx22:269,bx23:267,bx24:271,bx25:287,bx26:287,bx27:286,bx28:238,bx29:237,bx30:241,bx40:271,bx41:277,bx42:240,bx43:273,bx44:268};
 const BXC={0:'bx0',1:'bx40',2:'bx41',3:'bx42',4:'bx43',5:'bx2',6:'bx1',7:'bx3',8:'bx44'},BXM={0:['bx4','bx5','bx6'],1:['bx7','bx8','bx9'],2:['bx10','bx11','bx12'],3:['bx13','bx14','bx15'],4:['bx16','bx17','bx18'],5:['bx19','bx20','bx21'],6:['bx22','bx23','bx24'],7:['bx25','bx26','bx27'],8:['bx28','bx29','bx30']};
 let BXLAST=null;
-const bxOf=e=>{if(!PXON||!e||e.type!=='boss'||!B)return null;const n=e.mega?((BXM[B.t]||[])[Math.min(2,e.stg||0)]):BXC[B.t];const im=n&&IMG[n]||null;if(im){if(im._fl===undefined)im._fl=BFLIP.has(n);BXLAST=im}return im};
+const bxOf=e=>{if(!PXON||!e||e.type!=='boss'||!B)return null;const n=e.mega?((BXM[B.t]||[])[Math.min(2,e.stg||0)]):BXC[B.t];const im=n&&IMG[n]||null;if(im){if(im._fl===undefined){im._fl=BFLIP.has(n);im._fm=FRM[n]||0}BXLAST=im}return im};
 const bxK=(e,im)=>(e&&e.mega?330:215)/(BXH[imgKey(im)]||243);
-function bxFrame(c,im,row,f,dy,K){K=K||BXK;if(im._fl)c.scale(-1,1);c.drawImage(im,f*360,row*312,360,312,-180*K,-303*K+(dy||0),360*K,312*K);if(im._fl)c.scale(-1,1)}
+function bxFrame(c,im,row,f,dy,K){K=K||BXK;const fl=(im._fl?1:0)^(((im._fm||0)>>(row*4+f))&1);if(fl)c.scale(-1,1);c.drawImage(im,f*360,row*312,360,312,-180*K,-303*K+(dy||0),360*K,312*K);if(fl)c.scale(-1,1)}
 function bxDraw(c,e,tm,moving,bob){const im=bxOf(e);if(!im)return false;
  if(e.atk>0&&!e._ba)e._ba=tm;const z=Math.floor(4*e.hp/e.max);if(e._bz==null)e._bz=z;if(z<e._bz){e._bz=z;e._bh=tm}
  let row=-1,f=0;if(e._bh&&tm-e._bh<.64){row=2;f=Math.min(3,(tm-e._bh)/.16|0)}else if(e._ba){const p=(tm-e._ba)/1.05;if(p>=1)e._ba=0;else{row=1;f=Math.min(3,p*4|0)}}
@@ -2541,11 +2542,14 @@ function enBxDraw(c,e,tm,moving,bob,hgt){
  else if(e.hf>0){row=3;f=1}
  else if(moving){row=1;f=((tm*7+(e.ph||0))|0)%4}
  else{row=0;f=((tm*4+(e.ph||0))|0)%4}
- if(a[2])c.scale(-1,1);
+ const _fm=(a[3]===undefined?(a[3]=frmOf(a[0])):a[3]),_fl=(a[2]?1:0)^((_fm>>(row*4+f))&1);
+ if(_fl)c.scale(-1,1);
  c.drawImage(im,f*360+q[0],row*312+q[1],q[2],q[3],-w/2,-h-(bob||0),w,h);
- if(a[2])c.scale(-1,1);
+ if(_fl)c.scale(-1,1);
  return true}
-const UFLIP=new Set(['ubx28','yax3','yax5']);
+const FRM={bx3:16384,bx6:64,bx9:16384,bx13:32832,bx16:3072,bx17:3072,bx18:3072,bx19:32768,bx21:15,bx23:28928,bx25:1024,bx28:65504,bx29:8,bx35:16384,bx43:1024,bx44:1024,bx46:1024,bx48:1536,bx53:1024,bx54:12288,bx55:2496,bx56:24576,bx59:15,bx60:1024,bx61:96,bx62:15,bx70:25312,bx71:1024,bx75:36352,bx76:192,bx77:15360,bx78:512,bx80:192,bx82:3072,bx83:25600,bx85:256,bx86:2048,bx88:8196,bx89:4096,bx91:1024,bx92:1024,bx96:1024,bx97:1024,bx98:8192,bx99:8192,bx101:61440,bx102:59392,bx104:224,bx105:2048,bx106:15,bx107:16399,bx109:20224,bx110:8192,bx111:3072,bx112:24591,bx114:16384,bx115:65295,bx116:16384,bx117:16384,bx118:12288,bx120:1088,bx121:1536,bx122:1536};
+const frmOf=k=>{const p=ART[k],m=p&&/\/(bx\d+)\.webp$/.exec(p);return m?(FRM[m[1]]||0):0};
+const UFLIP=new Set(['ubx28','yax3']);
 // 原圖朝右的王表：畫成敵人要鏡像成朝左（王站在右邊打山門）
 const BFLIP=new Set(['bx19','bx20','bx28','bx29','bx30']);
 const FBHUE=[-21,174,230,0];
@@ -3799,7 +3803,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1203-MF';
+const APPV='1204-A';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
