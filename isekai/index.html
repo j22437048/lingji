@@ -512,7 +512,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BUILD='1203-1830';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BUILD='1203-2030';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
@@ -1152,7 +1152,7 @@ CARD.fast={n:'疾妖卡',b:{spd:10,agi:2}};CARD.stone={n:'石妖卡',b:{def:8,hp
 CARD.fox={n:'九尾妖狐卡',b:{magP:.2,mpr:.5}};CARD.taowu={n:'檮杌卡',b:{atkP:.2,hp:150}};CARD.qiongqi={n:'窮奇卡',b:{atkP:.15,crit:.1}};CARD.taotie={n:'饕餮卡',b:{hpP:.25,def:15}};
 const WARN=[],ESHOT=[],TRAP=[],ZONE=[],HOM=[],METS=[],SHD=[];
 {const e={yao2:'shui',wolf:'jin',fast:'huo',stone:'tu',arch:'mu',hex:'shui',heal:'mu',fox:'huo',taowu:'mu',qiongqi:'jin',taotie:'tu'};for(const k in e)MON[k].el=e[k];const lv={yao:1,yao2:5,wolf:10,fast:9,stone:15,arch:16,hex:22,heal:28,fox:12,taowu:20,qiongqi:28,taotie:36};for(const k in lv)MON[k].lv=lv[k]}
-const PETS={fox:{n:'小九尾',b:{magP:.05}},jiao:{n:'小蛟',b:{hpP:.05}},yan:{n:'小炎魔',b:{atkP:.05}},lei:{n:'小雷獸',b:{crit:.04}},qiong:{n:'小窮奇',b:{spdP:.06}},tao:{n:'小饕餮',b:{def:6,hp:40}},capy:{n:'卡皮巴拉',b:{hpP:.04,mpr:.3}},qiukui:{n:'秋葵',b:{atkP:.04,magP:.04,hpP:.04}}};
+const PETS={fox:{n:'小九尾',b:{magP:.05}},jiao:{n:'小蛟',b:{hpP:.05}},yan:{n:'小炎魔',b:{atkP:.05}},lei:{n:'小雷獸',b:{crit:.04}},qiong:{n:'小窮奇',b:{spdP:.06}},tao:{n:'小饕餮',b:{def:6,hp:40}},capy:{n:'卡皮巴拉',b:{hpP:.04,mpr:.3}},qiukui:{n:'秋葵',b:{atkP:.04,magP:.04,hpP:.04}},leishi:{n:'小雷獅',b:{atkP:.04,crit:.03}},qilin:{n:'小麒麟',b:{hpP:.04,def:5,mpr:.2}}};
 const WPB={yao:{hp:25},yao2:{def:3},fast:{spdP:.03},stone:{def:5},arch:{crit:.02},hex:{magP:.03},heal:{hpP:.03},wolf:{atkP:.04}};for(const k in WPB)PETS['m_'+k]={n:MON[k].n,b:WPB[k],w:k};
 const petB=k=>{const m=1+.2*((S.pets[k]||{lv:1}).lv-1),o={};for(const f in PETS[k].b)o[f]=+(PETS[k].b[f]*m).toFixed(3);return o};
 const POTN={hp1:'回氣丹',hp2:'大回氣丹',mp1:'聚靈丹',mp2:'大聚靈丹'},POTV={hp1:150,hp2:500,mp1:60,mp2:200};
@@ -2353,11 +2353,17 @@ const BXRM=[[0,0,1,2,3,2,1],[1,0,1,2,3,0,1],[1,0,1,2,3,0,1],[2,0,0,1,2,3,3],[3,0
   else{M3.sv=1;M3.img=f}}
  try{mkCards()}catch(e){}};bxLoad('bx0','fox',.48,154,[95,45,183,259]);bxLoad('bx1','taowu',.57,151,[15,109,335,195]);bxLoad('bx2','qiongqi',.5,149,[19,69,331,233]);bxLoad('bx3','taotie',.48,148,[28,42,305,261]);bxLoad('bx4','huodou',.47,154,[25,91,324,212],[0]);bxLoad('bx5','huodou',.5,149,[21,82,322,220],[1]);bxLoad('bx6','huodou',.53,147,[16,81,329,222],[2]);bxLoad('bx7','huashe',.42,146,[54,24,253,278],[0]);bxLoad('bx8','huashe',.44,140,[57,28,238,275],[1]);bxLoad('bx9','huashe',.46,144,[64,41,230,262],[2]);bxLoad('bx10','hou',.46,150,[39,73,301,229],[0]);bxLoad('bx11','hou',.49,150,[33,84,310,218],[1]);bxLoad('bx12','hou',.52,147,[33,85,303,218],[2]);bxLoad('bx13','fei',.44,143,[38,52,284,251],[0]);bxLoad('bx14','fei',.48,152,[50,80,284,223],[1]);bxLoad('bx15','fei',.51,151,[35,69,299,233],[2]);bxLoad('bx16','jiufeng',.40,138,[57,7,233,296],[0]);bxLoad('bx17','jiufeng',.42,130,[42,9,245,294],[1]);bxLoad('bx18','jiufeng',.45,130,[52,11,221,292],[2]);bxLoad('bx19','tianwu',.38,141,[37,32,268,271],[0]);bxLoad('bx20','tianwu',.41,138,[23,27,273,275],[1]);bxLoad('bx21','tianwu',.42,149,[31,14,302,290],[2]);bxLoad('bx22','chiyou',.44,137,[53,34,234,269],[0]);bxLoad('bx23','chiyou',.46,140,[57,36,274,267],[1]);bxLoad('bx24','chiyou',.48,142,[31,32,292,271],[2]);bxLoad('bx25','jinwu',.41,136,[57,16,242,287],[0]);bxLoad('bx26','jinwu',.43,134,[59,16,235,287],[1]);bxLoad('bx27','jinwu',.45,136,[41,16,262,286],[2]);
 bxLoad('bx28','zhujiuyin',.50,147,[24,65,318,238],[0]);bxLoad('bx29','zhujiuyin',.54,144,[24,66,316,237],[1]);bxLoad('bx30','zhujiuyin',.56,139,[25,62,316,241],[2]);
-bxLoad('bx53','hex',.212,141,[82,29,189,273],null,[['canglan',.25,1,66]]);bxLoad('bx54','yao',.150,152,[73,36,227,267]);bxLoad('bx55','stone',.225,150,[67,9,226,293],null,[['cinder',0,1,66]]);bxLoad('bx56','arch',.203,147,[85,16,191,286]);bxLoad('bx57','heal',.217,143,[83,36,199,267],null,[['yiguan',-.2,1,66]]);bxLoad('bx58','fast',.197,137,[45,57,252,244],null,[['ember',0,1,48]]);
+bxLoad('bx53','hex',.212,141,[82,29,189,273],null,[['canglan',.25,1,66]]);bxLoad('bx54','yao',.150,152,[73,36,227,267]);bxLoad('bx55','stone',.225,150,[67,9,226,293],null,[['cinder',0,1,66],['jinjia',.1,1.25,76]]);bxLoad('bx56','arch',.203,147,[85,16,191,286]);bxLoad('bx57','heal',.217,143,[83,36,199,267],null,[['yiguan',-.2,1,66]]);bxLoad('bx58','fast',.197,137,[45,57,252,244],null,[['ember',0,1,48],['jinzong',.08,1.1,56]]);
 bxLoad('bx59','yao2',.172,153,[59,35,286,267],null,null,[-.22,1.1]);bxLoad('bx60','hanjing',.241,145,[56,11,242,291]);bxLoad('bx61','duzhang',.219,152,[91,20,190,283]);bxLoad('bx62','yanwu',.205,141,[47,37,282,264]);
- ldImg(['../assets/boss/bx52.webp','assets/boss/bx52.webp']).then(im=>{if(!im)return;im._cc=[12,27,322,277];IMG.pt_qiukui=im;
-  try{const q=im._cc,H=64,m=H/q[3],W=Math.round(q[2]*m),cv=document.createElement('canvas');cv.width=W;cv.height=H;
-   cv.getContext('2d').drawImage(im,q[0],q[1],q[2],q[3],0,0,W,H);PIMG.qiukui=cv.toDataURL()}catch(e){}});})();for(const k of ['sb_chief','sb_chief2'])if(IMG[k]){const r=Math.max(1,Math.round(IMG[k].width/576));IMG[k]._gp=1;IMG[k]._fw=96*r;IMG[k]._fh=72*r;IMG[k]._pt=71*r-63;IMG[k]._z=1/r}for(const n in IMG)if(n==='wolf'||n.slice(0,3)==='np_')IMG[n]=smoothUp(IMG[n]);if(!S.gd)askGd();if(!S.kit){testKit();save()}mkCards();mkSkIcons();eqLoad();itLoad();P.hp=hpMax();P.mp=mpMax();skBtns();loadMap(Math.min(MAPS.length-1,S.map||0));hud();ptyBoot();requestAnimationFrame(n=>{last=n/1000;loop(n)})});
+ {const PETSH={qiukui:['bx52',[12,27,322,277]],fox:['bx89',[53,74,247,229]],jiao:['bx90',[58,86,264,217]],
+   yan:['bx91',[77,103,212,199]],lei:['bx92',[47,84,262,219]],qiong:['bx93',[50,108,265,195]],
+   tao:['bx94',[48,77,262,226]],capy:['bx95',[76,89,214,214]],
+   leishi:['bx96',[55,104,246,199]],qilin:['bx97',[58,74,262,229]]};
+  for(const pk in PETSH){const[f,cc]=PETSH[pk];
+   ldImg(['../assets/boss/'+f+'.webp','assets/boss/'+f+'.webp']).then(im=>{if(!im)return;im._cc=cc;IMG['pt_'+pk]=im;
+    try{const H=64,m=H/cc[3],W=Math.round(cc[2]*m),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+     cv.getContext('2d').drawImage(im,cc[0],cc[1],cc[2],cc[3],0,0,W,H);PIMG[pk]=cv.toDataURL();
+     try{if(TABOPEN){BC=null;panel(true)}}catch(e){}}catch(e){}})}}})();for(const k of ['sb_chief','sb_chief2'])if(IMG[k]){const r=Math.max(1,Math.round(IMG[k].width/576));IMG[k]._gp=1;IMG[k]._fw=96*r;IMG[k]._fh=72*r;IMG[k]._pt=71*r-63;IMG[k]._z=1/r}for(const n in IMG)if(n==='wolf'||n.slice(0,3)==='np_')IMG[n]=smoothUp(IMG[n]);if(!S.gd)askGd();if(!S.kit){testKit();save()}mkCards();mkSkIcons();eqLoad();itLoad();P.hp=hpMax();P.mp=mpMax();skBtns();loadMap(Math.min(MAPS.length-1,S.map||0));hud();ptyBoot();requestAnimationFrame(n=>{last=n/1000;loop(n)})});
 
 window.__sim=function(job,lv,o){o=o||{};const save0=JSON.stringify(S);try{
  S.lv=lv;S.job=job;S.st={str:1,agi:1,vit:1,int:1,luk:1};const ch=chain(),has=j=>ch.includes(j),pts=3*(lv-1);
