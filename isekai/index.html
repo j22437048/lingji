@@ -248,6 +248,12 @@ body:not(.touch) #ptyhud{top:60px}
 #chbar button{font:800 15px inherit;border:0;border-radius:10px;padding:8px 16px;background:#e2b04a;color:#2a1d05}
 #chbar button.x{background:rgba(8,12,22,.9);color:#ffe9b0;border:2px solid rgba(255,255,255,.35);padding:8px 13px}
 #qp #bcht{left:216px}
+/* 手機直向（畫面旋轉）時面板很窄，背包格子會被裝備欄擠到剩十幾px，改成換行讓它獨佔一列 */
+body.rot #pbox .bagw{flex-wrap:wrap}
+body.rot #pbox .bagw .chp{order:1}
+body.rot #pbox .bagw .tabs.vt{order:2}
+body.rot #pbox .bagw .bgp{order:3;flex:1 0 100%;min-height:150px}
+
 body:not(.touch) #qp #bcht{left:0;top:-54px}
 </style>
 </head>
@@ -528,7 +534,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BUILD='1203-2250';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1203-2300';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
@@ -1144,7 +1150,7 @@ function skBtns(){const w=$('#sks'),a=mySk(),b=KB(),kb=k=>TOUCH?'':`<kbd>${kName
  joy.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;try{joy.setPointerCapture(id)}catch(_){ }o=loc(e);
   const r=joy.getBoundingClientRect(),ah=ROT?innerWidth:innerHeight,jh=joy.offsetHeight;jb.style.left=(o.x-52)+'px';jb.style.bottom='auto';jb.style.top=(o.y-(ah-jh)-52)+'px'});
  joy.addEventListener('pointermove',mv);joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end)}
-{const bt=$('#bcht');if(bt)bt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();chOpen()});
+{const bt=$('#bcht');if(bt)bt.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();chOpen()});
  for(const ev of ['touchstart','touchmove','touchend'])bt&&bt.addEventListener(ev,e=>e.preventDefault(),{passive:false});
  const fm=$('#chbar');if(fm)fm.addEventListener('submit',e=>{e.preventDefault();chSend()});
  const xb=$('#chx');if(xb)xb.addEventListener('click',e=>{e.preventDefault();chClose()});
@@ -1215,8 +1221,8 @@ function dexN(){let a=0,b=0;for(const k in S.dex)if(MON[k]&&S.dex[k]>=dexNeed(k)
 let GRES=null;
 function gachaRoll(){const r=Math.random()*100,pk=a=>a[Math.random()*a.length|0];let t,q=1;
  if(r<4){const k=pk(Object.keys(PETS).filter(k=>!PETS[k].w));if(S.pets[k]){S.mat.food+=5;t='寵物糧 ×5（已有'+PETS[k].n+'）';q=2}else{S.pets[k]={lv:1,xp:0};if(!S.pet)S.pet=k;t='寵物：'+PETS[k].n;q=3}}
- else if(r<10){if(S.inv.length<40){const x=mkItem(pk(TIER[2]));S.inv.push(x);t=iName(x)}else{S.coin+=300;t='靈石 300（背包已滿）'}q=3}
- else if(r<25){if(S.inv.length<40){const x=mkItem(pk(TIER[1]));S.inv.push(x);t=iName(x)}else{S.coin+=120;t='靈石 120（背包已滿）'}q=2}
+ else if(r<10){if(S.inv.length<BAGMAX){const x=mkItem(pk(TIER[2]));S.inv.push(x);t=iName(x)}else{S.coin+=300;t='靈石 300（背包已滿）'}q=3}
+ else if(r<25){if(S.inv.length<BAGMAX){const x=mkItem(pk(TIER[1]));S.inv.push(x);t=iName(x)}else{S.coin+=120;t='靈石 120（背包已滿）'}q=2}
  else if(r<35){const k=pk(SCS)+'_2';S.scr[k]=(S.scr[k]||0)+1;t=scN(k);q=2}
  else if(r<50){const k=pk(SCS)+'_1';S.scr[k]=(S.scr[k]||0)+1;t=scN(k)}
  else if(r<58){S.mat.prot++;t='保護符 ×1';q=2}
@@ -1289,7 +1295,7 @@ function drops(m){const bs=m.d.boss,el=(m.d.sv&&m.d.boss)||bs,r=Math.random,tp=T
  if(r()<(el?.8:.1))ground(m,{it:{ty:'mat',k:'core',n:bs?3:1}});
  if(r()<(el?.8:.07))ground(m,{it:{ty:'pot',k:(r()<.5?'hp':'mp')+(CUR>=3?2:1)}})}
 const MATN={ore:'靈礦',iron:'玄鐵',prot:'保護符',tk:'扭蛋券',home:'回城符',food:'寵物糧',herb:'靈草',core:'妖核',seal:'收妖符'};
-function pickup(it){let n='',NK=it.ty==='eq'?'':(it.ty||'card')+':'+it.k;if(it.ty==='eq'){if(S.inv.length>=40){n='背包已滿';}else{const o=it.obj,x=o?Object.assign({},o,{id:S.nid++,en:Object.assign({},o.en||{}),cd:(o.cd||[]).slice()}):mkItem(it.k);S.inv.push(x);n=iName(x);NK='eq:'+x.id}}
+function pickup(it){let n='',NK=it.ty==='eq'?'':(it.ty||'card')+':'+it.k;if(it.ty==='eq'){if(S.inv.length>=BAGMAX){n='背包已滿';}else{const o=it.obj,x=o?Object.assign({},o,{id:S.nid++,en:Object.assign({},o.en||{}),cd:(o.cd||[]).slice()}):mkItem(it.k);S.inv.push(x);n=iName(x);NK='eq:'+x.id}}
  else if(it.ty==='mat'){S.mat[it.k]+=it.n;n=MATN[it.k]+' ×'+it.n}else if(it.ty==='scr'){S.scr[it.k]=(S.scr[it.k]||0)+1;n=scN(it.k)}else if(it.ty==='pot'){S.pot[it.k]++;n=POTN[it.k]}else if(it.ty==='els'){S.els[it.k]=(S.els[it.k]||0)+1;n=EL[it.k].n+'靈符'}else{S.card[it.k]=(S.card[it.k]||0)+1;if(!S.cdex[it.k]){S.cdex[it.k]=1;BC=null}n=CARD[it.k].n}
  dmgNum(P.x,P.y-84,'獲得 '+n,it.ty==='card'?'#d7a0ff':it.ty==='eq'?'#7fd0ff':'#b8f0c0');DN[DN.length-1].t=-.6;if(NK)NEWI.add(NK);$('#bst').classList.toggle('dot',NEWI.size>0||S.pts>0)}
 function bossKill(m){const first=!S.bk[m.k];S.bk[m.k]=(S.bk[m.k]||0)+1;say('討伐成功：'+m.d.n+(first?'　首殺獎勵已送回宗門':''));
@@ -1744,7 +1750,7 @@ function pBag(){let h='';SEENB.add(BT);
  if(CONF){}
  else if(HOLD){const[a,k]=HOLD.split(':');h+=`<div class="note">已拿起 <b>${a==='scr'?scN(k):a==='els'?EL[k].n+'靈符':CARD[k].n}</b>，請點要使用的裝備（綠框是可以用的）。<button class="pb s g" data-cf="0" style="margin-left:6px">放下</button></div>`}
  const slotC=sl=>{const x=item(S.eq[sl]);return x?eqCell('slot:'+sl,x):`<div class="cell" data-c="slot:${sl}"><s style="left:0;right:0;bottom:15px;text-align:center;font-size:10px;opacity:.5">${SLOT[sl]}</s></div>`},hu=heroURL();
- h+=`<div class="bagw"><div class="chp"><h3>角色</h3><div class="chb"><div class="chs">${['w','h','a','g'].map(slotC).join('')}</div><div class="chm">${hu?`<img class="hero" src="${hu}" alt="">`:''}%%INFO%%</div><div class="chs">${['o','m','b','c'].map(slotC).join('')}</div></div></div><div class="bgp"><h3>背包 <span style="letter-spacing:0;font-size:11px;font-weight:600">${BT==='eq'?S.inv.length+'／40':''}</span></h3><div class="grid" data-c="bag">`;
+ h+=`<div class="bagw"><div class="chp"><h3>角色</h3><div class="chb"><div class="chs">${['w','h','a','g'].map(slotC).join('')}</div><div class="chm">${hu?`<img class="hero" src="${hu}" alt="">`:''}%%INFO%%</div><div class="chs">${['o','m','b','c'].map(slotC).join('')}</div></div></div><div class="bgp"><h3>背包 <span style="letter-spacing:0;font-size:11px;font-weight:600">${BT==='eq'?S.inv.length+'／'+BAGMAX:''}</span></h3><div class="grid" data-c="bag">`;
  if(BT==='eq'){const bag=S.inv.filter(x=>!isEq(x.id));h+=bag.map(x=>eqCell('eq:'+x.id,x)).join('');for(let i=bag.length;i<Math.max(15,Math.ceil(bag.length/5)*5);i++)h+='<div class="cell"></div>'}
  else if(BT==='use'){for(const k in POTN)if(S.pot[k])h+=cell('pot:'+k,itIco('p_'+k)||ico('pot',k[0]==='h'?'#e8584a':'#4a8ae8'),{n:S.pot[k],s:k[2]==='2'?'大':''});if(S.mat.home)h+=cell('mat:home',itIco('m_home')||ico('home','#7fd0ff'),{n:S.mat.home})}
  else if(BT==='scr'){for(const k in S.scr)if(S.scr[k])h+=cell('scr:'+k,itIco('s_'+k.split('_')[0])||ico('scr',SCC[k.split('_')[1]]),{n:S.scr[k],s:BN_[k.split('_')[0]][0]+SCG[k.split('_')[1]].n});for(const k in EL)if(S.els[k])h+=cell('els:'+k,itIco('e_'+k)||ico('scr',EL[k].c),{n:S.els[k],s:EL[k].n+'靈'})}
@@ -1881,7 +1887,7 @@ const NUI={
    for(const t of [1,2,3]){h+=`<div class="sec">${['','一','二','三'][t]}階裝備${l>=FLV[t]?'':`<small style="font-weight:400;color:#ff9a8a">　需要鍛造 Lv.${FLV[t]}</small>`}</div>`;if(l<FLV[t])continue;for(const k in IT)if(IT[k].t===t)h+=`<div class="row"><span class="q${t}">${IT[k].n}<small>${slotN(k)}・${bTxt(IT[k])}</small><small>${matTxt(fCost(k))}</small></span><button class="pb s" data-mk="${k}" ${matOk(fCost(k))?'':'disabled'}>鍛造</button></div>`}return h}
   return fmTabs()+'<div class="sec">選一件裝備</div>'+(S.inv.length?S.inv.map(x=>`<div class="row"><span class="q${IT[x.k].t}">${esc(iName(x))}${isEq(x.id)?' <i class="tag" style="font-style:normal">穿戴中</i>':''}<small>${bTxt(iBon(x))}</small></span><button class="pb s" data-it="${x.id}">選擇</button></div>`).join(''):'<div class="row"><small>妳還沒有裝備。</small></div>')+`<div class="sec">材料（靈礦×${S.mat.ore} 玄鐵×${S.mat.iron} 保護符×${S.mat.prot}）</div>`+gList()},
  bank(){const bag=S.inv.filter(x=>!isEq(x.id)),row=(x,a,t)=>`<div class="row"><span class="q${IT[x.k].t}">${esc(iName(x))}<small>${bTxt(iBon(x))}</small></span><button class="pb s" data-${a}="${x.id}">${t}</button></div>`;
-  return `<div class="sec">倉庫（${S.bank.length}／60）</div>`+(S.bank.map(x=>row(x,'wd','取出')).join('')||'<div class="row"><small>空的。</small></div>')+`<div class="sec">背包（${S.inv.length}／40）</div>`+(bag.map(x=>row(x,'dp','存入')).join('')||'<div class="row"><small>沒有可存的裝備。</small></div>')},
+  return `<div class="sec">倉庫（${S.bank.length}／60）</div>`+(S.bank.map(x=>row(x,'wd','取出')).join('')||'<div class="row"><small>空的。</small></div>')+`<div class="sec">背包（${S.inv.length}／${BAGMAX}）</div>`+(bag.map(x=>row(x,'dp','存入')).join('')||'<div class="row"><small>沒有可存的裝備。</small></div>')},
  pet(){const ks=Object.keys(S.pets);return '<div class="note">寵物出戰時：自動吸取遠處的掉落物，並提供屬性加成。餵寵物糧可以升級（最高 Lv.10），加成隨等級提高。<br>換寵物和自動喝藥的設定，在選單的「寵物」分頁，隨時都能改。</div><div class="sec">我的寵物</div>'+(ks.length?ks.map(k=>{const p=S.pets[k];return `<div class="row"><span><b>${PETS[k].n}</b> Lv.${p.lv}${S.pet===k?' <i class="tag" style="font-style:normal">出戰中</i>':''}<small>${bTxt(petB(k))}</small><small>${p.lv>=10?'已滿級':'成長 '+p.xp+' / '+p.lv*3}</small></span><button class="pb s g" data-feed="${k}" ${S.mat.food&&p.lv<10?'':'disabled'}>餵食</button><button class="pb s" data-pet="${k}">${S.pet===k?'收回':'出戰'}</button></div>`}).join(''):'<div class="row"><small>還沒有寵物。扭蛋可以抽到稀有寵物；小妖可以用收妖符收服。</small></div>')+`<div class="sec">商品（寵物糧×${S.mat.food}）</div>`+gList()},
  gacha(){return `<div class="note">持有扭蛋券 <b>${S.mat.tk}</b> 張。<br><small>打倒秘境之主可以拿到扭蛋券：每個秘境每天第一次 1 張，首次通關再送 2 張。</small></div><div class="tabs"><button data-ga="1" ${S.mat.tk>=1?'':'disabled'}>抽 1 次</button><button data-ga="10" ${S.mat.tk>=10?'':'disabled'}>抽 10 次</button></div>`+(GRES?'<div class="sec">結果</div>'+GRES.map(r=>`<div class="row"><span class="r${r[1]}">${r[1]===3?'★ ':''}${esc(r[0])}</span></div>`).join(''):'')+'<div class="sec">機率</div>'+GRATE.map(g=>`<div class="row"><span>${g[0]}</span><span style="flex:none">${g[1]}%</span></div>`).join('')},
  quest(){const act=Object.keys(S.q);let h=`<div class="sec">進行中（${act.length}／3）</div>`+(act.map(k=>{const n=qNeed(k),c=S.q[k],r=qRew(k);return `<div class="row"><span>討伐 ${MON[k].n} ×${n}<small>${MAPS[MONMAP[k]].n}・進度 ${Math.min(c,n)}/${n}・獎勵 經驗 ${r[0]}、靈石 ${r[1]}</small></span>${c>=n?`<button class="pb s" data-qc="${k}">領賞</button>`:`<button class="pb s g" data-qx="${k}">放棄</button>`}</div>`}).join('')||'<div class="row"><small>沒有進行中的任務。</small></div>')+'<div class="sec">告示板</div>';
@@ -1920,7 +1926,7 @@ $('#pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(D.dxt){DXT=D.dxt}
  else if(D.bar){fixBar();const i=S.bar.indexOf(D.bar);if(i>=0)S.bar.splice(i,1);else if(S.bar.length<4)S.bar.push(D.bar);skBtns()}
  else if(D.dp){const it=item(+D.dp);if(it&&S.bank.length<60){S.inv=S.inv.filter(x=>x!==it);S.bank.push(it)}else NOTE='倉庫滿了'}
- else if(D.wd){const it=S.bank.find(x=>x.id===+D.wd);if(it&&S.inv.length<40){S.bank=S.bank.filter(x=>x!==it);S.inv.push(it)}else NOTE='背包滿了'}
+ else if(D.wd){const it=S.bank.find(x=>x.id===+D.wd);if(it&&S.inv.length<BAGMAX){S.bank=S.bank.filter(x=>x!==it);S.inv.push(it)}else NOTE='背包滿了'}
  else if(D.pet){S.pet=S.pet===D.pet?'':D.pet;BC=null}
  else if(D.feed){const p=S.pets[D.feed];if(p&&S.mat.food>0&&p.lv<10){S.mat.food--;p.xp++;if(p.xp>=p.lv*3){p.xp=0;p.lv++;NOTE=PETS[D.feed].n+' 升到 Lv.'+p.lv+'！'}BC=null}}
  else if(D.ga){const n=+D.ga;if(S.mat.tk>=n){S.mat.tk-=n;GRES=[];for(let i=0;i<n;i++)GRES.push(gachaRoll())}}
@@ -1941,7 +1947,7 @@ $('#pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(D.cd){const it=item(SEL);if(it&&!cardOk(D.cd,it))NOTE=cardWhy(D.cd,it);else if(it&&it.cd.length<it.cs&&S.card[D.cd]>0){S.card[D.cd]--;it.cd.push(D.cd);NOTE='已鑲入 '+CARD[D.cd].n;BC=null}}
  else if(D.job)setJob(D.job);
  else if(D.up){const k=D.up,lv=S.sk[k]||0;if(S.sp>0&&lv<skMax(k)&&reqOk(k)&&chain().includes(SKL[k].j)){S.sk[k]=lv+1;S.sp--;BC=null;fixBar();if(!lv&&!SKL[k].pas&&S.bar.length<4){S.bar.push(k)}skBtns()}}
- else if(D.buy){const g=goods()[+D.buy];if(g&&S.coin>=g[2]){if(g[0]==='eq'&&S.inv.length>=40)NOTE='背包已滿';else{S.coin-=g[2];if(g[0]==='mat')S.mat[g[1]]++;else if(g[0]==='scr')S.scr[g[1]]=(S.scr[g[1]]||0)+1;else if(g[0]==='pot')S.pot[g[1]]++;else if(g[0]==='els')S.els[g[1]]=(S.els[g[1]]||0)+1;else if(g[0]==='pet'){S.pets[g[1]]={lv:1,xp:0};if(!S.pet)S.pet=g[1];BC=null}else S.inv.push(mkItem(g[1]));NOTE='已購買 '+gName(g)}}}
+ else if(D.buy){const g=goods()[+D.buy];if(g&&S.coin>=g[2]){if(g[0]==='eq'&&S.inv.length>=BAGMAX)NOTE='背包已滿';else{S.coin-=g[2];if(g[0]==='mat')S.mat[g[1]]++;else if(g[0]==='scr')S.scr[g[1]]=(S.scr[g[1]]||0)+1;else if(g[0]==='pot')S.pot[g[1]]++;else if(g[0]==='els')S.els[g[1]]=(S.els[g[1]]||0)+1;else if(g[0]==='pet'){S.pets[g[1]]={lv:1,xp:0};if(!S.pet)S.pet=g[1];BC=null}else S.inv.push(mkItem(g[1]));NOTE='已購買 '+gName(g)}}}
  else if(D.map!=null){panel();travel(+D.map);return}
  else if(D.dev==='lv'){for(let i=0;i<5;i++){S.lv++;S.pts+=3;S.sp++}}
  else if(D.dj){S.trial=null;const j=D.dj,need=JOB[j].lv||1;while(S.lv<need){S.lv++;S.pts+=3}S.sk={};S.bar=[];S.sp=S.lv-1;S.job=j;for(const x of chain().slice(0,-1))for(const k of JOB[x].sk)S.sk[k]=1;setJob(j);S.bar=chain().reverse().flatMap(x=>JOB[x].sk);fixBar();skBtns();save();NOTE='已換成 '+JOB[j].n}
@@ -1949,7 +1955,7 @@ $('#pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   else if(D.pm){PM=D.pm}
  else if(D.fm){FM=D.fm;SEL=0}
  else if(D.al!=null){const r=RCA[+D.al];NOTE=craft('alc',r[3],()=>{if(r[0]==='pot')S.pot[r[1]]+=r[2];else S.mat[r[1]]+=r[2];return gName(r)+' ×'+r[2]},()=>{if(r[0]==='pot')S.pot[r[1]]+=r[2];else S.mat[r[1]]+=r[2];return '多煉出一份'})}
- else if(D.mk){const k=D.mk;if(k==='prot')NOTE=craft('fg',FPROT,()=>{S.mat.prot++;return '保護符 ×1'},()=>{S.mat.prot++;return '多打出一張'});else if(S.inv.length>=40)NOTE='背包已滿';else{let x;NOTE=craft('fg',fCost(k),()=>{x=mkItem(k);const l=profLv('fg');if(l>=5)x.cs=Math.max(x.cs,1);if(l>=8&&Math.random()<.4)x.cs=2;S.inv.push(x);return iName(x)+'（卡槽 '+x.cs+'）'},()=>{x.r=2;return '成品直接 +2'})}}
+ else if(D.mk){const k=D.mk;if(k==='prot')NOTE=craft('fg',FPROT,()=>{S.mat.prot++;return '保護符 ×1'},()=>{S.mat.prot++;return '多打出一張'});else if(S.inv.length>=BAGMAX)NOTE='背包已滿';else{let x;NOTE=craft('fg',fCost(k),()=>{x=mkItem(k);const l=profLv('fg');if(l>=5)x.cs=Math.max(x.cs,1);if(l>=8&&Math.random()<.4)x.cs=2;S.inv.push(x);return iName(x)+'（卡槽 '+x.cs+'）'},()=>{x.r=2;return '成品直接 +2'})}}
  else if(D.jt){const j=D.jt,first=JOB[j].from==='nov';if(canJob().includes(j)){S.trial=first?{j,st:1,n:0,need:12}:{j,st:0,b:1};panel();talk(first?TRA:TRB);mqShow();save();return}}
  else if(D.jdone){const T=S.trial;if(T&&T.st===3){S.trial=null;setJob(T.j);NOTE='轉職完成：'+JOB[T.j].n+'！新技能已經放上技能列，記得到選單的「技能」分頁升級。'}}
  else if(D.jx){S.trial=null;NOTE='已放棄試煉，隨時可以重新接。'}
@@ -1959,7 +1965,7 @@ $('#pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(D.dev==='dgall'){for(const m of MAPS)if(m&&m.dg)S.bk[m.dg]=S.bk[m.dg]||1;BC=null;save();NOTE='已解鎖全部秘境與彼端'}
  else if(D.dev==='tk'){S.mat.tk+=10;NOTE='扭蛋券 +10'}
  else if(D.dev==='sup'){for(const k in POTN)S.pot[k]+=5;S.mat.home+=3;S.mat.food+=10;NOTE='已發放補給包'}
- else if(D.dev==='pack'){S.mat.ore+=10;S.mat.iron+=10;S.mat.prot+=3;for(const a of SCS)for(let g=0;g<3;g++)S.scr[a+'_'+g]=(S.scr[a+'_'+g]||0)+2;for(const k in CARD){S.card[k]=(S.card[k]||0)+1;S.cdex[k]=1}const ks=Object.keys(IT);for(let i=0;i<3&&S.inv.length<40;i++)S.inv.push(mkItem(pick(ks)));NOTE='已發放材料包'}
+ else if(D.dev==='pack'){S.mat.ore+=10;S.mat.iron+=10;S.mat.prot+=3;for(const a of SCS)for(let g=0;g<3;g++)S.scr[a+'_'+g]=(S.scr[a+'_'+g]||0)+2;for(const k in CARD){S.card[k]=(S.card[k]||0)+1;S.cdex[k]=1}const ks=Object.keys(IT);for(let i=0;i<3&&S.inv.length<BAGMAX;i++)S.inv.push(mkItem(pick(ks)));NOTE='已發放材料包'}
  else if(D.r){if(D.r==='2'){const gd0=S.gd;S=fresh();S.gd=gd0;HKEY='';heroLoad();BC=null;P.scd={};skBtns();loadMap(0);NOTE='已重置'}else{b.dataset.r='2';b.textContent='再按一次確認';return}}
  P.hp=Math.min(P.hp,hpMax());P.mp=Math.min(P.mp,mpMax());save();hud();panel(true)});
 
@@ -2361,7 +2367,7 @@ document.addEventListener('visibilitychange',()=>{if(NET.on){NET.pz=(PAUSE||docu
 let last=0;
 function loop(now){requestAnimationFrame(loop);const t=now/1000;let dt=Math.min(.05,t-last);last=t;if(document.hidden)return;if((S.mq==null||S.mq===0)&&S.gd&&!PAUSE&&!TALK&&!GDQ){S.mq=0;S.mqn=0;talk(PRO,()=>{S.mq=1;mqAdv();mqShow();save()})}if(!PAUSE)update(dt,t);ptyTick(dt);BRIG.tick();draw(t)}
 setInterval(save,10000);
-function testKit(){for(const k in EL)S.els[k]=(S.els[k]||0)+2;for(const k of ['w2','w5','w7','a2','b2','c2','w3','a3','c3','h2','g2','m2','o2','q2','w9','wg2','wl2','wk2','ws2']){if(S.inv.length>=40)break;const x=mkItem(k);x.cs=2;S.inv.push(x)}for(const a of SCS)for(let g=0;g<3;g++)S.scr[a+'_'+g]=(S.scr[a+'_'+g]||0)+3;for(const k in CARD){S.card[k]=(S.card[k]||0)+2;S.cdex[k]=1}S.mat.ore+=10;S.mat.iron+=10;S.mat.prot+=3;S.coin+=1000;S.kit=1;BC=null}
+function testKit(){for(const k in EL)S.els[k]=(S.els[k]||0)+2;for(const k of ['w2','w5','w7','a2','b2','c2','w3','a3','c3','h2','g2','m2','o2','q2','w9','wg2','wl2','wk2','ws2']){if(S.inv.length>=BAGMAX)break;const x=mkItem(k);x.cs=2;S.inv.push(x)}for(const a of SCS)for(let g=0;g<3;g++)S.scr[a+'_'+g]=(S.scr[a+'_'+g]||0)+3;for(const k in CARD){S.card[k]=(S.card[k]||0)+2;S.cdex[k]=1}S.mat.ore+=10;S.mat.iron+=10;S.mat.prot+=3;S.coin+=1000;S.kit=1;BC=null}
 /* ---------- 秘境（資料驅動） ---------- */
 const DGL=[
  {k:'huashe',n:'化蛇',mi:1,lv:22,need:'fox',bg:'bg1_1',el:'shui',hm:1,pat:['line','rain','wall'],pst:'stone',gr:['#7fa8c8','#cfe6f4'],so:['#4a5a70','#2e3a4c'],haze:'rgba(200,225,245,',dk:.05,map:'秘境・寒澤',desc:'湖面結著薄冰，冰下有長長的影子游過。',card:{magP:.15,mp:60},
