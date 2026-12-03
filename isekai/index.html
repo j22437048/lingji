@@ -534,7 +534,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BAGMAX=100;const BUILD='1203-2300';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1203-2320';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
@@ -2428,7 +2428,7 @@ Object.assign(MON.huodou,{ai:'dg',pat:['charge','line','rain']});
  {const ei=MAPS.findIndex(m=>m&&m.eye);if(ei>=0)MONMAP.zhujiuyin=ei}
  DGS.zhujiuyin=[['sys','那隻眼睛閉上了。'],['sys','門的另一側，三百年來第一次有了夜晚。風從裂縫裡吹回來，帶著一點涼。'],['sys','玄晦的屍身化成了灰。灰裡剩下半截沒燒完的袖口，繡著和師門一樣的雲紋。'],['mail','（傳音符）結束了……回來吧。宗門的燈還亮著。']];}
 kbBuild();loadBgs();rgBoot();cardFix();try{bxIdle()}catch(e){}if(S.mqv!==2){if(S.mq!=null)S.mq=MQMIG[S.mq]??Math.min(S.mq,MQ.length-1);S.mqv=2}
-unpack().then(()=>heroLoad()).then(()=>{(()=>{const BXFR=new Set(['bx19','bx20','bx28','bx29','bx30','bx54','bx58','bx59','bx62','bx98','bx101','bx104','bx107','bx110','bx116','bx121']);
+unpack().then(()=>heroLoad()).then(()=>{(()=>{const BXFR=new Set(['bx19','bx20','bx28','bx29','bx30','bx53','bx54','bx55','bx56','bx57','bx58','bx59','bx61','bx62','bx98','bx101','bx104','bx107','bx110','bx116','bx121']);
 const BXRM=[[0,0,1,2,3,2,1],[1,0,1,2,3,0,1],[1,0,1,2,3,0,1],[2,0,0,1,2,3,3],[3,0,1,2,3,3,3],[0,0,1,2,3,2,1],[3,0,1,2,3,3,3]];const bxLoad=(f,mon,z,pl,cc,ph,vr,tn)=>{BXR[f]={mon,z,pl,cc,ph,vr,tn};(BXBY[mon]||(BXBY[mon]=[])).push(f)};window.__bxApply=(f,im)=>{const a=BXR[f];if(!a||!im||!MON[a.mon])return;if(a.tn){try{im=bxTint(im,a.tn[0],a.tn[1])}catch(e){}}im._gp=1;im._sh=1;im._fr=BXFR.has(f)?1:0;im._fw=360;im._fh=312;im._pl=a.pl;im._pt=Math.round(303-64+3/a.z);im._z=a.z;im._rm=BXRM;im._cc=a.cc;IMG[f]=im;const M2=MON[a.mon];M2.sv=1;const ph=a.ph;if(ph&&M2.ph){ph.forEach(i=>M2.ph[i]=f);if(ph.indexOf(0)>=0)M2.img=f}else M2.img=f;
  if(a.vr)for(const v of a.vr){const mk=v[0],M3=MON[mk];if(!M3)continue;
   const hs=v[1]||0,ss=v[2]==null?1:v[2],hh=v[3]||0,nf=f+'_'+mk;
