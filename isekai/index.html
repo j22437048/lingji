@@ -596,7 +596,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BAGMAX=100;const BUILD='1204-0410';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1204-0520';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
@@ -1194,7 +1194,7 @@ function askGd(){GDQ=true;PAUSE=true;$('#pan').classList.add('on');$('#pbox').in
 function kbBuild(){const b=KB();KM={};for(const k of ['l','r','d','j','a','s0','s1','s2','s3'])KM[b[k]]=k;KM[b.up]='u';const h=$('#hint');if(h)h.textContent=`${kName(b.l)} ${kName(b.r)} 移動 ・ ${kName(b.j)} 跳 ・ ${kName(b.d)}＋跳 下平台 ・ ${kName(b.a)} 攻擊 ・ ${['s0','s1','s2','s3'].map(k=>kName(b[k])).join(' ')} 技能 ・ ${kName(b.up)} 進傳送陣 ・ ${kName(b.hp)} ${kName(b.mp)} 喝藥 ・ ${kName(b.menu)} 選單`}
 addEventListener('keydown',e=>{if(!KCAP)return;e.preventDefault();e.stopImmediatePropagation();if(e.code!=='Escape'){const b=KB(),old=b[KCAP];for(const k in b)if(b[k]===e.code&&k!==KCAP)b[k]=old;b[KCAP]=e.code;kbBuild();save()}KCAP='';dlg()},true);
 
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')e.stopImmediatePropagation()},true);
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.code==='Escape'&&e.target.id==='chin'){e.preventDefault();e.stopImmediatePropagation();chClose();return}e.stopImmediatePropagation()}},true);
 addEventListener('keydown',e=>{if(e.code===KB().up&&(NEARP||NEARN)&&!PAUSE){e.preventDefault();if(!e.repeat)goPortal();return}if(e.code===KB().menu){e.preventDefault();if(!EDIT)panel();return}if((e.code===KB().sk||e.code===KB().eq)&&!EDIT&&!AT&&!GDQ&&!e.repeat){e.preventDefault();const tb=e.code===KB().sk?'sk':'bag',on=$('#pan').classList.contains('on');if(on&&TAB===tb){panel();return}TAB=tb;SEL=0;SUB='';HOLD='';CONF=null;DROPQ=null;CSEL='';DLGK=false;panel(on);return}if(!PAUSE&&e.code===KB().sit){sitTog();return}if(!PAUSE&&e.code===KB().emo){embTog();return}if(!PAUSE&&$('#emb').style.display==='block'&&/^Digit[1-8]$/.test(e.code)){const bs=$('#emb').querySelectorAll('button');bs[+e.code.slice(5)-1].click();e.preventDefault();return}const k=KM[e.code];if(k){if(k==='j'&&!KEY.j)jEdge=1;KEY[k]=1;e.preventDefault()}});
 
 $('#go').addEventListener('click',goPortal);
@@ -1204,7 +1204,7 @@ function hold(el,k){const dn=e=>{e.preventDefault();if(k==='j'&&!KEY.j)jEdge=1;K
 hold($('#ba'),'a');hold($('#bj'),'j');
 function skBtns(){const w=$('#sks'),a=mySk(),b=KB(),kb=k=>TOUCH?'':`<kbd>${kName(b[k])}</kbd>`;w.innerHTML=[0,1,2,3].map(i=>{const k=a[i];return k?`<div class="ab sk${isUlt(k)?' ult':''}${SKI[k]?' ic':SKL[k].b?' big':''}" id="s${i}" title="${SKL[k].n}" style="${SKI[k]?'background-image:url('+SKI[k]+')':''}">${SKL[k].b||SKL[k].n}${kb('s'+i)}<u></u></div>`:!TOUCH?`<div class="ab sk emp${i===3?' ult':''}">${kb('s'+i)}</div>`:EDIT?`<div class="ab sk" id="s${i}" style="opacity:.6">${i===3?'大招':'技能'+(i+1)}<u></u></div>`:''}).join('')+(TOUCH?'':`<i class="sep"></i><div class="ab sk kx" id="kxa" title="攻擊">攻擊${kb('a')}</div><div class="ab sk kx" id="kxj" title="跳">跳${kb('j')}</div>`);setTimeout(posApply,0);
  a.forEach((k,i)=>{if(!k){KEY['s'+i]=0;return}const el=$('#s'+i);hold(el,'s'+i);for(const ev of ['touchstart','touchmove','touchend'])el.addEventListener(ev,e=>e.preventDefault(),{passive:false})});
- if(!TOUCH){hold($('#kxa'),'a');hold($('#kxj'),'j');for(const[id,k] of [['qh','hp'],['qm','mp'],['bsit','sit'],['bemo','emo']]){const el=$('#'+id);if(!el)continue;let q=el.querySelector('kbd');if(!q){q=document.createElement('kbd');el.insertBefore(q,el.firstChild)}q.textContent=kName(b[k])}$('#emb').querySelectorAll('button').forEach((x,n)=>{if(!x.querySelector('kbd')){x.style.position='relative';const q=document.createElement('kbd');q.textContent=n+1;x.appendChild(q)}})}}
+ if(!TOUCH){hold($('#kxa'),'a');hold($('#kxj'),'j');for(const[id,k] of [['qh','hp'],['qm','mp'],['bsit','sit'],['bemo','emo']]){const el=$('#'+id);if(!el)continue;let q=el.querySelector('kbd');if(!q){q=document.createElement('kbd');el.insertBefore(q,el.firstChild)}q.textContent=kName(b[k])}{const el=$('#bcht');if(el){let q=el.querySelector('kbd');if(!q){q=document.createElement('kbd');el.insertBefore(q,el.firstChild)}q.textContent='Enter'}}$('#emb').querySelectorAll('button').forEach((x,n)=>{if(!x.querySelector('kbd')){x.style.position='relative';const q=document.createElement('kbd');q.textContent=n+1;x.appendChild(q)}})}}
 {const joy=$('#joy'),jb=$('#jb'),jk=$('#jk');let id=null,o=null;
  const mv=e=>{if(e.pointerId!==id)return;const p=loc(e);let dx=p.x-o.x,dy=p.y-o.y;const m=Math.hypot(dx,dy),R=40;if(m>R){dx*=R/m;dy*=R/m}
   jk.style.transform=`translate(${dx}px,${dy}px)`;KEY.l=dx<-13?1:0;KEY.r=dx>13?1:0;KEY.d=dy>24?1:0;KEY.u=dy<-24?1:0;const u=dy<-24&&Math.abs(dx)<22;if(u&&!joy._u&&(NEARP||NEARN)&&!PAUSE)goPortal();joy._u=u};
@@ -2400,6 +2400,10 @@ function chSend(){const i=$('#chin'),t=(i.value||'').replace(/\s+/g,' ').trim().
  CHT.last=now;chPush(NET.uid||'me',netName(),t);
  if(NET.on)try{netEv('ch',{t,n:netName()})}catch(e){}
  chClose()}
+addEventListener('keydown',e=>{const tg=e.target,ti=tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable);
+ if(e.code==='Escape'&&CHT.on){e.preventDefault();chClose();return}
+ if(ti||CHT.on||KCAP||TALK||EDIT||PAUSE)return;
+ if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(!e.repeat)chOpen()}});
 function ptyDraw(t){if(!NET.on)return;for(const id in NET.pl){const m=NET.pl[id],ro=NET.ro[id];if(!ro||ro.mk!==netKey()||m.x==null)continue;const im=svRemote(ro),x=m.rx,y=m.ry,mate=S.party&&ro.pt===S.party;
  c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x,y+1,15,4,0,0,7);c.fill();
  if(im){let mo=1,f=PAT[(t*4|0)%4];const M2={d:[17,2],s:[14,1],c:[0,PAT[(t*8|0)%4]],k:[10,(t*6|0)%3],a:[6,(t*9|0)%3],j:[5,1],w:[0,PAT[((m.wt||0)*10|0)%4]]}[m.mo];if(M2){mo=M2[0];f=M2[1]}sv(im,mo,f,x,y,m.dir,1.15,false,m.mo==='d'?.55:1)}
