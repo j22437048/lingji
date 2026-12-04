@@ -639,7 +639,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BAGMAX=100;const BUILD='1205-0115';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1205-0125';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
@@ -1309,9 +1309,9 @@ Object.assign(CARD,{fuyao:{n:'符咒小妖卡',b:{luk:3}},chiwei:{n:'赤尾疾�
 CARD.ember={n:'餘燼疾妖卡',b:{spd:12,agi:3}};CARD.cinder={n:'熔岩石妖卡',b:{def:10,hp:90}};CARD.huodou={n:'禍斗卡',b:{atkP:.18,magP:.18}};
 PETS.m_ember={n:MON.ember.n,b:{spdP:.04},w:'ember'};PETS.m_cinder={n:MON.cinder.n,b:{def:7},w:'cinder'};
 {const c={yao:'D',yao2:'A',wolf:'A',fast:'U',stone:'D',arch:'A',hex:'A',heal:'D',fox:'A',taowu:'A',qiongqi:'A',taotie:'D',ember:'U',cinder:'D',huodou:'A',fuyao:'U',chiwei:'U',zhujian:'U',jingshi:'D',hanjing:'D',yexun:'U',yejian:'U',shoumu:'D',duzhang:'U',yanwu:'U'};for(const k in CARD)CARD[k].c=c[k]||'U'}
-const CDN={A:'武器卡',D:'防具卡',U:'飾品卡'},CDW={A:'武器',D:'衣服、頭盔、手套、披風、盾牌',U:'鞋子、飾品、箭矢'};
+const CDN={A:'武器卡',D:'防具卡',U:'飾品卡'},CDW={A:'武器',D:'衣服、頭盔、手套、披風、盾牌、鞋子',U:'飾品、箭矢'};
 const CDS={A:'武器',D:'防具',U:'飾品'},cName=k=>{const d=CARD[k];return d?d.n+(CDS[d.c]?'（'+CDS[d.c]+'）':''):k};
-const itCls=it=>{const d=IT[it.k];return d.s==='w'?'A':(d.s==='o'&&d.bow)||d.s==='b'||d.s==='c'?'U':'D'},cardOk=(k,it)=>!!CARD[k]&&CARD[k].c===itCls(it)&&!it.cd.includes(k);
+const itCls=it=>{const d=IT[it.k];return d.s==='w'?'A':(d.s==='o'&&d.bow)||d.s==='c'?'U':'D'},cardOk=(k,it)=>!!CARD[k]&&CARD[k].c===itCls(it)&&!it.cd.includes(k);
 const cardWhy=(k,it)=>!CARD[k]?'':it.cd.includes(k)?'這件裝備已經鑲了同一張卡。':CARD[k].c!==itCls(it)?CARD[k].n+'是'+CDN[CARD[k].c]+'，只能鑲在'+CDW[CARD[k].c]+'上。':'';
 function cardFix(){if(S.cdv===2)return;S.cdv=2;let n=0;for(const it of (S.inv||[]).concat(S.bank||[])){if(!it||!it.cd||!it.cd.length)continue;const keep=[];for(const k of it.cd){if(CARD[k]&&CARD[k].c===itCls(it)&&!keep.includes(k))keep.push(k);else if(CARD[k]){S.card[k]=(S.card[k]||0)+1;n++}}it.cd=keep}BC=null;if(n)setTimeout(()=>say('卡片規則調整：'+n+' 張不合新規則的卡已退回背包'),1500)}
 const phN=m=>m.d.ph||m.d.sv&&m.d.boss?(m.hp<m.d.hp*.25?3:m.hp<m.d.hp*.6?2:1):1,phImg=m=>m.d.ph?m.d.ph[phN(m)-1]:m.d.ph2&&m.hp<m.d.hp*.6?m.d.ph2:m.d.img;
