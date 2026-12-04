@@ -331,13 +331,23 @@ function heroBuild(R){if(GH&&!R)return;{const sk=R?R.sk:S.skin;if(sk&&PXN[sk]){c
    else if(O===1){x.fillStyle=OUT;x.fillRect(x1-3,y1-3,7,7);x.fillStyle=gc;x.fillRect(x1-2,y1-2,5,5);
     x.fillStyle=OUT;x.fillRect(x1-1,y1-1,3,3);x.fillStyle=gc;px(x1,y1,'#fff')}
    else{x.fillStyle=OUT;x.fillRect(x1-2,y1-2,5,5);x.fillStyle=gc;x.fillRect(x1-1,y1-1,3,3);px(x1-1,y1-1,'#fff')}}
-  else{const gx=x0+(x1-x0)*.22,gy=y0+(y1-y0)*.22;line(gx,gy,x1,y1,c[0],1);line(x0,y0,gx,gy,c[1],1);px(Math.round(gx),Math.round(gy),c[1]);
-   const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
-   if(WSP.GUARD){const bx=x0+ux*L*.22,by=y0+uy*L*.22;line(bx-nx*3,by-ny*3,bx+nx*3,by+ny*3,OUT,2);line(bx-nx*2.2,by-ny*2.2,bx+nx*2.2,by+ny*2.2,c[1],1)}
-   if(WSP.TIP===1){px(Math.round(x1+ux),Math.round(y1+uy),c[1]);px(Math.round(x1+ux*2),Math.round(y1+uy*2),OUT)}
-   else if(WSP.TIP===2){const fx=Math.round(x1+ux*1.5),fy=Math.round(y1+uy*1.5);
-    px(fx,fy,'#ffd27a');px(fx+Math.round(nx),fy+Math.round(ny),'#ff9a3c');px(Math.round(x1+ux*3),Math.round(y1+uy*3),'#ffd27a');
-    px(Math.round(x1-nx*2+ux),Math.round(y1-ny*2+uy),'#ff7a28')}}};
+  else{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,
+   BW=(WSP.TH||3)*.58+.55,HL=5.4,GL=2.2,hx=x0-ux*HL,hy=y0-uy*HL,bx0=x0+ux*GL,by0=y0+uy*GL,Lb=L-GL,
+   P2=(a,b)=>[bx0+ux*a+nx*b,by0+uy*a+ny*b],
+   poly=(pts,f)=>{x.fillStyle=f;x.beginPath();pts.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fill()},
+   T=Math.max(4.5,Lb*(WSP.TIP===1?.34:.22)),GW=BW+(WSP.GUARD?3.4:2.2);
+  line(hx,hy,bx0,by0,OUT,3);line(hx,hy,x0,y0,'#6b4420',1);
+  poly([P2(-.6,-BW-1),P2(Lb-T,-BW-1),P2(Lb+1.6,0),P2(Lb-T,BW+1),P2(-.6,BW+1)],OUT);
+  poly([P2(0,-BW),P2(Lb-T,-BW),P2(Lb,0),P2(Lb-T,BW),P2(0,BW)],c[0]);
+  poly([P2(1.2,-BW+.75),P2(Lb-T-1,-BW*.45),P2(Lb-2.2,0),P2(Lb-T-1,.3)],c[1]);
+  poly([P2(-2,-GW),P2(.9,-GW),P2(.9,GW),P2(-2,GW)],OUT);
+  poly([P2(-1.3,-GW+.8),P2(.2,-GW+.8),P2(.2,GW-.8),P2(-1.3,GW-.8)],c[1]);
+  x.fillStyle=OUT;x.fillRect(Math.round(hx)-2,Math.round(hy)-2,4,4);x.fillStyle=c[1];x.fillRect(Math.round(hx)-1,Math.round(hy)-1,2,2);
+  if(WSP.TIP===2){const fx=Math.round(x1+ux*2),fy=Math.round(y1+uy*2);
+   px(fx,fy,'#ffd27a');px(Math.round(x1+ux*3.4),Math.round(y1+uy*3.4),'#ff9a3c');
+   px(Math.round(x1+ux*1.2+nx*2),Math.round(y1+uy*1.2+ny*2),'#ff7a28');
+   px(Math.round(x1+ux*1.2-nx*2),Math.round(y1+uy*1.2-ny*2),'#ffb347')}
+  }};
  const spearP=(x0,y0,x1,y1)=>{const c=WKC,HD=11*(WSP.HD||1),HW=WSP.HW||1,dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,tx=x1-ux*HD,ty=y1-uy*HD,poly=(pts,f)=>{x.fillStyle=f;x.beginPath();pts.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fill()};line(x0,y0,tx,ty,OUT,3);line(x0,y0,tx,ty,'#9a6a3a',1);px(Math.round(x0),Math.round(y0),c[1]);
   const A=4.4*HW,B=3*HW,mx=tx+ux*HD*.38,my=ty+uy*HD*.38,MA=WSP.WAVE?A*1.12:A,MB=WSP.WAVE?B*1.12:B;
   if(WSP.WAVE){poly([[x1+ux*1.5,y1+uy*1.5],[mx+nx*MA,my+ny*MA],[tx+nx*A*.32,ty+ny*A*.32],[tx-ux*3,ty-uy*3],[tx-nx*A*.32,ty-ny*A*.32],[mx-nx*MA,my-ny*MA]],OUT);
@@ -586,7 +596,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BAGMAX=100;const BUILD='1204-0130';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1204-0210';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
@@ -2481,7 +2491,7 @@ Object.assign(MON.huodou,{ai:'dg',pat:['charge','line','rain']});
  DGS.zhujiuyin=[['sys','那隻眼睛閉上了。'],['sys','門的另一側，三百年來第一次有了夜晚。風從裂縫裡吹回來，帶著一點涼。'],['sys','玄晦的屍身化成了灰。灰裡剩下半截沒燒完的袖口，繡著和師門一樣的雲紋。'],['mail','（傳音符）結束了……回來吧。宗門的燈還亮著。']];}
 kbBuild();loadBgs();rgBoot();cardFix();try{bxIdle()}catch(e){}if(S.mqv!==2){if(S.mq!=null)S.mq=MQMIG[S.mq]??Math.min(S.mq,MQ.length-1);S.mqv=2}
 unpack().then(()=>heroLoad()).then(()=>{(()=>{const FRM={bx3:16384,bx6:64,bx9:16384,bx13:32832,bx16:3072,bx17:3072,bx18:3072,bx19:32768,bx21:15,bx23:28928,bx25:1024,bx28:65504,bx29:8,bx35:16384,bx43:1024,bx44:1024,bx46:1024,bx48:1536,bx53:1024,bx54:12288,bx55:2496,bx56:24576,bx59:15,bx60:1024,bx61:96,bx62:15,bx70:25312,bx71:1024,bx75:36352,bx76:192,bx77:15360,bx78:512,bx80:192,bx82:3072,bx83:25600,bx85:256,bx86:2048,bx88:8196,bx89:4096,bx91:1024,bx92:1024,bx96:1024,bx97:1024,bx98:8192,bx99:8192,bx101:61440,bx102:59392,bx104:224,bx105:2048,bx106:15,bx107:16399,bx109:20224,bx110:8192,bx111:3072,bx112:24591,bx114:16384,bx115:65295,bx116:16384,bx117:16384,bx118:12288,bx120:1088,bx121:1536,bx122:1536};
-const BXFR=new Set(['bx19','bx20','bx28','bx29','bx30','bx53','bx54','bx55','bx56','bx57','bx58','bx59','bx60','bx61','bx62','bx98','bx101','bx104','bx107','bx110','bx116','bx121']);
+const BXFR=new Set(['bx13','bx14','bx15','bx22','bx23','bx24','bx26','bx27','bx29','bx30','bx40','bx41','bx53','bx54','bx55','bx56','bx57','bx58','bx59','bx60','bx61','bx62','bx98','bx101','bx104','bx107','bx110','bx116','bx121']);
 const BXRM=[[0,0,1,2,3,2,1],[1,0,1,2,3,0,1],[1,0,1,2,3,0,1],[2,0,0,1,2,3,3],[3,0,1,2,3,3,3],[0,0,1,2,3,2,1],[3,0,1,2,3,3,3]];const bxLoad=(f,mon,z,pl,cc,ph,vr,tn)=>{BXR[f]={mon,z,pl,cc,ph,vr,tn};(BXBY[mon]||(BXBY[mon]=[])).push(f)};window.__bxApply=(f,im)=>{const a=BXR[f];if(!a||!im||!MON[a.mon])return;if(a.tn){try{im=bxTint(im,a.tn[0],a.tn[1])}catch(e){}}im._gp=1;im._sh=1;im._fr=BXFR.has(f)?1:0;im._fm=FRM[f]||0;im._fw=360;im._fh=312;im._pl=a.pl;im._pt=Math.round(303-64+3/a.z);im._z=a.z;im._rm=BXRM;im._cc=a.cc;IMG[f]=im;const M2=MON[a.mon];M2.sv=1;const ph=a.ph;if(ph&&M2.ph){ph.forEach(i=>M2.ph[i]=f);if(ph.indexOf(0)>=0)M2.img=f}else M2.img=f;
  if(a.vr)for(const v of a.vr){const mk=v[0],M3=MON[mk];if(!M3)continue;
   const hs=v[1]||0,ss=v[2]==null?1:v[2],hh=v[3]||0,nf=f+'_'+mk;
