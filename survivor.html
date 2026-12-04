@@ -173,7 +173,7 @@ cv.addEventListener('pointermove',e=>{if(JS.on&&e.pointerId===JS.id){JS.x=e.clie
 function start(){const T=eqTotals(),h=HEROES[SV.hero];
  G={t:0,hero:SV.hero,P:{x:0,y:0,hp:100+(T.hp||0),max:100+(T.hp||0),inv:0,face:1,mv:0,bob:0},T,
   st:{atk:1+(T.atk||0)/100,cd:1-(T.cd||0)/100,area:1+(T.area||0)/100,spd:1+(T.spd||0)/100,crit:.05+(T.crit||0)/100,mag:1+(T.mag||0)/100,xp:1+(T.xp||0)/100,arm:(T.arm||0)/100},
-  w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,bq:[1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
+  w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,bq:[1,2,3,4,5,6,7,8,9,10,11,12].sort(()=>Math.random()-.5),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
  $('#menu').hidden=true;$('#eqs').hidden=true;$('#res').hidden=true;$('#hud').hidden=false;updHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 const ET={n:{img:'n',hp:12,sp:62,r:20,dmg:5,xp:1,sz:62},f:{img:'f',hp:8,sp:115,r:17,dmg:4,xp:1,sz:56},t:{img:'t',hp:45,sp:42,r:28,dmg:14,xp:3,sz:84},r:{img:'r',hp:14,sp:55,r:20,dmg:6,xp:2,sz:66,shoot:1},h:{img:'h',hp:20,sp:58,r:22,dmg:8,xp:2,sz:66},c:{img:'c',hp:34,sp:74,r:24,dmg:10,xp:3,sz:72}};
 const VAR={n:5,f:4,t:4,r:10,h:4,c:5};
@@ -184,10 +184,11 @@ function hpScale(){return 1+G.t/70+Math.pow(G.t/160,2)}
 function spawnEnemy(type,elite){const a=Math.random()*Math.PI*2,R=Math.hypot(VW,VH)/2+60;const d=ET[type];const k=elite?12:1;
  G.en.push({type,x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp:d.hp*hpScale()*k,max:d.hp*hpScale()*k,sp:d.sp*(elite?.85:1)*(.9+Math.random()*.2),r:d.r*(elite?1.7:1),dmg:d.dmg*(1+G.t/300)*(elite?1.6:1),xp:d.xp*(elite?15:1),
   bx:BXT[type][Math.random()*BXT[type].length|0],img:elite?`assets/pet/pb${Math.random()*9|0}_${1+(Math.random()*5|0)}.png`:`assets/enemy/en_${d.img}${1+(Math.random()*VAR[type]|0)}.png`,sz:d.sz*(elite?1.5:1),elite,hf:0,kb:0,st:0,face:-1,sh:0,ph:Math.random()*6})}
-const BOSSN=['九尾妖狐','黑水蛟龍','赤炎魔君','九幽雷獸','無相魔尊','窮奇','檮杌','饕餮','渾沌'];
+/* 異界篇妖王動圖：[圖, 名字] */
+const BOSSX=[['bx0','九尾妖狐'],['bx1','檮杌'],['bx2','窮奇'],['bx3','饕餮'],['bx4','禍斗'],['bx7','化蛇'],['bx10','犼'],['bx13','蜚'],['bx16','九鳳'],['bx19','天吳'],['bx22','蚩尤'],['bx25','金烏'],['bx28','燭九陰']];
 function spawnBoss(idx,fin){const a=Math.random()*Math.PI*2,R=Math.max(VW,VH)/2+80;const hp=(fin?1100:380+G.t*1.3)*hpScale();
- const b={type:'boss',x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp,max:hp,sp:fin?58:66,r:fin?58:46,dmg:fin?22:15,xp:fin?200:90,img:'assets/boss/b'+idx+'_1.png',sz:fin?220:150,boss:true,fin:fin?1:0,hf:0,kb:0,face:-1,ph:0,atkT:fin?3:3.8};
- G.en.push(b);if(fin){G.boss=b;G.bossOn=true}banner(BOSSN[idx]+(fin?' 現身!':' 攔路!'))}
+ const b={type:'boss',x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp,max:hp,sp:fin?58:66,r:fin?58:46,dmg:fin?22:15,xp:fin?200:90,bx:BOSSX[idx][0],img:'assets/boss/b0_1.png',sz:fin?230:165,boss:true,fin:fin?1:0,hf:0,kb:0,face:-1,ph:0,atkT:fin?3:3.8};
+ G.en.push(b);if(fin){G.boss=b;G.bossOn=true}banner(BOSSX[idx][1]+(fin?' 現身!':' 攔路!'))}
 let BN=null;function banner(t){BN={t,l:2.4}}
 function nearest(x,y,max){let b=null,bd=max*max;for(const e of G.en){if(e.dead)continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;b=e}}return b}
 function hurt(e,d,col){if(e.dead)return;const cr=Math.random()<G.st.crit;if(cr)d*=2;e.hp-=d;e.hf=.12;if(G.txt.length<80)G.txt.push({x:e.x+(Math.random()-.5)*20,y:e.y-e.r-6,s:Math.round(d),c:cr?'#ffd34a':col||'#fff',l:.6});
@@ -230,7 +231,7 @@ function update(dt){const P=G.P;G.t+=dt;
  while(G.spawnT<=0&&G.en.length<cap&&!G.bossOn){G.spawnT+=1;const r=Math.random(),t=G.t;spawnEnemy(t>150&&r<.12?'t':t>60&&r<.3?'f':t>100&&r<.38?'r':t>200&&r<.44?'h':t>240&&r<.52?'c':'n')}
  if(G.t>=40&&G.t%45<dt*1.01&&!G.bossOn){for(let i=0;i<18;i++)spawnEnemy(G.t>120?'f':'n')}
  G.eliteT-=dt;if(G.eliteT<=0&&!G.bossOn){G.eliteT=70;spawnEnemy(['n','t','f'][Math.random()*3|0],true);banner('精英妖將出現!擊敗牠會掉寶箱')}
- if(!G.bossOn&&G.t<450){G.mbT-=dt;if(G.mbT<=0){G.mbT=G.en.some(e=>e.boss&&!e.dead)?25:105;if(!G.en.some(e=>e.boss&&!e.dead))spawnBoss(G.bq.length?G.bq.pop():1+(Math.random()*8|0),0)}}
+ if(!G.bossOn&&G.t<450){G.mbT-=dt;if(G.mbT<=0){G.mbT=G.en.some(e=>e.boss&&!e.dead)?25:105;if(!G.en.some(e=>e.boss&&!e.dead))spawnBoss(G.bq.length?G.bq.pop():1+(Math.random()*12|0),0)}}
  if(G.t>=480&&!G.bossOn)spawnBoss(0,1);
  weapons(dt);
  // enemies
@@ -289,9 +290,9 @@ const GROUND=(()=>{const g=document.createElement('canvas');g.width=g.height=256
  for(let i=0;i<4;i++){x.fillStyle='rgba(90,100,96,.55)';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,6+Math.random()*8,4+Math.random()*5,0,0,7);x.fill()}
  return c.createPattern(g,'repeat')})();
 /* 異界篇妖怪動圖:1440×1248,4 列(待機 移動 攻擊 受傷)×4 格,每格 360×312 */
-const BXCC={bx52:[12,27,322,277],bx89:[53,74,247,229],bx90:[58,86,264,217],bx91:[77,103,212,199],bx92:[47,84,262,219],bx93:[50,108,265,195],bx94:[48,77,262,226],bx95:[76,89,214,214],bx96:[55,104,246,199],bx97:[58,74,262,229],bx53:[82,29,189,273],bx54:[73,36,227,267],bx55:[67,9,226,293],bx56:[85,16,191,286],bx57:[83,36,199,267],bx58:[45,57,252,244],bx59:[59,35,286,267],bx60:[56,11,242,291],bx61:[91,20,190,283],bx62:[47,37,282,264],bx98:[41,73,264,230],bx101:[43,33,285,269],bx104:[61,29,226,274],bx107:[85,12,210,290],bx110:[78,12,204,291],bx116:[72,22,223,280],bx121:[52,13,226,290]};
-const BXFM={bx91:1024,bx92:1024,bx96:1024,bx97:1024,bx53:1024,bx54:12288,bx55:2496,bx56:24576,bx59:15,bx60:1024,bx61:96,bx62:15,bx98:8192,bx101:61440,bx104:224,bx107:16399,bx110:8192,bx116:16384,bx121:1536};
-const BXFR=new Set(['bx53','bx54','bx55','bx56','bx57','bx58','bx59','bx60','bx61','bx62','bx98','bx101','bx104','bx107','bx110','bx116','bx121']);
+const BXCC={bx0:[95,45,183,259],bx1:[15,109,335,195],bx2:[19,69,331,233],bx3:[28,42,305,261],bx4:[25,91,324,212],bx7:[54,24,253,278],bx10:[39,73,301,229],bx13:[38,52,284,251],bx16:[57,7,233,296],bx19:[37,32,268,271],bx22:[53,34,234,269],bx25:[57,16,242,287],bx28:[24,65,318,238],bx52:[12,27,322,277],bx89:[53,74,247,229],bx90:[58,86,264,217],bx91:[77,103,212,199],bx92:[47,84,262,219],bx93:[50,108,265,195],bx94:[48,77,262,226],bx95:[76,89,214,214],bx96:[55,104,246,199],bx97:[58,74,262,229],bx53:[82,29,189,273],bx54:[73,36,227,267],bx55:[67,9,226,293],bx56:[85,16,191,286],bx57:[83,36,199,267],bx58:[45,57,252,244],bx59:[59,35,286,267],bx60:[56,11,242,291],bx61:[91,20,190,283],bx62:[47,37,282,264],bx98:[41,73,264,230],bx101:[43,33,285,269],bx104:[61,29,226,274],bx107:[85,12,210,290],bx110:[78,12,204,291],bx116:[72,22,223,280],bx121:[52,13,226,290]};
+const BXFM={bx3:16384,bx13:32832,bx16:3072,bx19:32768,bx25:1024,bx28:65504,bx91:1024,bx92:1024,bx96:1024,bx97:1024,bx53:1024,bx54:12288,bx55:2496,bx56:24576,bx59:15,bx60:1024,bx61:96,bx62:15,bx98:8192,bx101:61440,bx104:224,bx107:16399,bx110:8192,bx116:16384,bx121:1536};
+const BXFR=new Set(['bx16','bx19','bx22','bx25','bx53','bx54','bx55','bx56','bx57','bx58','bx59','bx60','bx61','bx62','bx98','bx101','bx104','bx107','bx110','bx116','bx121']);
 function drawBx(key,x,y,h,faceR,row,fr){const im=img('assets/boss/'+key+'.webp');if(!ok(im))return false;
  const cc=BXCC[key];if(!cc)return false;row=row|0;fr=fr|0;
  const cw=cc[2],ch=cc[3],k=h/ch;
