@@ -112,6 +112,8 @@ const SND=(()=>{const BGN={hub:5,battle:7,boss:5},cache={},last={};
   if(on){cur=null;play(want)}else stop();return on}
  return{play,stop,unlock,toggle,isOn:()=>on}})();
 for(const ev of ['pointerdown','keydown','touchstart'])addEventListener(ev,()=>SND.unlock(),{once:false,passive:true});
+/* 保險：沒有進行中的對局時，升級視窗不該擋著畫面 */
+addEventListener('pointerdown',()=>{try{const e=document.querySelector('#lvup');if(e&&!e.hidden&&(typeof G==='undefined'||!G||G.over))closeLv()}catch(x){}},true);
 function sndBtn(){const t=SND.isOn()?'🔊':'🔇';const a=$('#snd'),b=$('#snd2');if(a)a.textContent=t;if(b)b.textContent=t}
 const cv=$('#cv'),c=cv.getContext('2d');let VW=0,VH=0,DPR=1;
 const ZOOM=.76;
@@ -160,9 +162,9 @@ function renderSlots(sel,sumSel){$(sel).innerHTML=Object.keys(SLOT).map(sl=>{con
 $('#heroes').addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(!h)return;SV.hero=h.dataset.h;save();renderMenu()});
 $('#snd').onclick=()=>{SND.toggle();sndBtn()};$('#snd2').onclick=e=>{e.stopPropagation();SND.toggle();sndBtn()};sndBtn();
 $('#gm').onclick=()=>{SV.g='m';save();renderMenu()};$('#gf').onclick=()=>{SV.g='f';save();renderMenu()};
-$('#eq0').onclick=()=>openEq();$('#toEq').onclick=()=>openEq();$('#eqBack').onclick=()=>{$('#eqs').hidden=true;$('#menu').hidden=false;renderMenu();SND.play('hub')};
+$('#eq0').onclick=()=>openEq();$('#toEq').onclick=()=>openEq();$('#eqBack').onclick=()=>{closeLv();$('#eqs').hidden=true;$('#menu').hidden=false;renderMenu();SND.play('hub')};
 let SEL=null;
-function openEq(){$('#menu').hidden=true;$('#eqs').hidden=false;SEL=null;renderEq()}
+function openEq(){closeLv();$('#menu').hidden=true;$('#eqs').hidden=false;SEL=null;renderEq()}
 function renderEq(){$('#st1').textContent=SV.stones;renderSlots('#eq1','#sum1');
  const eqIds=Object.values(SV.eq);const list=[...SV.inv].sort((a,b)=>b.r-a.r||b.lv-a.lv||a.slot.localeCompare(b.slot));
  $('#invn').textContent=`${SV.inv.length}/60`;
@@ -219,7 +221,7 @@ function start(){const T=eqTotals(),h=HEROES[SV.hero];
  G={t:0,hero:SV.hero,P:{x:0,y:0,hp:100+(T.hp||0),max:100+(T.hp||0),inv:0,face:1,mv:0,bob:0},T,
   st:{atk:1+(T.atk||0)/100,cd:1-(T.cd||0)/100,area:1+(T.area||0)/100,spd:1+(T.spd||0)/100,crit:.05+(T.crit||0)/100,mag:1+(T.mag||0)/100,xp:1+(T.xp||0)/100,arm:(T.arm||0)/100},
   w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],nv:[],gd:[],tr:[],kl2:0,lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,bq:[1,2,3,4,5,6,7,8,9,10,11,12].sort(()=>Math.random()-.5),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
- $('#menu').hidden=true;$('#eqs').hidden=true;$('#res').hidden=true;$('#hud').hidden=false;SND.play('battle');updHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+ closeLv();$('#pause').hidden=true;$('#menu').hidden=true;$('#eqs').hidden=true;$('#res').hidden=true;$('#hud').hidden=false;SND.play('battle');updHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 const ET={n:{img:'n',hp:12,sp:62,r:20,dmg:5,xp:1,sz:62},f:{img:'f',hp:8,sp:115,r:17,dmg:4,xp:1,sz:56},t:{img:'t',hp:45,sp:42,r:28,dmg:14,xp:3,sz:84},r:{img:'r',hp:14,sp:55,r:20,dmg:6,xp:2,sz:66,shoot:1},h:{img:'h',hp:20,sp:58,r:22,dmg:8,xp:2,sz:66},c:{img:'c',hp:34,sp:74,r:24,dmg:10,xp:3,sz:72}};
 const VAR={n:5,f:4,t:4,r:10,h:4,c:5};
 /* 異界篇轉蛋寵物 */
@@ -358,16 +360,17 @@ function choices(){const out=[];const ownW=Object.keys(G.w);
  const ev=out.filter(o=>o.k==='e');let pick=out.filter(o=>o.k!=='e').sort(()=>Math.random()-.5);
  pick.sort((a,b)=>(b.k==='w'&&b.l>0)-(a.k==='w'&&a.l>0)+(Math.random()-.5)*1.2);
  const res=[...ev.slice(0,1),...pick].slice(0,3);if(!res.length)res.push({k:'heal'},{k:'gold'});return res}
-function levelUp(){G.paused=true;JS.on=false;const cs=choices();$('#lvT').textContent=`境界提升!Lv ${G.lv}`;
+function closeLv(){const e=$('#lvup');if(e){e.hidden=true;const h=$('#chs');if(h)h.onclick=null}}
+function levelUp(){if(!G||G.over)return;G.paused=true;JS.on=false;const cs=choices();$('#lvT').textContent=`境界提升!Lv ${G.lv}`;
  $('#chs').innerHTML=cs.map((o,i)=>{if(o.k==='heal')return `<button class="ch" data-i="${i}"><span class="ico" style="background:#3f9e5c">丹</span><span><b>回春丹</b><small>回復 40 生命</small></span></button>`;
   if(o.k==='gold')return `<button class="ch" data-i="${i}"><span class="ico" style="background:#b9822e">石</span><span><b>靈石</b><small>靈石 +25</small></span></button>`;
   if(o.k==='e'){const W=WP[o.id];return `<button class="ch" data-i="${i}" style="border-color:var(--gold)"><span class="ico" style="background:${W.c};box-shadow:0 0 14px ${W.c}">${W.g}</span><span><b>${W.en}<span class="tag">進化</span></b><small>${W.n}徹底覺醒,威力大增</small></span></button>`}
   if(o.k==='w'){const W=WP[o.id];return `<button class="ch" data-i="${i}"><span class="ico" style="background:${W.c}">${W.g}</span><span><b>${W.n} ${o.l?'Lv'+(o.l+1):''}${o.l?'':'<span class="tag" style="background:#2f7fc4">新技能</span>'}</b><small>${W.d(o.l+1)}${o.l+1===MAXW?`・滿級後搭配「${PV[W.evo].n}」可進化`:''}</small></span></button>`}
   const V=PV[o.id];return `<button class="ch" data-i="${i}"><span class="ico" style="background:#4a5f63">${V.g}</span><span><b>${V.n} ${o.l?'Lv'+(o.l+1):''}</b><small>${V.d}</small></span></button>`}).join('');
- $('#lvup').hidden=false;$('#chs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=cs[+b.dataset.i];
+ $('#lvup').hidden=false;$('#chs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;if(!G||G.over){closeLv();return}const o=cs[+b.dataset.i];
   if(o.k==='w')G.w[o.id]=(G.w[o.id]||0)+1;else if(o.k==='p'){G.p[o.id]=(G.p[o.id]||0)+1;if(o.id==='hp'){G.P.max+=25;G.P.hp=Math.min(G.P.max,G.P.hp+30)}}
   else if(o.k==='e'){G.evo[o.id]=1;banner(`${WP[o.id].en}!`)}else if(o.k==='heal')G.P.hp=Math.min(G.P.max,G.P.hp+40);else G.gold+=25;
-  $('#lvup').hidden=true;G.paused=false;last=performance.now();updHud()}}
+  closeLv();G.paused=false;last=performance.now();updHud()}}
 
 function updHud(){$('#lv').textContent=G.lv;$('#kc').textContent=G.kills;$('#gs').textContent=G.gold;
  $('#wl').innerHTML=Object.keys(G.w).map(id=>`<span style="color:${WP[id].c}">${G.evo[id]?WP[id].en:WP[id].n} ${G.w[id]}</span>`).join('')+Object.keys(G.p).map(id=>`<span>${PV[id].g}${G.p[id]}</span>`).join('')}
@@ -464,7 +467,7 @@ function pauseOn(){if(!G||G.over||G.paused)return;G.paused=true;JS.on=false;cons
 $('#pz').onclick=pauseOn;$('#resume').onclick=()=>{$('#pause').hidden=true;G.paused=false;last=performance.now()};$('#quit').onclick=()=>{$('#pause').hidden=true;end(false,true)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseOn()});
 
-function end(win,quit){if(G.over)return;G.over=true;JS.on=false;const surv=Math.floor(G.t);const st=G.gold+Math.floor(G.kills/4)+Math.floor(surv/6)+(win?150:0);
+function end(win,quit){if(!G||G.over)return;G.over=true;JS.on=false;closeLv();$('#pause').hidden=true;const surv=Math.floor(G.t);const st=G.gold+Math.floor(G.kills/4)+Math.floor(surv/6)+(win?150:0);
  SV.stones+=st;let sold=0;for(const it of G.loot){if(SV.inv.length<60)SV.inv.push(it);else{SV.stones+=sellVal(it);sold++}}if(surv>SV.best)SV.best=surv;save();
  const m=Math.floor(surv/60),s=surv%60;$('#resT').textContent=win?'🏆 擊敗九尾妖狐!':quit?'放棄了這局':'💀 倒下了';
  $('#resB').innerHTML=`<div class="stat"><span>存活 <b>${m}:${String(s).padStart(2,'0')}</b></span><span>擊殺 <b>${G.kills}</b></span><span>等級 <b>${G.lv}</b></span></div><p>獲得靈石 <b style="color:var(--gold)">+${st}</b>${sold?`(背包滿了,${sold} 件自動賣出)`:''}</p>
