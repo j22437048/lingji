@@ -152,6 +152,7 @@ body.touch #hint{display:none}body:not(.touch) #joy,body:not(.touch) .ab{display
 #pbox .bagw{gap:9px}#pbox .bagd{flex:none;width:196px;align-self:stretch}#pbox .bagd .info{flex-direction:column;align-items:stretch;margin:0;height:100%;min-height:150px;gap:6px;font-size:13px}#pbox .bagd .info img{align-self:center}#pbox .bagd .info .pb{margin:auto 0 0;min-height:38px;font-size:14px}#pbox .bagd .info b{font-size:15px}#pbox .bagd .info small{line-height:1.5;margin-top:2px}
 #pbox .cell.tq2{border-color:#4aa8e8;box-shadow:inset 0 2px 3px rgba(0,0,0,.3),0 0 0 1px #4aa8e8}#pbox .cell.tq3{border-color:#c080ff;box-shadow:inset 0 2px 3px rgba(0,0,0,.3),0 0 0 1px #c080ff}
 #pbox .cell.tq4{border-color:#ffa030;box-shadow:inset 0 2px 3px rgba(0,0,0,.3),0 0 0 2px #ffa030,0 0 8px rgba(255,160,48,.55)}
+#pbox .cell.tqs,.cell.tqs{border-color:#2fbd6a;box-shadow:inset 0 2px 3px rgba(0,0,0,.3),0 0 0 2px #2fbd6a,0 0 8px rgba(47,189,106,.55)}
 .pc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pc>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:7px 5px}.pc>div.on{border-color:#2bbf70;box-shadow:0 3px 0 #1f9a58;background:#eaf8ee}.pc img{height:46px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}.pc b{font-size:13.5px}.pc small{font-size:10.5px;opacity:.8;line-height:1.35;min-height:28px}#pbox .pc .pb{margin:2px 0 0;width:100%}
 
 #pbox .bagw{display:flex;gap:8px;align-items:stretch}
@@ -559,7 +560,7 @@ const isUlt=k=>{const d=SKL[k];return !!d&&!!(d.ch||d.hold||d.charge||d.ult)},my
 const item=id=>S.inv.find(x=>x.id===id);
 const iName=it=>(it.r?'+'+it.r+' ':'')+(EL[it.el]?EL[it.el].n+'・':'')+IT[it.k].n+(it.cs?' ['+it.cd.length+'/'+it.cs+']':'');
 function iBon(it,seen){const d=IT[it.k],o={};for(const k in d)if(BN_[k])o[k]=d[k];const r=it.r;
- if(r){if(d.bow){o.atk=(o.atk||0)+r*2}else if(d.s==='w'){if(d.atk>=d.mag)o.atk=(o.atk||0)+r*3;else o.mag=(o.mag||0)+r*3}else if(d.s==='a'){o.def=(o.def||0)+Math.round(r*1.5);o.hp=(o.hp||0)+r*12}else if(d.s==='b'){o.spd=(o.spd||0)+r;o.def=(o.def||0)+Math.floor(r/2)}else if(d.s==='h'||d.s==='o'){o.def=(o.def||0)+r;o.hp=(o.hp||0)+r*5}else if(d.s==='m'){o.spd=(o.spd||0)+r}else{o.atk=(o.atk||0)+r;o.mag=(o.mag||0)+r}}
+ if(r){if(d.bow){o.atk=(o.atk||0)+r*2}else if(d.s==='w'){if((d.atk||0)>=(d.mag||0))o.atk=(o.atk||0)+r*3;else o.mag=(o.mag||0)+r*3}else if(d.s==='a'){o.def=(o.def||0)+Math.round(r*1.5);o.hp=(o.hp||0)+r*12}else if(d.s==='b'){o.spd=(o.spd||0)+r;o.def=(o.def||0)+Math.floor(r/2)}else if(d.s==='h'||d.s==='o'){o.def=(o.def||0)+r;o.hp=(o.hp||0)+r*5}else if(d.s==='m'){o.spd=(o.spd||0)+r}else{o.atk=(o.atk||0)+r;o.mag=(o.mag||0)+r}}
  for(const k in it.en)o[k]=(o[k]||0)+it.en[k];for(const c of it.cd){if(!CARD[c])continue;if(seen){if(seen.has(c))continue;seen.add(c)}for(const k in CARD[c].b)o[k]=+((o[k]||0)+CARD[c].b[k]).toFixed(3)}return o}
 let BC=null;
 function B(){if(BC)return BC;const b={str:0,agi:0,vit:0,int:0,luk:0,atk:0,mag:0,def:0,hp:0,mp:0,spd:0,crit:0,atkP:0,magP:0,hpP:0,mpr:0,spdP:0,mpP:0,regen:0,dr:0,chant:0,critD:0,xhit:0,djump:0,rage:0,cdr:0,heal:0,petP:0,asp:0,dbl:0,leech:0,block:0,chiv:0};
@@ -639,7 +640,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BAGMAX=100;const BUILD='1205-0125';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1205-0150';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
@@ -1860,8 +1861,8 @@ const iKind=k=>isSp(k)?'spear':isKn(k)?'knuckle':isGS(k)?'gsword':isXb(k)?'xbow'
 let BT='eq',CSEL='',HOLD='',CONF=null,LTAP={c:'',t:0};
 const cItem=c=>{if(!c)return null;const[a,b]=c.split(':');return a==='eq'?item(+b):a==='slot'?item(S.eq[b]):null};
 const canPut=(src,it)=>{if(!it)return false;const[a,b]=src.split(':');return a==='scr'?it.es>0:a==='card'?it.cd.length<it.cs&&cardOk(b,it):a==='els'?(IT[it.k].s==='w'||IT[it.k].s==='a')&&it.el!==b:false};
-function cell(c,svg,o){o=o||{};const it=cItem(c),ok=HOLD&&it&&canPut(HOLD,it);return `<div class="cell${o.q>1?' tq'+o.q:''}${c&&NEWI.has(c)?' nw':''}${CSEL===c&&c?' sel':''}${ok?' ok':''}${HOLD&&c&&!ok&&c!==HOLD?' dim':''}" data-c="${c}">${svg||''}${o.r?`<i>+${o.r}</i>`:''}${o.n>1?`<u>${o.n}</u>`:''}${o.s?`<s>${o.s}</s>`:''}</div>`}
-const eqCell=(c,x)=>cell(c,eqIco(x.k)||ico(iKind(x.k),TC[IT[x.k].t]),{q:IT[x.k].t,r:x.r,s:x.cs?x.cd.length+'/'+x.cs:''});
+function cell(c,svg,o){o=o||{};const it=cItem(c),ok=HOLD&&it&&canPut(HOLD,it);return `<div class="cell${o.st?' tqs':o.q>1?' tq'+o.q:''}${c&&NEWI.has(c)?' nw':''}${CSEL===c&&c?' sel':''}${ok?' ok':''}${HOLD&&c&&!ok&&c!==HOLD?' dim':''}" data-c="${c}">${svg||''}${o.r?`<i>+${o.r}</i>`:''}${o.n>1?`<u>${o.n}</u>`:''}${o.s?`<s>${o.s}</s>`:''}</div>`}
+const eqCell=(c,x)=>cell(c,eqIco(x.k)||ico(iKind(x.k),TC[IT[x.k].t]),{q:IT[x.k].t,st:IT[x.k].set?1:0,r:x.r,s:x.cs?x.cd.length+'/'+x.cs:''});
 const SCC=['#5a8a5a','#3a6ac0','#c0483a'];
 function pBag(){let h='';SEENB.add(BT);
  if(CONF){const it=cItem(CONF.id);if(!it||!canPut(CONF.src,it))CONF=null}
