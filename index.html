@@ -2551,7 +2551,7 @@ const FRM={bx3:16384,bx6:64,bx9:16384,bx13:32832,bx16:3072,bx17:3072,bx18:3072,b
 const frmOf=k=>{const p=ART[k],m=p&&/\/(bx\d+)\.webp$/.exec(p);return m?(FRM[m[1]]||0):0};
 const UFLIP=new Set(['ubx28','yax3']);
 // 原圖朝右的王表：畫成敵人要鏡像成朝左（王站在右邊打山門）
-const BFLIP=new Set(['bx19','bx20','bx22','bx23','bx24','bx26','bx27','bx29','bx30','bx40','bx41','bx42']);
+const BFLIP=new Set(['bx16','bx17','bx18','bx19','bx20','bx22','bx23','bx24','bx25','bx26','bx27','bx29','bx30','bx40','bx41','bx42','bx43']);
 const FBHUE=[-21,174,230,0];
 const FBXC={bell:[35,20,288,282],cauldron:[50,34,261,269],mirror:[64,45,245,258],seal:[61,27,252,275],gourd:[89,31,192,272]};
 const TBXC={0:[101,24,167,279],1:[78,31,224,272],2:[87,15,188,288],3:[28,45,277,258],4:[75,28,214,274],5:[33,31,290,272],7:[84,25,159,278]};
@@ -3803,7 +3803,7 @@ function loreAct(a){if(a==='prolog')storyShow(PROLOG,()=>{});else if(a==='end')s
 function tapFocus(p){const b=B;if(!b||b.state==='done')return false;let best=null,bd=70;for(const e of b.en){if(e.dead||e.x>W)continue;const d=Math.hypot(e.x-p.x,e.y-e.r*.8-p.y);if(d<bd+(e.mega?e.r*.6:0)){bd=d;best=e}}if(!best)return false;
  if(b.body&&!b.body.yh){if(best.mega)return toast('秘境之主無法被點名'),true;if(b.tz.n<1){toast('挑釁次數用完了,等一下回充');return true}b.tz.n--;best.tz=1.4;txt(b.body.x,b.body.y-100,'給我過來!','#ffd34a');b.ln.push({x1:b.body.x,y1:b.body.y-50,x2:best.x,y2:best.y-best.r*.6,l:.3,c:'#ffd34a'});return true}
  b.focus=best;b.focusT=6;txt(best.x,best.y-best.r*2.4,b.body?'衝向牠!':'集火!','#ff6a4a');return true}
-const APPV='1204-E';
+const APPV='1204-F';
 function checkUpdate(){if(location.protocol!=='https:'||window.claude)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const b=document.createElement('div');b.id='updBar';b.innerHTML='有新版本 '+m[1]+'!<button id="updGo" class="primary" style="margin-left:10px;min-height:34px">立即更新</button>';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1e3238;border:1px solid #e2b04a;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(b);b.querySelector('#updGo').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}}).catch(()=>{})}
 setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~今天也有乖乖修行?'],['水…給我水…','這裡的池子太淺了。','咕嚕咕嚕。'],['哼!本座才不是被你打敗的!','火…還能更旺!','不准摸角!'],['轟隆隆~','打雷了打雷了!','嘿嘿,電你一下。'],['……(偷看)','別看我…','黑暗很舒服。'],['飛高高!','爪子癢了。','嘿嘿,惡作劇時間!'],['……不想動。','我是石頭。','不要推我。'],['肚子餓了…','包子!有包子嗎!','吃飽了…再吃一點。'],['(無臉地轉圈圈)','我看得見你喔。','星星在肚子裡。']];
