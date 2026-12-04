@@ -52,6 +52,14 @@ h1{font:900 30px "Noto Serif TC",serif;margin:6px 0 2px;background:linear-gradie
 .ch{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;cursor:pointer;color:var(--ink);text-align:left;box-shadow:none;width:100%}
 .ch:active{background:rgba(226,176,74,.2)}
 .ch .ico{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font:900 24px "Noto Serif TC",serif;flex:none;color:#fff}
+.skg{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
+.skr{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 9px}
+.skr .ico{width:36px;height:36px;font-size:19px;border-radius:9px;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.skr b{display:block;font-size:14px}
+.skr i{display:block;font-style:normal;font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px}
+.skr u{display:block;text-decoration:none;font-size:11px;color:var(--gold);margin-top:3px;opacity:.85}
+.sklab{font-size:12px;color:var(--muted);margin:10px 0 6px}
+.sklab:first-child{margin-top:0}
 .ch b{display:block;font-size:16px}.ch small{color:var(--muted)}
 .tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#d9452b;color:#fff;margin-left:6px}
 .toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:rgba(10,16,18,.9);border:1px solid var(--gold);padding:8px 14px;border-radius:10px;z-index:20;font-weight:700;pointer-events:none;transition:opacity .4s}
@@ -67,6 +75,7 @@ a.back{color:var(--muted);font-size:13px}
  <h1>妖潮倖存</h1><p class="sub">移動閃避,技能自動施放。每一道有自己的三種專屬技能,另外三種是共通的。路上會有妖王攔路,撐過 8 分鐘並擊敗九尾妖狐。</p>
  <div class="heroes" id="heroes"></div>
  <div class="row"><span class="sub" style="margin:0">掌門</span><button class="ghost" id="gm">♂ 男</button><button class="ghost" id="gf">♀ 女</button></div>
+ <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>技能預覽</b><span class="sub" style="margin:0">一局最多帶 5 個</span></div><div id="skp"></div></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>身上裝備</b><span class="sub" style="margin:0">靈石 <b id="st0" style="color:var(--gold)">0</b></span></div><div class="slots" id="eq0"></div><div class="stat" id="sum0" style="margin-top:8px"></div></div>
  <div class="row"><button class="red" id="go" style="font-size:20px;padding:12px 28px">出 戰</button><button id="toEq">🎒 裝備・精煉</button></div>
  <p class="sub">操作:手指按住畫面任一處拖動=移動(電腦用 WASD / 方向鍵)。精英怪會掉寶箱,裡面是裝備。</p>
@@ -125,6 +134,9 @@ const HEROES={xian:{n:'修仙道',w:'sword',d:'飛劍・劍氣・劍雨'},tianji
 const heroImg=(h,g)=>`assets/hero_${h}${g==='f'?'_f':''}.png`;
 function renderMenu(){$('#heroes').innerHTML=Object.entries(HEROES).map(([k,h])=>`<div class="hc${SV.hero===k?' on':''}" data-h="${k}"><img src="${heroImg(k,SV.g)}" alt=""><b>${h.n}</b><small>起手:${h.d}</small></div>`).join('');
  $('#gm').style.outline=SV.g==='m'?'2px solid var(--gold)':'';$('#gf').style.outline=SV.g==='f'?'2px solid var(--gold)':'';
+ const own=[],shr=[];for(const id in WP){const W=WP[id];if(W.j&&W.j!==SV.hero)continue;(W.j?own:shr).push(W)}
+ const skr=W=>`<div class="skr"><span class="ico" style="background:${W.c}">${W.g}</span><span><b>${W.n}</b><i>${W.d(1)}</i><u>進化：${W.en}</u></span></div>`;
+ $('#skp').innerHTML=`<div class="sklab">${HEROES[SV.hero].n} 專屬</div><div class="skg">${own.map(skr).join('')}</div><div class="sklab">四道共通</div><div class="skg">${shr.map(skr).join('')}</div>`;
  $('#st0').textContent=SV.stones;renderSlots('#eq0','#sum0')}
 function renderSlots(sel,sumSel){$(sel).innerHTML=Object.keys(SLOT).map(sl=>{const it=SV.inv.find(x=>x.id===SV.eq[sl]);return `<div class="slot" data-sl="${sl}">${it?icHtml(it):SLOT[sl].n}</div>`}).join('');const t=eqTotals();$(sumSel).innerHTML=Object.keys(t).length?Object.keys(t).map(k=>`<span>${STN[k][0]} <b>+${t[k]}${STN[k][1]}</b></span>`).join(''):'<span>還沒有裝備</span>'}
 $('#heroes').addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(!h)return;SV.hero=h.dataset.h;save();renderMenu()});
@@ -350,13 +362,15 @@ const GROUND=(()=>{const g=document.createElement('canvas');g.width=g.height=256
 /* 異界篇妖怪動圖:1440×1248,4 列(待機 移動 攻擊 受傷)×4 格,每格 360×312 */
 const BXCC={bx0:[95,45,183,259],bx1:[15,109,335,195],bx2:[19,69,331,233],bx3:[28,42,305,261],bx4:[25,91,324,212],bx7:[54,24,253,278],bx10:[39,73,301,229],bx13:[38,52,284,251],bx16:[57,7,233,296],bx19:[37,32,268,271],bx22:[53,34,234,269],bx25:[57,16,242,287],bx28:[24,65,318,238],bx52:[12,27,322,277],bx89:[53,74,247,229],bx90:[58,86,264,217],bx91:[77,103,212,199],bx92:[47,84,262,219],bx93:[50,108,265,195],bx94:[48,77,262,226],bx95:[76,89,214,214],bx96:[55,104,246,199],bx97:[58,74,262,229],bx53:[82,29,189,273],bx54:[73,36,227,267],bx55:[67,9,226,293],bx56:[85,16,191,286],bx57:[83,36,199,267],bx58:[45,57,252,244],bx59:[59,35,286,267],bx60:[56,11,242,291],bx61:[91,20,190,283],bx62:[47,37,282,264],bx98:[41,73,264,230],bx101:[43,33,285,269],bx104:[61,29,226,274],bx107:[85,12,210,290],bx110:[78,12,204,291],bx116:[72,22,223,280],bx121:[52,13,226,290]};
 const BXFM={bx3:16384,bx13:32832,bx16:3072,bx19:32768,bx25:1024,bx28:65504,bx91:1024,bx92:1024,bx96:1024,bx97:1024,bx53:1024,bx54:12288,bx55:2496,bx56:24576,bx59:15,bx60:1024,bx61:96,bx62:15,bx98:8192,bx101:61440,bx104:224,bx107:16399,bx110:8192,bx116:16384,bx121:1536};
+/* 整張圖所有格的聯集外框，避免動作幅度大的格被切到 */
+const BXUN={"bx0":[31,44,261,261],"bx1":[0,45,360,259],"bx2":[0,23,360,281],"bx3":[0,22,360,282],"bx4":[0,67,356,237],"bx7":[7,24,316,280],"bx10":[0,57,360,246],"bx13":[0,41,360,263],"bx16":[19,1,331,303],"bx19":[14,1,331,303],"bx22":[36,22,306,282],"bx25":[9,12,350,292],"bx28":[1,33,358,271],"bx52":[12,1,329,303],"bx89":[35,67,278,237],"bx90":[4,76,340,228],"bx91":[40,72,310,232],"bx92":[23,58,334,246],"bx93":[41,83,292,221],"bx94":[43,60,301,244],"bx95":[25,51,300,253],"bx96":[34,102,325,202],"bx97":[0,63,360,241],"bx53":[12,22,321,282],"bx54":[44,25,307,279],"bx55":[22,7,307,297],"bx56":[42,9,274,295],"bx57":[4,28,340,276],"bx58":[0,35,360,269],"bx59":[12,5,333,299],"bx60":[20,11,312,293],"bx61":[26,11,332,293],"bx62":[14,23,338,281],"bx98":[28,46,287,258],"bx101":[0,24,360,280],"bx104":[2,21,344,283],"bx107":[28,1,302,303],"bx110":[63,11,278,293],"bx116":[19,9,340,295],"bx121":[15,12,342,292]};
 const BXFR=new Set(['bx16','bx19','bx22','bx25','bx53','bx54','bx55','bx56','bx57','bx58','bx59','bx60','bx61','bx62','bx98','bx101','bx104','bx107','bx110','bx116','bx121']);
 function drawBx(key,x,y,h,faceR,row,fr){const im=img('assets/boss/'+key+'.webp');if(!ok(im))return false;
  const cc=BXCC[key];if(!cc)return false;row=row|0;fr=fr|0;
- const cw=cc[2],ch=cc[3],k=h/ch;
+ const u=BXUN[key]||cc,k=h/cc[3],cx=cc[0]+cc[2]/2,by=cc[1]+cc[3];
  const fl=((BXFR.has(key)?1:0)^(faceR?1:0)^(((BXFM[key]||0)>>(row*4+fr))&1))?1:0;
  c.save();c.translate(x,y);if(fl)c.scale(-1,1);
- c.drawImage(im,fr*360+cc[0],row*312+cc[1],cw,ch,-cw*k/2,-ch*k,cw*k,ch*k);c.restore();return true}
+ c.drawImage(im,fr*360+u[0],row*312+u[1],u[2],u[3],(u[0]-cx)*k,(u[1]-by)*k,u[2]*k,u[3]*k);c.restore();return true}
 /* 點陣小人:8 列×6 格(待機 走 跑 攻 施法 受傷 倒地 跳),每格 96×72,腳底在 y=68,圖面向左 */
 const pxSrc=(h,g)=>`assets/px/h_${h}_${g==='f'?'f':'m'}.png`;
 function drawPx(h,g,mv,face,hurt,atk){const im=img(pxSrc(h,g));if(!ok(im))return false;
