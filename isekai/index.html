@@ -484,7 +484,7 @@ const SETN={fox:'青丘狐靈套',iron:'玄鐵重裝套',wind:'疾風獵影套'}
 const BWP=['bw1','bw2','bw3','bw4','bw5','bw6','bw7','bw8'],SETK=['sf1','sf2','sf3','si1','si2','si3','sv1','sv2','sv3'];
 function setCnt(){const c={};for(const q in S.eq){const it=item(S.eq[q]);if(it&&IT[it.k].set)c[IT[it.k].set]=(c[IT[it.k].set]||0)+1}return c}
 Object.assign(IT,{ws1:{n:'白蠟長槍',s:'w',t:1,atk:6},ws2:{n:'破甲長槍',s:'w',t:2,atk:13,crit:.02},ws3:{n:'龍牙長槍',s:'w',t:3,atk:23,crit:.05}});
-Object.assign(IT,{wk1:{n:'皮革指虎',s:'w',t:1,atk:5,agi:1},wk2:{n:'精鋼指虎',s:'w',t:2,atk:12,agi:2,crit:.03},wk3:{n:'伏魔指虎',s:'w',t:3,atk:21,agi:3,crit:.06}});
+Object.assign(IT,{wk1:{n:'皮革指虎',s:'w',t:1,atk:5,str:2,int:2},wk2:{n:'精鋼指虎',s:'w',t:2,atk:12,str:3,int:3},wk3:{n:'伏魔指虎',s:'w',t:3,atk:21,str:4,int:4}});
 Object.assign(IT,{wl1:{n:'長柄大劍',s:'w',t:1,atk:7,crit:.03},wl2:{n:'破軍大劍',s:'w',t:2,atk:15,crit:.05},wl3:{n:'星隕大劍',s:'w',t:3,atk:26,crit:.08},wg1:{n:'闊刃巨劍',s:'w',t:1,atk:8},wg2:{n:'斬馬巨劍',s:'w',t:2,atk:17,crit:.02},wg3:{n:'裁日巨劍',s:'w',t:3,atk:29,crit:.04}});
 Object.assign(IT,{q1:{n:'木箭',s:'o',t:1,bow:1,atk:2},q2:{n:'鐵箭',s:'o',t:2,bow:1,atk:5,crit:.02},q3:{n:'靈箭',s:'o',t:3,bow:1,atk:9,crit:.04}});
 const kdOf=k=>(IT[k]&&IT[k].kd)||'';
@@ -639,7 +639,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BAGMAX=100;const BUILD='1205-0020';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1205-0050';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
