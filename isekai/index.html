@@ -639,7 +639,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BAGMAX=100;const BUILD='1205-0050';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1205-0115';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
@@ -1310,6 +1310,7 @@ CARD.ember={n:'餘燼疾妖卡',b:{spd:12,agi:3}};CARD.cinder={n:'熔岩石妖�
 PETS.m_ember={n:MON.ember.n,b:{spdP:.04},w:'ember'};PETS.m_cinder={n:MON.cinder.n,b:{def:7},w:'cinder'};
 {const c={yao:'D',yao2:'A',wolf:'A',fast:'U',stone:'D',arch:'A',hex:'A',heal:'D',fox:'A',taowu:'A',qiongqi:'A',taotie:'D',ember:'U',cinder:'D',huodou:'A',fuyao:'U',chiwei:'U',zhujian:'U',jingshi:'D',hanjing:'D',yexun:'U',yejian:'U',shoumu:'D',duzhang:'U',yanwu:'U'};for(const k in CARD)CARD[k].c=c[k]||'U'}
 const CDN={A:'武器卡',D:'防具卡',U:'飾品卡'},CDW={A:'武器',D:'衣服、頭盔、手套、披風、盾牌',U:'鞋子、飾品、箭矢'};
+const CDS={A:'武器',D:'防具',U:'飾品'},cName=k=>{const d=CARD[k];return d?d.n+(CDS[d.c]?'（'+CDS[d.c]+'）':''):k};
 const itCls=it=>{const d=IT[it.k];return d.s==='w'?'A':(d.s==='o'&&d.bow)||d.s==='b'||d.s==='c'?'U':'D'},cardOk=(k,it)=>!!CARD[k]&&CARD[k].c===itCls(it)&&!it.cd.includes(k);
 const cardWhy=(k,it)=>!CARD[k]?'':it.cd.includes(k)?'這件裝備已經鑲了同一張卡。':CARD[k].c!==itCls(it)?CARD[k].n+'是'+CDN[CARD[k].c]+'，只能鑲在'+CDW[CARD[k].c]+'上。':'';
 function cardFix(){if(S.cdv===2)return;S.cdv=2;let n=0;for(const it of (S.inv||[]).concat(S.bank||[])){if(!it||!it.cd||!it.cd.length)continue;const keep=[];for(const k of it.cd){if(CARD[k]&&CARD[k].c===itCls(it)&&!keep.includes(k))keep.push(k);else if(CARD[k]){S.card[k]=(S.card[k]||0)+1;n++}}it.cd=keep}BC=null;if(n)setTimeout(()=>say('卡片規則調整：'+n+' 張不合新規則的卡已退回背包'),1500)}
@@ -1332,7 +1333,7 @@ function gachaRoll(){const r=Math.random()*100,pk=a=>a[Math.random()*a.length|0]
  else if(r<41){const k=pk(SCS)+'_2';S.scr[k]=(S.scr[k]||0)+1;t=scN(k);q=2}
  else if(r<56){const k=pk(SCS)+'_1';S.scr[k]=(S.scr[k]||0)+1;t=scN(k)}
  else if(r<64){S.mat.prot++;t='保護符 ×1';q=2}
- else if(r<71){const k=pk(Object.keys(CARD).filter(k=>!MON[k].boss));S.card[k]=(S.card[k]||0)+1;S.cdex[k]=1;t=CARD[k].n;q=2}
+ else if(r<71){const k=pk(Object.keys(CARD).filter(k=>!MON[k].boss));S.card[k]=(S.card[k]||0)+1;S.cdex[k]=1;t=cName(k);q=2}
  else if(r<86){const k=Math.random()<.5?'ore':'iron';S.mat[k]+=3;t=MATN[k]+' ×3'}
  else{const k=pk(['hp2','mp2']);S.pot[k]+=3;t=POTN[k]+' ×3'}
  BC=null;return[t,q]}
@@ -1388,7 +1389,7 @@ function doDrop(id){const i=S.inv.findIndex(q=>q.id===id);if(i<0)return;if(isEq(
  if(NET.on)try{netEv('dp',{x:P.x,y:P.y,mp:CUR,it:{ty:'eq',k:x.k,obj:x},did})}catch(e){}
  say('丟下了 '+iName(x));save();panel(true)}
 const SBOX=a=>({pot:S.pot,scr:S.scr,els:S.els,card:S.card,mat:S.mat})[a];
-function sName(a,k){try{return a==='pot'?POTN[k]:a==='scr'?scN(k):a==='els'?EL[k].n+'靈符':a==='card'?CARD[k].n:MATN[k]||k}catch(e){return k}}
+function sName(a,k){try{return a==='pot'?POTN[k]:a==='scr'?scN(k):a==='els'?EL[k].n+'靈符':a==='card'?cName(k):MATN[k]||k}catch(e){return k}}
 function doDropS(a,k,n){const bx=SBOX(a);if(!bx)return;const have=bx[k]||0;if(have<=0){say('沒有這個東西');return}
  n=Math.max(1,Math.min(Math.floor(n)||1,have));bx[k]=have-n;
  const it={ty:a,k,n},did=(NET.uid||'me')+':'+a+k+':'+Date.now()%1e6;
@@ -1412,7 +1413,7 @@ function drops(m){const bs=m.d.boss,el=(m.d.sv&&m.d.boss)||bs,r=Math.random,tp=T
  if(r()<(el?.8:.07))ground(m,{it:{ty:'pot',k:(r()<.5?'hp':'mp')+(CUR>=3?2:1)}})}
 const MATN={ore:'靈礦',iron:'玄鐵',prot:'保護符',tk:'扭蛋券',home:'回城符',food:'寵物糧',herb:'靈草',core:'妖核',seal:'收妖符'};
 function pickup(it){let n='',NK=it.ty==='eq'?'':(it.ty||'card')+':'+it.k;if(it.ty==='eq'){if(S.inv.length>=BAGMAX){n='背包已滿';}else{const o=it.obj,x=o?Object.assign({},o,{id:S.nid++,en:Object.assign({},o.en||{}),cd:(o.cd||[]).slice()}):mkItem(it.k);S.inv.push(x);n=iName(x);NK='eq:'+x.id}}
- else if(it.ty==='mat'){const q=it.n||1;S.mat[it.k]=(S.mat[it.k]||0)+q;n=MATN[it.k]+' ×'+q}else if(it.ty==='scr'){const q=it.n||1;S.scr[it.k]=(S.scr[it.k]||0)+q;n=scN(it.k)+(q>1?' ×'+q:'')}else if(it.ty==='pot'){const q=it.n||1;S.pot[it.k]=(S.pot[it.k]||0)+q;n=POTN[it.k]+(q>1?' ×'+q:'')}else if(it.ty==='els'){const q=it.n||1;S.els[it.k]=(S.els[it.k]||0)+q;n=EL[it.k].n+'靈符'+(q>1?' ×'+q:'')}else{const q=it.n||1;S.card[it.k]=(S.card[it.k]||0)+q;if(!S.cdex[it.k]){S.cdex[it.k]=1;BC=null}n=CARD[it.k].n+(q>1?' ×'+q:'')}
+ else if(it.ty==='mat'){const q=it.n||1;S.mat[it.k]=(S.mat[it.k]||0)+q;n=MATN[it.k]+' ×'+q}else if(it.ty==='scr'){const q=it.n||1;S.scr[it.k]=(S.scr[it.k]||0)+q;n=scN(it.k)+(q>1?' ×'+q:'')}else if(it.ty==='pot'){const q=it.n||1;S.pot[it.k]=(S.pot[it.k]||0)+q;n=POTN[it.k]+(q>1?' ×'+q:'')}else if(it.ty==='els'){const q=it.n||1;S.els[it.k]=(S.els[it.k]||0)+q;n=EL[it.k].n+'靈符'+(q>1?' ×'+q:'')}else{const q=it.n||1;S.card[it.k]=(S.card[it.k]||0)+q;if(!S.cdex[it.k]){S.cdex[it.k]=1;BC=null}n=cName(it.k)+(q>1?' ×'+q:'')}
  dmgNum(P.x,P.y-84,'獲得 '+n,it.ty==='card'?'#d7a0ff':it.ty==='eq'?'#7fd0ff':'#b8f0c0');DN[DN.length-1].t=-.6;if(NK)NEWI.add(NK);$('#bst').classList.toggle('dot',NEWI.size>0||S.pts>0)}
 function bossKill(m){const first=!S.bk[m.k];S.bk[m.k]=(S.bk[m.k]||0)+1;say('討伐成功：'+m.d.n+(first?'　首殺獎勵已送回宗門':''));
  if(first){try{const o=JSON.parse(localStorage.getItem('lingji-isekai-out')||'{}');o.stones=(o.stones||0)+300;o.log=(o.log||[]).concat(m.d.n);localStorage.setItem('lingji-isekai-out',JSON.stringify(o))}catch(e){}}save()}
@@ -1865,7 +1866,7 @@ const SCC=['#5a8a5a','#3a6ac0','#c0483a'];
 function pBag(){let h='';SEENB.add(BT);
  if(CONF){const it=cItem(CONF.id);if(!it||!canPut(CONF.src,it))CONF=null}
  if(CONF){}
- else if(HOLD){const[a,k]=HOLD.split(':');h+=`<div class="note">已拿起 <b>${a==='scr'?scN(k):a==='els'?EL[k].n+'靈符':CARD[k].n}</b>，請點要使用的裝備（綠框是可以用的）。<button class="pb s g" data-cf="0" style="margin-left:6px">放下</button></div>`}
+ else if(HOLD){const[a,k]=HOLD.split(':');h+=`<div class="note">已拿起 <b>${a==='scr'?scN(k):a==='els'?EL[k].n+'靈符':cName(k)}</b>，請點要使用的裝備（綠框是可以用的）。<button class="pb s g" data-cf="0" style="margin-left:6px">放下</button></div>`}
  const slotC=sl=>{const x=item(S.eq[sl]);return x?eqCell('slot:'+sl,x):`<div class="cell" data-c="slot:${sl}"><s style="left:0;right:0;bottom:15px;text-align:center;font-size:10px;opacity:.5">${SLOT[sl]}</s></div>`},hu=heroURL();
  h+=`<div class="bagw"><div class="chp"><h3>角色</h3><div class="chb"><div class="chs">${['w','h','a','g'].map(slotC).join('')}</div><div class="chm">${hu?`<img class="hero" src="${hu}" alt="">`:''}%%INFO%%</div><div class="chs">${['o','m','b','c'].map(slotC).join('')}</div></div></div><div class="bgp"><h3>背包 <span style="letter-spacing:0;font-size:11px;font-weight:600">${BT==='eq'?S.inv.length+'／'+BAGMAX:''}</span></h3><div class="grid" data-c="bag">`;
  if(BT==='eq'){const bag=S.inv.filter(x=>!isEq(x.id));h+=bag.map(x=>eqCell('eq:'+x.id,x)).join('');for(let i=bag.length;i<Math.max(15,Math.ceil(bag.length/5)*5);i++)h+='<div class="cell"></div>'}
@@ -1878,7 +1879,7 @@ function pBag(){let h='';SEENB.add(BT);
  if(x)h+=`<div class="info"><span class="q${IT[x.k].t}"><b>${esc(iName(x))}</b><small>${slotN(x.k)}・${bTxt(iBon(x))}</small><small>附魔剩餘 ${x.es} 次${Object.keys(x.en).length?'（已附：'+bTxt(x.en)+'）':''}・卡槽 ${x.cd.length}/${x.cs}${x.cd.length?'（'+x.cd.map(q=>CARD[q].n).join('、')+'）':''}</small>${(()=>{const st=IT[x.k].set;if(!st)return '';const n=setCnt()[st]||0;return `<small style="color:#17955a;font-weight:800">${SETN[st]}　已裝備 ${n}/3</small>`+SETD[st].map((t,i)=>`<small style="color:${n>=i+2?'#17955a':'#8a8f9c'}">${n>=i+2?'✔':'・'} ${i+2} 件：${t}</small>`).join('')})()}${(()=>{const r=isEq(x.id)?'':(canUse(x.k)||(IT[x.k].bow&&!isBow()?'箭矢要先裝備弓或弩才能用。':''));return r?`<small style="color:#c82a1a;font-weight:800">⚠ ${r}</small>`:''})()}</span><button class="pb s" data-eq="${x.id}">${isEq(x.id)?'卸下':'裝備'}</button>${isEq(x.id)?'':`<button class="pb s g" data-drop="${x.id}">丟棄</button>`}</div>`;
  else if(a==='scr'&&S.scr[k])h+=`<div class="info"><span><b>${scN(k)}</b> ×${S.scr[k]}<small>${scD(k)}</small><small>拖到裝備上，或點兩下再選裝備。</small></span>${dBtn('scr',k,S.scr[k])}</div>`;
  else if(a==='els'&&S.els[k])h+=`<div class="info"><span><b style="color:${EL[k].c}">${EL[k].n}靈符</b> ×${S.els[k]}<small>用在武器：攻擊變成${EL[k].n}屬性，剋${EL[BEAT[k]].n}。用在防具：減少${EL[BEAT[k]].n}屬性的傷害。</small><small>拖到武器或防具上，或點兩下再選裝備。</small></span>${dBtn('els',k,S.els[k])}</div>`;
- else if(a==='card'&&S.card[k])h+=`<div class="info">${CIMG[k]?`<img src="${CIMG[k]}" alt="">`:''}<span><b>${CARD[k].n}</b> ×${S.card[k]}<small>${bTxt(CARD[k].b)}</small><small>拖到有空卡槽的裝備上，或點兩下再選裝備。</small></span>${dBtn('card',k,S.card[k])}</div>`;
+ else if(a==='card'&&S.card[k])h+=`<div class="info">${CIMG[k]?`<img src="${CIMG[k]}" alt="">`:''}<span><b>${cName(k)}</b> ×${S.card[k]}<small>${bTxt(CARD[k].b)}</small><small>拖到有空卡槽的裝備上，或點兩下再選裝備。</small></span>${dBtn('card',k,S.card[k])}</div>`;
  else if(a==='pot'&&S.pot[k])h+=`<div class="info"><span><b>${POTN[k]}</b> ×${S.pot[k]}<small>${k[0]==='h'?'回復生命 ':'回復靈力 '}${POTV[k]}。也可以按畫面左上的快捷鍵。</small></span><button class="pb s" data-usep="${k}">使用</button>${dBtn('pot',k,S.pot[k])}</div>`;
  else if(a==='mat'&&S.mat[k])h+=`<div class="info"><span><b>${MATN[k]}</b> ×${S.mat[k]}<small>${({ore:'精煉武器用（找煉器師）',iron:'精煉防具、鞋子、飾品用（找煉器師）',prot:'精煉失敗時不掉級',tk:'交給扭蛋女神',home:'立刻回到青石鎮',food:'到馴獸師那裡餵寵物'})[k]}</small></span>${k==='home'?`<button class="pb s" data-home="1" ${CUR!==0?'':'disabled'}>使用</button>`:''}${dBtn('mat',k,S.mat[k])}</div>`;
  else{const ST=[['攻擊',Math.round(atkP())],['靈攻',Math.round(magP())],['防禦',Math.round(defV())],['生命',Math.round(hpMax())],['靈力',Math.round(mpMax())],['爆擊',Math.round((B().crit||0)*100)+'%']];
@@ -1897,7 +1898,7 @@ function heroURL(){const im=IMG.hero;if(!im)return'';try{const q=im._s||1,fw=im.
 let RMSG='';let DROPQ=null;let DROPS=null;
 function dlg(){const el=$('#dlg');let h='';
  if(CONF&&CONF.src.slice(0,3)==='els'){const it=cItem(CONF.id),k=CONF.src.split(':')[1],w=IT[it.k].s==='w';h=`<b>注入五行</b><br>${EL[k].n}靈符 → ${esc(iName(it))}<br><span style="color:${EL[k].c}">${w?'攻擊變成'+EL[k].n+'屬性：打'+EL[BEAT[k]].n+'屬性的妖怪傷害 ×1.5，打'+EL[weakOf(k)].n+'屬性 ×0.7':'防禦變成'+EL[k].n+'屬性：受到'+EL[BEAT[k]].n+'屬性攻擊 ×0.75，受到'+EL[weakOf(k)].n+'屬性攻擊 ×1.3'}</span><small>${it.el?'會蓋掉原本的'+EL[it.el].n+'屬性。':''}不佔附魔次數，必定成功。</small><button class="pb" data-cf="1">確定</button><button class="pb g" data-cf="0">取消</button>`}
- else if(CONF){const it=cItem(CONF.id),[a,k]=CONF.src.split(':');h=`<b>${a==='scr'?'附魔':'鑲卡'}</b><br>${a==='card'&&CIMG[k]?`<img src="${CIMG[k]}" alt="">`:''}${a==='scr'?scN(k):CARD[k].n} → ${esc(iName(it))}<br>${a==='scr'?'<span style="color:#ffe27a">'+scD(k)+'</span><small>這件裝備剩餘 '+it.es+' 次。不論成功或失敗，符都會消失、次數 −1。</small>':'<span style="color:#ffe27a">〔'+CDN[CARD[k].c]+'〕'+bTxt(CARD[k].b)+'</span><small>卡槽 '+it.cd.length+'/'+it.cs+'。全身同名的卡只會生效一張。鑲上去就拿不下來了。</small>'}<button class="pb" data-cf="1">確定</button><button class="pb g" data-cf="0">取消</button>`}
+ else if(CONF){const it=cItem(CONF.id),[a,k]=CONF.src.split(':');h=`<b>${a==='scr'?'附魔':'鑲卡'}</b><br>${a==='card'&&CIMG[k]?`<img src="${CIMG[k]}" alt="">`:''}${a==='scr'?scN(k):cName(k)} → ${esc(iName(it))}<br>${a==='scr'?'<span style="color:#ffe27a">'+scD(k)+'</span><small>這件裝備剩餘 '+it.es+' 次。不論成功或失敗，符都會消失、次數 −1。</small>':'<span style="color:#ffe27a">〔'+CDN[CARD[k].c]+'〕'+bTxt(CARD[k].b)+'</span><small>卡槽 '+it.cd.length+'/'+it.cs+'。全身同名的卡只會生效一張。鑲上去就拿不下來了。</small>'}<button class="pb" data-cf="1">確定</button><button class="pb g" data-cf="0">取消</button>`}
  else if(DROPQ!=null){const it=item(DROPQ);h=it?`<b>丟棄裝備</b><br>${esc(iName(it))}<br><span style="color:#ffb0a0">會掉在你腳邊，${NET.on&&S.party?'同隊的人也撿得到':'可以再撿回來'}。離開地圖就不見了。</span><small>${bTxt(iBon(it))}</small><button class="pb" data-dcf="1">確定丟棄</button><button class="pb g" data-dcf="0">取消</button>`:'';}
  else if(DROPS){const[a,k,n]=DROPS;h=`<b>丟棄物品</b><br>${esc(sName(a,k))} ×${n}<br><span style="color:#ffb0a0">會掉在你腳邊，${NET.on&&S.party?'同隊的人也撿得到':'可以再撿回來'}。離開地圖就不見了。</span><button class="pb" data-dscf="1">確定丟棄</button><button class="pb g" data-dscf="0">取消</button>`}
  else if(RMSG)h=RMSG+'<br><button class="pb" data-cf="0">好</button>';
@@ -1906,7 +1907,7 @@ function dlg(){const el=$('#dlg');let h='';
  else if(DLGK){const b=KB();h='<b>鍵盤設定</b><small style="margin-bottom:6px">點右邊的按鈕，再按下想用的鍵。按到別的動作正在用的鍵，兩個會互換。Esc 取消。</small>'+KBN.map(k=>`<div class="kr"><span>${k[1]}</span><button class="pb s${KCAP===k[0]?' w':''}" data-kb="${k[0]}">${KCAP===k[0]?'請按一個鍵…':kName(b[k[0]])}</button></div>`).join('')+'<div style="text-align:center"><button class="pb" data-kbx="1">完成</button><button class="pb g" data-kbr="1">還原預設</button></div>'}
  el.classList.toggle('wide',!CONF&&!RMSG&&!DLGP&&DLGK);el.innerHTML=h?'<div>'+h+'</div>':'';el.style.display=h?'flex':'none'}
 function doPut(src,it){const[a,k]=src.split(':');if(a==='els'){if(!(S.els[k]>0))return;S.els[k]--;it.el=k;RMSG='<div class="big" style="color:'+EL[k].c+'">✨ 注入'+EL[k].n+'靈</div>'+esc(iName(it))+'<small>'+(IT[it.k].s==='w'?'攻擊帶'+EL[k].n+'屬性，剋'+EL[BEAT[k]].n:'防禦變成'+EL[k].n+'屬性，'+EL[BEAT[k]].n+'屬性的攻擊對妳減傷')+'</small>';BC=null;return}if(a==='scr'){const[st,g]=k.split('_');if(!(it.es>0&&S.scr[k]>0))return;S.scr[k]--;it.es--;if(Math.random()<SCG[g].r){it.en[st]=(it.en[st]||0)+SCG[g].v;RMSG='<div class="big" style="color:#ffe27a">✨ 附魔成功！</div>'+esc(iName(it))+'<br>'+BN_[st]+' +'+SCG[g].v+'<small>剩餘 '+it.es+' 次</small>'}else RMSG='<div class="big" style="color:#9aa0b8">💨 附魔失敗</div>符消失了。<br>'+esc(iName(it))+'<small>剩餘 '+it.es+' 次</small>'}
- else{if(!(it.cd.length<it.cs&&S.card[k]>0&&cardOk(k,it)))return;S.card[k]--;it.cd.push(k);RMSG='<div class="big" style="color:#ffe27a">✨ 鑲卡完成</div>'+(CIMG[k]?`<img src="${CIMG[k]}" alt="">`:'')+CARD[k].n+' → '+esc(iName(it))+'<small>'+bTxt(CARD[k].b)+'</small>'}BC=null}
+ else{if(!(it.cd.length<it.cs&&S.card[k]>0&&cardOk(k,it)))return;S.card[k]--;it.cd.push(k);RMSG='<div class="big" style="color:#ffe27a">✨ 鑲卡完成</div>'+(CIMG[k]?`<img src="${CIMG[k]}" alt="">`:'')+cName(k)+' → '+esc(iName(it))+'<small>'+bTxt(CARD[k].b)+'</small>'}BC=null}
 function askPut(src,c){const it=cItem(c);if(!it)return;if(!canPut(src,it)){NOTE=src[0]==='e'?'五行靈符只能用在武器或防具上，而且不能跟現在的屬性一樣。':src[0]==='s'?'這件裝備的附魔次數用完了。':(!it.cs?'這件裝備沒有卡槽。':it.cd.length>=it.cs?'這件裝備的卡槽滿了。':cardWhy(src.split(':')[1],it));HOLD='';return}CONF={src,id:c};HOLD='';CSEL=c}
 function tapCell(c){const now=Date.now(),a=c.split(':')[0];NOTE='';
  if(CONF){}
@@ -1938,7 +1939,7 @@ function pItem(it){const d=IT[it.k],eq=isEq(it.id),mat=d.s==='w'?'ore':'iron',co
  if(SUB==='ref')h+=it.r>=10?'<div class="note">已精煉到最高 +10。</div>':`<div class="note">+${it.r} → +${it.r+1}　成功率 <b>${Math.round(rate*100)}%</b>${it.r<4?'（安全）':''}<br>消耗：${MATN[mat]} ×1（持有 ${S.mat[mat]}）、靈石 ${cost}<br>${it.r<4?'':'失敗：精煉 −1、材料消失。使用保護符則不會掉級。'}</div>
   <div class="row"><span>${it.r>=4?`<label><input type="checkbox" id="prot" ${S.mat.prot?'':'disabled'}> 使用保護符（持有 ${S.mat.prot}）</label>`:''}</span><button class="pb" data-ref="${it.id}" ${S.mat[mat]>=1&&S.coin>=cost?'':'disabled'}>精煉</button></div>`;
  if(SUB==='en'){const ks=Object.keys(S.scr).filter(k=>S.scr[k]>0);h+=it.es<=0?'<div class="note">這件裝備的附魔次數用完了。</div>':`<div class="note">剩餘 ${it.es} 次。不論成功或失敗，符都會消失、次數 −1。</div>`+(ks.length?ks.map(k=>`<div class="row"><span>${scN(k)} ×${S.scr[k]}<small>${scD(k)}</small></span><button class="pb s" data-en="${k}">使用</button></div>`).join(''):'<div class="row"><small>沒有附魔符。妖怪會掉落，商店可以買「穩」字符。</small></div>')}
- if(SUB==='cd'){const ks=Object.keys(S.card).filter(k=>S.card[k]>0);h+=it.cs===0?'<div class="note">這件裝備沒有卡槽。</div>':it.cd.length>=it.cs?'<div class="note">卡槽已滿。</div>':`<div class="note">這件裝備只能鑲「${CDN[itCls(it)]}」。全身同名的卡只會生效一張。鑲上去就拿不下來了。</div>`+(ks.length?ks.map(k=>`<div class="row"${cardOk(k,it)?'':' style="opacity:.45"'}><span>${CARD[k].n} ×${S.card[k]}<small>〔${CDN[CARD[k].c]}〕${bTxt(CARD[k].b)}</small></span><button class="pb s" data-cd="${k}">鑲入</button></div>`).join(''):'<div class="row"><small>沒有卡片。妖怪有小機率掉落自己的卡。</small></div>')}
+ if(SUB==='cd'){const ks=Object.keys(S.card).filter(k=>S.card[k]>0);h+=it.cs===0?'<div class="note">這件裝備沒有卡槽。</div>':it.cd.length>=it.cs?'<div class="note">卡槽已滿。</div>':`<div class="note">這件裝備只能鑲「${CDN[itCls(it)]}」。全身同名的卡只會生效一張。鑲上去就拿不下來了。</div>`+(ks.length?ks.map(k=>`<div class="row"${cardOk(k,it)?'':' style="opacity:.45"'}><span>${cName(k)} ×${S.card[k]}<small>〔${CDN[CARD[k].c]}〕${bTxt(CARD[k].b)}</small></span><button class="pb s" data-cd="${k}">鑲入</button></div>`).join(''):'<div class="row"><small>沒有卡片。妖怪有小機率掉落自己的卡。</small></div>')}
  return h}
 function pTree(){const ch=chain(),tag=(j,lv)=>{const on=ch.includes(j),can=JOB[j].from===S.job&&S.lv>=JOB[j].lv;return `<span style="display:inline-block;margin:2px 3px;padding:3px 9px;border-radius:9px;font-weight:800;font-size:13px;border:1px solid ${on?'#ffd76a':can?'#7fe0a0':'#4a5070'};background:${on?'#ffd76a':'#262b44'};color:${on?'#1a1e30':can?'#b8f0c0':'#cfc8b4'}">${JOB[j].n}</span>`};
  let h=`<div class="sec">轉職樹</div><div class="row"><span>${tag('nov')}<small>起始職業。黃底是妳走過的路，綠框是現在可以轉的。</small></span></div>`;
@@ -1983,7 +1984,7 @@ let DXT='m';
 function pDex(){const dx=dexN(),elc=e=>`<i style="font-style:normal;display:inline-block;min-width:18px;border-radius:9px;padding:0 5px;font-size:10px;font-weight:800;color:#fff;background:${e==='jin'?'#c8a030':e==='tu'?'#a8743a':EL[e].c};text-shadow:0 1px 0 rgba(0,0,0,.35)">${EL[e].n}</i>`;
  let h=`<div class="dxh"><div class="cdx"><small>怪物圖鑑</small><b>${dx[0]}<span>／${Object.keys(MON).length}</span></b><em>攻擊、靈攻 +${dx[0]}%</em></div><div class="cdx"><small>卡片收集</small><b>${dx[1]}<span>／${Object.keys(CARD).length}</span></b><em>生命 +${dx[1]*10}</em></div><div class="tabs"><button data-dxt="m" class="${DXT==='m'?'on':''}">怪物</button><button data-dxt="c" class="${DXT==='c'?'on':''}">卡片</button></div></div><div class="dxg">`;
  if(DXT==='m')for(const k in MON){const d=MON[k],n=S.dex[k]||0,nd=dexNeed(k),ok=n>=nd,u=monURL(k);h+=`<div class="cdx dxc${n?'':' un'}${ok?' ok':''}${d.boss?' bs':''}"><div class="im">${u?`<img src="${u}" alt="">`:''}${ok?'<u>✓</u>':''}</div><b>${n?d.n:'？？？'}</b><small>${n?'Lv.'+d.lv:''} ${n&&d.el?elc(d.el)+' 怕'+EL[weakOf(d.el)].n:''}${n?'':(MAPS[MONMAP[k]]?MAPS[MONMAP[k]].n:'')}</small><div class="xb"><i style="width:${Math.min(100,n/nd*100)}%"></i><span>${Math.min(n,nd)} / ${nd}</span></div></div>`}
- else for(const k in CARD){const got=S.cdex[k];if(got&&!CIMG[k])rgNeed(k);h+=`<div class="cdx dxc cd${got?' ok':' un'}"><div class="im">${CIMG[k]?`<img src="${CIMG[k]}" alt="">`:''}</div><b>${got?CARD[k].n:'？？？'}</b><small>${got?bTxt(CARD[k].b):'尚未取得'}</small></div>`}
+ else for(const k in CARD){const got=S.cdex[k];if(got&&!CIMG[k])rgNeed(k);h+=`<div class="cdx dxc cd${got?' ok':' un'}"><div class="im">${CIMG[k]?`<img src="${CIMG[k]}" alt="">`:''}</div><b>${got?cName(k):'？？？'}</b><small>${got?bTxt(CARD[k].b):'尚未取得'}</small></div>`}
  return h+'</div>'}
 const tierOpen=()=>{const n=Object.keys(S.seen).length;return n>=5?3:n>=3?2:1};
 function goods(){if(AT==='eq')return Object.keys(IT).filter(k=>IT[k].t<=tierOpen()&&!IT[k].nos).map(k=>['eq',k,[0,60,260,700][IT[k].t]]);
@@ -2014,7 +2015,7 @@ const NUI={
    if(S.mat.home){cnt++;h+=row('',MATN.home+' ×'+S.mat.home,'立刻回到青石鎮',sb('mat','home',S.mat.home,sPrice('mat','home')))}}
   else if(ET==='scr'){for(const k in S.scr)if(S.scr[k]){cnt++;h+=row('',scN(k)+' ×'+S.scr[k],scD(k),sb('scr',k,S.scr[k],sPrice('scr',k)))}
    for(const k in EL)if(S.els[k]){cnt++;h+=row('',EL[k].n+'靈符 ×'+S.els[k],'讓武器或防具帶'+EL[k].n+'屬性',sb('els',k,S.els[k],sPrice('els',k)))}}
-  else{for(const k in CARD)if(S.card[k]){cnt++;h+=row('',CARD[k].n+' ×'+S.card[k],bTxt(CARD[k].b),sb('card',k,S.card[k],sPrice('card',k)))}
+  else{for(const k in CARD)if(S.card[k]){cnt++;h+=row('',cName(k)+' ×'+S.card[k],bTxt(CARD[k].b),sb('card',k,S.card[k],sPrice('card',k)))}
    for(const k of ['ore','iron','prot','tk','food','herb','core','seal'])if(S.mat[k]){cnt++;h+=row('',MATN[k]+' ×'+S.mat[k],'',sb('mat',k,S.mat[k],sPrice('mat',k)))}}
   if(!cnt)h+='<div class="row"><small>這個分頁沒有可以賣的東西。</small></div>';
   return h},
@@ -2091,7 +2092,7 @@ $('#pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(D.ref){const it=item(+D.ref),mat=IT[it.k].s==='w'?'ore':'iron',cost=20*(it.r+1),pr=$('#prot')&&$('#prot').checked&&S.mat.prot>0;
   if(it.r<10&&S.mat[mat]>=1&&S.coin>=cost){S.mat[mat]--;S.coin-=cost;if(Math.random()<RR[it.r]){it.r++;NOTE='✨ 精煉成功！現在是 +'+it.r}else if(pr){S.mat.prot--;NOTE='精煉失敗。保護符生效，等級維持 +'+it.r}else{it.r=Math.max(0,it.r-1);NOTE='精煉失敗……掉到 +'+it.r}BC=null}}
  else if(D.en){const it=item(SEL),[a,g]=D.en.split('_');if(it&&it.es>0&&S.scr[D.en]>0){S.scr[D.en]--;it.es--;if(Math.random()<SCG[g].r){it.en[a]=(it.en[a]||0)+SCG[g].v;NOTE='✨ 附魔成功！'+BN_[a]+' +'+SCG[g].v}else NOTE='附魔失敗，符消失了。剩餘 '+it.es+' 次';BC=null}}
- else if(D.cd){const it=item(SEL);if(it&&!cardOk(D.cd,it))NOTE=cardWhy(D.cd,it);else if(it&&it.cd.length<it.cs&&S.card[D.cd]>0){S.card[D.cd]--;it.cd.push(D.cd);NOTE='已鑲入 '+CARD[D.cd].n;BC=null}}
+ else if(D.cd){const it=item(SEL);if(it&&!cardOk(D.cd,it))NOTE=cardWhy(D.cd,it);else if(it&&it.cd.length<it.cs&&S.card[D.cd]>0){S.card[D.cd]--;it.cd.push(D.cd);NOTE='已鑲入 '+cName(D.cd);BC=null}}
  else if(D.job)setJob(D.job);
  else if(D.up){const k=D.up,lv=S.sk[k]||0;if(S.sp>0&&lv<skMax(k)&&reqOk(k)&&chain().includes(SKL[k].j)){S.sk[k]=lv+1;S.sp--;BC=null;fixBar();if(!lv&&!SKL[k].pas&&S.bar.length<4){S.bar.push(k)}skBtns()}}
  else if(D.buy){const g=goods()[+D.buy];if(g&&S.coin>=g[2]){if(g[0]==='eq'&&S.inv.length>=BAGMAX)NOTE='背包已滿';else{S.coin-=g[2];if(g[0]==='mat')S.mat[g[1]]++;else if(g[0]==='scr')S.scr[g[1]]=(S.scr[g[1]]||0)+1;else if(g[0]==='pot')S.pot[g[1]]++;else if(g[0]==='els')S.els[g[1]]=(S.els[g[1]]||0)+1;else if(g[0]==='pet'){S.pets[g[1]]={lv:1,xp:0};if(!S.pet)S.pet=g[1];BC=null}else S.inv.push(mkItem(g[1]));NOTE='已購買 '+gName(g)}}}
