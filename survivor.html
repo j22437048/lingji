@@ -68,13 +68,13 @@ a.back{color:var(--muted);font-size:13px}
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="hud" hidden><div class="xp"><i id="xpb"></i></div><div class="hrow"><span>Lv <b id="lv">1</b> ・ 擊殺 <b id="kc">0</b> ・ 💎<b id="gs">0</b></span><span class="t" id="tm">0:00</span><button id="pz" class="ghost">⏸</button></div><div id="wl"></div></div>
+<div id="hud" hidden><div class="xp"><i id="xpb"></i></div><div class="hrow"><span>Lv <b id="lv">1</b> ・ 擊殺 <b id="kc">0</b> ・ 💎<b id="gs">0</b></span><span class="t" id="tm">0:00</span><button id="snd2" class="ghost" style="pointer-events:auto;padding:4px 10px">🔊</button><button id="pz" class="ghost">⏸</button></div><div id="wl"></div></div>
 
 <section id="menu" class="scr"><div class="wrap">
  <a class="back" href="./">← 回靈機錄</a>
  <h1>妖潮倖存</h1><p class="sub">移動閃避,技能自動施放。每一道有自己的三種專屬技能,另外三種是共通的。路上會有妖王攔路,撐過 8 分鐘並擊敗九尾妖狐。</p>
  <div class="heroes" id="heroes"></div>
- <div class="row"><span class="sub" style="margin:0">掌門</span><button class="ghost" id="gm">♂ 男</button><button class="ghost" id="gf">♀ 女</button></div>
+ <div class="row"><span class="sub" style="margin:0">掌門</span><button class="ghost" id="gm">♂ 男</button><button class="ghost" id="gf">♀ 女</button><button class="ghost" id="snd" style="margin-left:auto">🔊</button></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>技能預覽</b><span class="sub" style="margin:0">一局最多帶 5 個</span></div><div id="skp"></div></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>身上裝備</b><span class="sub" style="margin:0">靈石 <b id="st0" style="color:var(--gold)">0</b></span></div><div class="slots" id="eq0"></div><div class="stat" id="sum0" style="margin-top:8px"></div></div>
  <div class="row"><button class="red" id="go" style="font-size:20px;padding:12px 28px">出 戰</button><button id="toEq">🎒 裝備・精煉</button></div>
@@ -95,6 +95,24 @@ a.back{color:var(--muted);font-size:13px}
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
+/* ---------- 宗門音樂（沿用靈機錄的 assets/bgm） ---------- */
+const SND=(()=>{const BGN={hub:5,battle:7,boss:5},cache={},last={};
+ let on=true,unlocked=false,cur=null,curA=null,want='hub';
+ try{if(localStorage.getItem('lingji-snd')==='off')on=false}catch(e){}
+ const pick=m=>{const n=BGN[m]||0;if(!n)return null;let i=1+(Math.random()*n|0);if(n>1&&i===last[m])i=i%n+1;last[m]=i;return 'assets/bgm/'+m+'_'+i+'.mp3'};
+ function stop(){if(curA){try{curA.pause()}catch(e){}curA.onended=null;curA=null}cur=null}
+ function go(m){const src=pick(m);if(!src)return;let a=cache[src];
+  if(!a){a=new Audio(src);a.preload='auto';a.onerror=()=>{a.bad=1};cache[src]=a}
+  if(a.bad)return;a.loop=false;a.volume=.42;try{a.currentTime=0}catch(e){}
+  a.onended=()=>{if(cur===m){curA=null;go(m)}};
+  curA=a;cur=m;const q=a.play();if(q&&q.catch)q.catch(()=>{})}
+ function play(m){want=m;if(!on||!unlocked)return;if(cur===m&&curA&&!curA.paused)return;stop();go(m)}
+ function unlock(){if(unlocked)return;unlocked=true;if(on)play(want)}
+ function toggle(){on=!on;try{localStorage.setItem('lingji-snd',on?'on':'off')}catch(e){}
+  if(on){cur=null;play(want)}else stop();return on}
+ return{play,stop,unlock,toggle,isOn:()=>on}})();
+for(const ev of ['pointerdown','keydown','touchstart'])addEventListener(ev,()=>SND.unlock(),{once:false,passive:true});
+function sndBtn(){const t=SND.isOn()?'🔊':'🔇';const a=$('#snd'),b=$('#snd2');if(a)a.textContent=t;if(b)b.textContent=t}
 const cv=$('#cv'),c=cv.getContext('2d');let VW=0,VH=0,DPR=1;
 const ZOOM=.76;
 function resize(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth/ZOOM;VH=innerHeight/ZOOM;cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;c.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0)}
@@ -140,8 +158,9 @@ function renderMenu(){$('#heroes').innerHTML=Object.entries(HEROES).map(([k,h])=
  $('#st0').textContent=SV.stones;renderSlots('#eq0','#sum0')}
 function renderSlots(sel,sumSel){$(sel).innerHTML=Object.keys(SLOT).map(sl=>{const it=SV.inv.find(x=>x.id===SV.eq[sl]);return `<div class="slot" data-sl="${sl}">${it?icHtml(it):SLOT[sl].n}</div>`}).join('');const t=eqTotals();$(sumSel).innerHTML=Object.keys(t).length?Object.keys(t).map(k=>`<span>${STN[k][0]} <b>+${t[k]}${STN[k][1]}</b></span>`).join(''):'<span>還沒有裝備</span>'}
 $('#heroes').addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(!h)return;SV.hero=h.dataset.h;save();renderMenu()});
+$('#snd').onclick=()=>{SND.toggle();sndBtn()};$('#snd2').onclick=e=>{e.stopPropagation();SND.toggle();sndBtn()};sndBtn();
 $('#gm').onclick=()=>{SV.g='m';save();renderMenu()};$('#gf').onclick=()=>{SV.g='f';save();renderMenu()};
-$('#eq0').onclick=()=>openEq();$('#toEq').onclick=()=>openEq();$('#eqBack').onclick=()=>{$('#eqs').hidden=true;$('#menu').hidden=false;renderMenu()};
+$('#eq0').onclick=()=>openEq();$('#toEq').onclick=()=>openEq();$('#eqBack').onclick=()=>{$('#eqs').hidden=true;$('#menu').hidden=false;renderMenu();SND.play('hub')};
 let SEL=null;
 function openEq(){$('#menu').hidden=true;$('#eqs').hidden=false;SEL=null;renderEq()}
 function renderEq(){$('#st1').textContent=SV.stones;renderSlots('#eq1','#sum1');
@@ -192,7 +211,7 @@ const MAXW=6,MAXP=5,SLOTW=5;
 let G=null,last=0,raf=0;
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Escape'&&G&&!G.over)pauseOn()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 const JS={on:false,id:null,x0:0,y0:0,x:0,y:0};
-cv.addEventListener('pointerdown',e=>{if(!G||G.over)return;JS.on=true;JS.id=e.pointerId;JS.x0=JS.x=e.clientX;JS.y0=JS.y=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(!G||G.over)return;if(e.target&&e.target.closest&&e.target.closest('button'))return;JS.on=true;JS.id=e.pointerId;JS.x0=JS.x=e.clientX;JS.y0=JS.y=e.clientY;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(JS.on&&e.pointerId===JS.id){JS.x=e.clientX;JS.y=e.clientY}});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(e.pointerId===JS.id)JS.on=false}));
 
@@ -200,7 +219,7 @@ function start(){const T=eqTotals(),h=HEROES[SV.hero];
  G={t:0,hero:SV.hero,P:{x:0,y:0,hp:100+(T.hp||0),max:100+(T.hp||0),inv:0,face:1,mv:0,bob:0},T,
   st:{atk:1+(T.atk||0)/100,cd:1-(T.cd||0)/100,area:1+(T.area||0)/100,spd:1+(T.spd||0)/100,crit:.05+(T.crit||0)/100,mag:1+(T.mag||0)/100,xp:1+(T.xp||0)/100,arm:(T.arm||0)/100},
   w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],nv:[],gd:[],tr:[],kl2:0,lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,bq:[1,2,3,4,5,6,7,8,9,10,11,12].sort(()=>Math.random()-.5),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
- $('#menu').hidden=true;$('#eqs').hidden=true;$('#res').hidden=true;$('#hud').hidden=false;updHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+ $('#menu').hidden=true;$('#eqs').hidden=true;$('#res').hidden=true;$('#hud').hidden=false;SND.play('battle');updHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 const ET={n:{img:'n',hp:12,sp:62,r:20,dmg:5,xp:1,sz:62},f:{img:'f',hp:8,sp:115,r:17,dmg:4,xp:1,sz:56},t:{img:'t',hp:45,sp:42,r:28,dmg:14,xp:3,sz:84},r:{img:'r',hp:14,sp:55,r:20,dmg:6,xp:2,sz:66,shoot:1},h:{img:'h',hp:20,sp:58,r:22,dmg:8,xp:2,sz:66},c:{img:'c',hp:34,sp:74,r:24,dmg:10,xp:3,sz:72}};
 const VAR={n:5,f:4,t:4,r:10,h:4,c:5};
 /* 異界篇轉蛋寵物 */
@@ -214,7 +233,7 @@ function spawnEnemy(type,elite){const a=Math.random()*Math.PI*2,R=Math.hypot(VW,
 const BOSSX=[['bx0','九尾妖狐'],['bx1','檮杌'],['bx2','窮奇'],['bx3','饕餮'],['bx4','禍斗'],['bx7','化蛇'],['bx10','犼'],['bx13','蜚'],['bx16','九鳳'],['bx19','天吳'],['bx22','蚩尤'],['bx25','金烏'],['bx28','燭九陰']];
 function spawnBoss(idx,fin){const a=Math.random()*Math.PI*2,R=Math.max(VW,VH)/2+80;const hp=(fin?1100:380+G.t*1.3)*hpScale();
  const b={type:'boss',x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp,max:hp,sp:fin?58:66,r:fin?58:46,dmg:fin?22:15,xp:fin?200:90,bx:BOSSX[idx][0],img:'assets/boss/b0_1.png',sz:fin?230:165,boss:true,fin:fin?1:0,hf:0,kb:0,face:-1,ph:0,atkT:fin?3:3.8};
- G.en.push(b);if(fin){G.boss=b;G.bossOn=true}banner(BOSSX[idx][1]+(fin?' 現身!':' 攔路!'))}
+ G.en.push(b);if(fin){G.boss=b;G.bossOn=true;SND.play('boss')}banner(BOSSX[idx][1]+(fin?' 現身!':' 攔路!'))}
 let BN=null;function banner(t){BN={t,l:2.4}}
 function nearest(x,y,max){let b=null,bd=max*max;for(const e of G.en){if(e.dead)continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;b=e}}return b}
 function hurt(e,d,col){if(e.dead)return;const cr=Math.random()<G.st.crit;if(cr)d*=2;e.hp-=d;e.hf=.12;if(G.txt.length<80)G.txt.push({x:e.x+(Math.random()-.5)*20,y:e.y-e.r-6,s:Math.round(d),c:cr?'#ffd34a':col||'#fff',l:.6});
@@ -451,7 +470,7 @@ function end(win,quit){if(G.over)return;G.over=true;JS.on=false;const surv=Math.
  $('#resB').innerHTML=`<div class="stat"><span>存活 <b>${m}:${String(s).padStart(2,'0')}</b></span><span>擊殺 <b>${G.kills}</b></span><span>等級 <b>${G.lv}</b></span></div><p>獲得靈石 <b style="color:var(--gold)">+${st}</b>${sold?`(背包滿了,${sold} 件自動賣出)`:''}</p>
  ${G.loot.length?`<b>帶回的裝備</b><div class="inv" style="margin-top:6px">${G.loot.map(it=>`<div class="it" title="${it.n}">${icHtml(it)}</div>`).join('')}</div><p class="sub">${G.loot.map(it=>`<span style="color:${RAR[it.r].c}">${RAR[it.r].n}・${it.n}</span>`).join('、')}</p>`:'<p class="sub">這局沒有開到寶箱。精英妖將大約每 70 秒出現一次。</p>'}
  <p class="sub">最佳存活紀錄 ${Math.floor(SV.best/60)}:${String(SV.best%60).padStart(2,'0')}</p>`;
- $('#hud').hidden=true;$('#res').hidden=false}
+ $('#hud').hidden=true;$('#res').hidden=false;SND.play('hub')}
 $('#again').onclick=()=>{$('#res').hidden=true;start()};$('#resEq').onclick=()=>{$('#res').hidden=true;G=null;openEq()};
 $('#go').onclick=start;
 // 第一次:送一件凡品武器
