@@ -52,6 +52,11 @@ h1{font:900 30px "Noto Serif TC",serif;margin:6px 0 2px;background:linear-gradie
 .ch{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;cursor:pointer;color:var(--ink);text-align:left;box-shadow:none;width:100%}
 .ch:active{background:rgba(226,176,74,.2)}
 .ch .ico{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font:900 24px "Noto Serif TC",serif;flex:none;color:#fff}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stg button{padding:8px 2px;font-size:12px;line-height:1.3;border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.stg button b{display:block;font-size:15px}
+.stg button.on{border-color:var(--gold);background:rgba(255,200,90,.16);color:#ffe6ae}
+.stg button:disabled{opacity:.35}
 .skg{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
 .skr{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 9px}
 .skr .ico{width:36px;height:36px;font-size:19px;border-radius:9px;text-shadow:0 1px 2px rgba(0,0,0,.55)}
@@ -72,9 +77,10 @@ a.back{color:var(--muted);font-size:13px}
 
 <section id="menu" class="scr"><div class="wrap">
  <a class="back" href="./">← 回靈機錄</a>
- <h1>妖潮倖存</h1><p class="sub">移動閃避,技能自動施放。每一道有自己的三種專屬技能,另外三種是共通的。路上會有妖王攔路,撐過 8 分鐘並擊敗九尾妖狐。</p>
+ <h1>妖潮倖存</h1><p class="sub">移動閃避,技能自動施放。每一道有自己的三種專屬技能,另外三種是共通的。路上會有妖王攔路,撐過 8 分鐘並擊敗關主。</p>
  <div class="heroes" id="heroes"></div>
  <div class="row"><span class="sub" style="margin:0">掌門</span><button class="ghost" id="gm">♂ 男</button><button class="ghost" id="gf">♀ 女</button><button class="ghost" id="snd" style="margin-left:auto">🔊</button></div>
+ <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>選擇關卡</b><span class="sub" style="margin:0">打贏關主解鎖下一關</span></div><div class="stg" id="stg"></div><div class="stat" id="stgi" style="margin-top:8px"></div></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>身上裝備</b><span class="sub" style="margin:0">靈石 <b id="st0" style="color:var(--gold)">0</b></span></div><div class="slots" id="eq0"></div><div class="stat" id="sum0" style="margin-top:8px"></div></div>
  <div class="row"><button class="red" id="go" style="font-size:20px;padding:12px 28px">出 戰</button><button id="toEq">🎒 裝備・精煉</button></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>技能預覽</b><span class="sub" style="margin:0">一局最多帶 5 個</span></div><div id="skp"></div></div>
@@ -125,7 +131,19 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ---------- 存檔 ---------- */
 const SV_KEY='lingji-sv';
-let SV=(()=>{try{return JSON.parse(localStorage.getItem(SV_KEY))||null}catch(e){return null}})()||{stones:200,inv:[],eq:{},hero:'xian',g:'m',best:0,iid:1};
+let SV=(()=>{try{return JSON.parse(localStorage.getItem(SV_KEY))||null}catch(e){return null}})()||{stones:200,inv:[],eq:{},hero:'xian',g:'m',best:0,iid:1}
+/* 八道關卡：[王圖, 王名, 地名, 血量, 傷害, 移速, 數量, 掉寶, 靈石] */
+const STAGE=[
+ {bx:'bx0', n:'九尾妖狐', p:'青丘草原', hp:1,    dm:1,    sp:1,    cnt:1,    drop:1,   gold:1},
+ {bx:'bx1', n:'檮杌',     p:'黑風嶺',   hp:1.3,  dm:1.15, sp:1.05, cnt:1.1,  drop:1.15,gold:1.25},
+ {bx:'bx2', n:'窮奇',     p:'裂石戈壁', hp:1.65, dm:1.3,  sp:1.1,  cnt:1.2,  drop:1.3, gold:1.5},
+ {bx:'bx3', n:'饕餮',     p:'饕餮古窟', hp:2.05, dm:1.5,  sp:1.15, cnt:1.3,  drop:1.45,gold:1.8},
+ {bx:'bx7', n:'化蛇',     p:'幽潭沼澤', hp:2.5,  dm:1.7,  sp:1.2,  cnt:1.4,  drop:1.6, gold:2.1},
+ {bx:'bx16',n:'九鳳',     p:'九天雲海', hp:3,    dm:1.95, sp:1.26, cnt:1.5,  drop:1.75,gold:2.45},
+ {bx:'bx22',n:'蚩尤',     p:'古戰場',   hp:3.6,  dm:2.25, sp:1.33, cnt:1.62, drop:1.95,gold:2.8},
+ {bx:'bx28',n:'燭九陰',   p:'燭龍幽境', hp:4.3,  dm:2.6,  sp:1.4,  cnt:1.75, drop:2.2, gold:3.2}];
+if(SV.stage===undefined)SV.stage=0;if(SV.clear===undefined)SV.clear=0;
+const ST=()=>STAGE[Math.min(SV.stage,STAGE.length-1)]||STAGE[0];;
 const save=()=>{try{localStorage.setItem(SV_KEY,JSON.stringify(SV))}catch(e){}};
 
 /* ---------- 裝備 ---------- */
@@ -154,12 +172,16 @@ const HEROES={xian:{n:'修仙道',w:'sword',d:'飛劍・劍氣・劍雨'},tianji
 const heroImg=(h,g)=>`assets/hero_${h}${g==='f'?'_f':''}.png`;
 function renderMenu(){$('#heroes').innerHTML=Object.entries(HEROES).map(([k,h])=>`<div class="hc${SV.hero===k?' on':''}" data-h="${k}"><img src="${heroImg(k,SV.g)}" alt=""><b>${h.n}</b><small>起手:${h.d}</small></div>`).join('');
  $('#gm').style.outline=SV.g==='m'?'2px solid var(--gold)':'';$('#gf').style.outline=SV.g==='f'?'2px solid var(--gold)':'';
+ $('#stg').innerHTML=STAGE.map((q,i)=>`<button data-s="${i}" class="${SV.stage===i?'on':''}" ${i<=SV.clear?'':'disabled'}><b>${i<=SV.clear?i+1:'🔒'}</b>${q.p}</button>`).join('');
+ {const q=ST(),f=(v)=>'×'+(+v.toFixed(2));
+  $('#stgi').innerHTML=`<span>關主 <b style="color:var(--gold)">${q.n}</b></span><span>血量 <b>${f(q.hp)}</b></span><span>傷害 <b>${f(q.dm)}</b></span><span>移速 <b>${f(q.sp)}</b></span><span>數量 <b>${f(q.cnt)}</b></span><span>掉寶 <b style="color:#7fe09a">${f(q.drop)}</b></span><span>靈石 <b style="color:#7fe09a">${f(q.gold)}</b></span>`}
  const own=[],shr=[];for(const id in WP){const W=WP[id];if(W.j&&W.j!==SV.hero)continue;(W.j?own:shr).push(W)}
  const skr=W=>`<div class="skr"><span class="ico" style="background:${W.c}">${W.g}</span><span><b>${W.n}</b><i>${W.d(1)}</i><u>進化：${W.en}</u></span></div>`;
  $('#skp').innerHTML=`<div class="sklab">${HEROES[SV.hero].n} 專屬</div><div class="skg">${own.map(skr).join('')}</div><div class="sklab">四道共通</div><div class="skg">${shr.map(skr).join('')}</div>`;
  $('#st0').textContent=SV.stones;renderSlots('#eq0','#sum0')}
 function renderSlots(sel,sumSel){$(sel).innerHTML=Object.keys(SLOT).map(sl=>{const it=SV.inv.find(x=>x.id===SV.eq[sl]);return `<div class="slot" data-sl="${sl}">${it?icHtml(it):SLOT[sl].n}</div>`}).join('');const t=eqTotals();$(sumSel).innerHTML=Object.keys(t).length?Object.keys(t).map(k=>`<span>${STN[k][0]} <b>+${t[k]}${STN[k][1]}</b></span>`).join(''):'<span>還沒有裝備</span>'}
 $('#heroes').addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(!h)return;SV.hero=h.dataset.h;save();renderMenu()});
+$('#stg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;SV.stage=+b.dataset.s;save();renderMenu()});
 $('#snd').onclick=()=>{SND.toggle();sndBtn()};$('#snd2').onclick=e=>{e.stopPropagation();SND.toggle();sndBtn()};sndBtn();
 $('#gm').onclick=()=>{SV.g='m';save();renderMenu()};$('#gf').onclick=()=>{SV.g='f';save();renderMenu()};
 $('#eq0').onclick=()=>openEq();$('#toEq').onclick=()=>openEq();$('#eqBack').onclick=()=>{closeLv();$('#eqs').hidden=true;$('#menu').hidden=false;renderMenu();SND.play('hub')};
@@ -217,10 +239,10 @@ cv.addEventListener('pointerdown',e=>{if(!G||G.over)return;if(e.target&&e.target
 cv.addEventListener('pointermove',e=>{if(JS.on&&e.pointerId===JS.id){JS.x=e.clientX;JS.y=e.clientY}});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(e.pointerId===JS.id)JS.on=false}));
 
-function start(){const T=eqTotals(),h=HEROES[SV.hero];
+function start(){const T=eqTotals(),h=HEROES[SV.hero];const SG=ST(),FBI=Math.max(0,BOSSX.findIndex(q=>q[0]===SG.bx));
  G={t:0,hero:SV.hero,P:{x:0,y:0,hp:100+(T.hp||0),max:100+(T.hp||0),inv:0,face:1,mv:0,bob:0},T,
   st:{atk:1+(T.atk||0)/100,cd:1-(T.cd||0)/100,area:1+(T.area||0)/100,spd:1+(T.spd||0)/100,crit:.05+(T.crit||0)/100,mag:1+(T.mag||0)/100,xp:1+(T.xp||0)/100,arm:(T.arm||0)/100},
-  w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],nv:[],gd:[],tr:[],kl2:0,lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,bq:[1,2,3,4,5,6,7,8,9,10,11,12].sort(()=>Math.random()-.5),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
+  w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],nv:[],gd:[],tr:[],kl2:0,lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,sg:SG,fbi:FBI,bq:[0,1,2,3,4,5,6,7,8,9,10,11,12].filter(i=>i!==FBI).sort(()=>Math.random()-.5).slice(0,8),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
  PICKQ=[];closeLv();$('#pause').hidden=true;$('#menu').hidden=true;$('#eqs').hidden=true;$('#res').hidden=true;$('#hud').hidden=false;SND.play('battle');updHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 const ET={n:{img:'n',hp:12,sp:62,r:20,dmg:5,xp:1,sz:62},f:{img:'f',hp:8,sp:115,r:17,dmg:4,xp:1,sz:56},t:{img:'t',hp:45,sp:42,r:28,dmg:14,xp:3,sz:84},r:{img:'r',hp:14,sp:55,r:20,dmg:6,xp:2,sz:66,shoot:1},h:{img:'h',hp:20,sp:58,r:22,dmg:8,xp:2,sz:66},c:{img:'c',hp:34,sp:74,r:24,dmg:10,xp:3,sz:72}};
 const VAR={n:5,f:4,t:4,r:10,h:4,c:5};
@@ -231,20 +253,20 @@ const PUP={fire:{bx:'bx66',n:'火傀儡',c:'#ff8a4a'},ice:{bx:'bx65',n:'冰傀�
 const PUPK=['fire','ice','thunder'];
 const BXT={n:['bx54','bx98'],f:['bx58','bx101','bx62'],t:['bx55','bx104','bx60'],r:['bx56','bx107','bx110'],h:['bx53','bx116','bx61'],c:['bx57','bx121','bx59']};
 function hpScale(){return 1+G.t/70+Math.pow(G.t/160,2)}
-function spawnEnemy(type,elite){const a=Math.random()*Math.PI*2,R=Math.hypot(VW,VH)/2+60;const d=ET[type];const k=elite?12:1;
- G.en.push({type,x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp:d.hp*hpScale()*k,max:d.hp*hpScale()*k,sp:d.sp*(elite?.85:1)*(.9+Math.random()*.2),r:d.r*(elite?1.7:1),dmg:d.dmg*(1+G.t/300)*(elite?1.6:1),xp:d.xp*(elite?15:1),
+function spawnEnemy(type,elite){const a=Math.random()*Math.PI*2,R=Math.hypot(VW,VH)/2+60;const d=ET[type];const k=elite?12:1;const S=G.sg||STAGE[0];
+ G.en.push({type,x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp:d.hp*hpScale()*k*S.hp,max:d.hp*hpScale()*k*S.hp,sp:d.sp*(elite?.85:1)*(.9+Math.random()*.2)*S.sp,r:d.r*(elite?1.7:1),dmg:d.dmg*(1+G.t/300)*(elite?1.6:1)*S.dm,xp:d.xp*(elite?15:1),
   bx:BXT[type][Math.random()*BXT[type].length|0],img:elite?`assets/pet/pb${Math.random()*9|0}_${1+(Math.random()*5|0)}.png`:`assets/enemy/en_${d.img}${1+(Math.random()*VAR[type]|0)}.png`,sz:d.sz*(elite?1.5:1),elite,hf:0,kb:0,st:0,face:-1,sh:0,ph:Math.random()*6})}
 /* 異界篇妖王動圖：[圖, 名字] */
 const BOSSX=[['bx0','九尾妖狐'],['bx1','檮杌'],['bx2','窮奇'],['bx3','饕餮'],['bx4','禍斗'],['bx7','化蛇'],['bx10','犼'],['bx13','蜚'],['bx16','九鳳'],['bx19','天吳'],['bx22','蚩尤'],['bx25','金烏'],['bx28','燭九陰']];
-function spawnBoss(idx,fin){const a=Math.random()*Math.PI*2,R=Math.max(VW,VH)/2+80;const hp=(fin?1100:380+G.t*1.3)*hpScale();
- const b={type:'boss',x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp,max:hp,sp:fin?58:66,r:fin?58:46,dmg:fin?22:15,xp:fin?200:90,bx:BOSSX[idx][0],img:'assets/boss/b0_1.png',sz:fin?230:165,boss:true,fin:fin?1:0,hf:0,kb:0,face:-1,ph:0,atkT:fin?3:3.8};
+function spawnBoss(idx,fin){const a=Math.random()*Math.PI*2,R=Math.max(VW,VH)/2+80;const hp0=(fin?1100:380+G.t*1.3)*hpScale(),hp=hp0;
+ const S=G.sg||STAGE[0];const b={type:'boss',x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp:hp*S.hp,max:hp*S.hp,sp:(fin?58:66)*S.sp,r:fin?58:46,dmg:(fin?22:15)*S.dm,xp:fin?200:90,bx:BOSSX[idx][0],img:'assets/boss/b0_1.png',sz:fin?230:165,boss:true,fin:fin?1:0,hf:0,kb:0,face:-1,ph:0,atkT:fin?3:3.8};
  G.en.push(b);if(fin){G.boss=b;G.bossOn=true;SND.play('boss')}banner(BOSSX[idx][1]+(fin?' 現身!':' 攔路!'))}
 let BN=null;function banner(t){BN={t,l:2.4}}
 function nearest(x,y,max){let b=null,bd=max*max;for(const e of G.en){if(e.dead)continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;b=e}}return b}
 function hurt(e,d,col){if(e.dead)return;const cr=Math.random()<G.st.crit;if(cr)d*=2;e.hp-=d;e.hf=.12;if(G.txt.length<80)G.txt.push({x:e.x+(Math.random()-.5)*20,y:e.y-e.r-6,s:Math.round(d),c:cr?'#ffd34a':col||'#fff',l:.6});
  if(e.hp<=0){e.dead=true;G.kills++;if(G.p.leech){G.kl2=(G.kl2||0)+1;if(G.kl2>=12){G.kl2=0;const h=3*G.p.leech;G.P.hp=Math.min(G.P.max,G.P.hp+h);G.txt.push({x:G.P.x,y:G.P.y-50,s:'+'+h,c:'#7fe09a',l:.7})}}const v=e.xp;G.gems.push({x:e.x,y:e.y,v,c:v>=15?'#ff6ad5':v>=3?'#6ab8ff':'#7fe09a'});if(Math.random()<.04)G.gems.push({x:e.x+8,y:e.y,gold:1+(Math.random()*3|0)});else if(Math.random()<.008)G.gems.push({x:e.x-8,y:e.y,heal:25});
   if(e.elite)G.chests.push(mkDrop(e.x,e.y,0));
-  else if(!e.boss&&Math.random()<.022)G.chests.push({x:e.x,y:e.y,ph:0,bronze:1});
+  else if(!e.boss&&Math.random()<.022*(G.sg?G.sg.drop:1))G.chests.push({x:e.x,y:e.y,ph:0,bronze:1});
   if(e.boss){G.chests.push(mkDrop(e.x,e.y,1));if(e.fin)setTimeout(()=>G&&!G.over&&end(true),1800)}
   for(let i=0;i<(e.boss?40:6);i++)G.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.5,c:e.boss?'#ffd76a':'#c9a0ff',s:3})}}
 function lvOf(id){return G.w[id]||G.p[id]||0}
@@ -332,12 +354,12 @@ function update(dt){const P=G.P;G.t+=dt;
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}const sp=170*G.st.spd*(1+.1*(G.p.spd||0));P.x+=mx*sp*dt;P.y+=my*sp*dt;P.mv=Math.min(1,Math.hypot(mx,my));if(mx)P.face=mx>0?1:-1;P.bob+=dt*(P.mv?12:3);
  if(P.inv>0)P.inv-=dt;P.hp=Math.min(P.max,P.hp+dt*.6);
  // spawn
- const rate=Math.min(9,.7+G.t/52);G.spawnT-=dt*rate;const cap=Math.min(260,40+G.t*.8);
+ const rate=Math.min(9,.7+G.t/52)*(G.sg?G.sg.cnt:1);G.spawnT-=dt*rate;const cap=Math.min(260,40+G.t*.8);
  while(G.spawnT<=0&&G.en.length<cap&&!G.bossOn){G.spawnT+=1;const r=Math.random(),t=G.t;spawnEnemy(t>150&&r<.12?'t':t>60&&r<.3?'f':t>100&&r<.38?'r':t>200&&r<.44?'h':t>240&&r<.52?'c':'n')}
- if(G.t>=70&&G.t%50<dt*1.01&&!G.bossOn){const n=Math.min(22,10+Math.floor(G.t/60)*3);for(let i=0;i<n;i++)spawnEnemy(G.t>120?'f':'n')}
+ if(G.t>=70&&G.t%50<dt*1.01&&!G.bossOn){const n=Math.round(Math.min(22,10+Math.floor(G.t/60)*3)*(G.sg?G.sg.cnt:1));for(let i=0;i<n;i++)spawnEnemy(G.t>120?'f':'n')}
  G.eliteT-=dt;if(G.eliteT<=0&&!G.bossOn){G.eliteT=70;spawnEnemy(['n','t','f'][Math.random()*3|0],true);banner('精英妖將出現!擊敗牠會掉寶箱')}
- if(!G.bossOn&&G.t<450){G.mbT-=dt;if(G.mbT<=0){G.mbT=G.en.some(e=>e.boss&&!e.dead)?25:105;if(!G.en.some(e=>e.boss&&!e.dead))spawnBoss(G.bq.length?G.bq.pop():1+(Math.random()*12|0),0)}}
- if(G.t>=480&&!G.bossOn)spawnBoss(0,1);
+ if(!G.bossOn&&G.t<450){G.mbT-=dt;if(G.mbT<=0){G.mbT=G.en.some(e=>e.boss&&!e.dead)?25:105;if(!G.en.some(e=>e.boss&&!e.dead))spawnBoss(G.bq.length?G.bq.pop():(G.fbi+1)%13,0)}}
+ if(G.t>=480&&!G.bossOn)spawnBoss(G.fbi,1);
  weapons(dt);
  // enemies
  const arm=1-Math.min(.7,G.st.arm+.06*(G.p.arm||0));
@@ -364,11 +386,11 @@ function update(dt){const P=G.P;G.t+=dt;
  if(G.shake>0)G.shake-=dt;if(BN){BN.l-=dt;if(BN.l<=0)BN=null}}
 
 function mkDrop(x,y,boss){const r=boss?(Math.random()<.4?4:3):(()=>{const q=Math.random(),t=G.t/480;return q<.04+.08*t?3:q<.18+.2*t?2:q<.55?1:0})();
- const sl=Object.keys(SLOT)[Math.random()*4|0];return {x,y,ph:0,boss:boss?1:0,it:rollItem(sl,r)}}
+ const sl=Object.keys(SLOT)[Math.random()*4|0];const dq=G.sg?G.sg.drop:1;let rr=r;if(dq>1&&Math.random()<(dq-1)*.5)rr=Math.min(4,r+1);return {x,y,ph:0,boss:boss?1:0,it:rollItem(sl,rr)}}
 function openChest(ch){
- if(ch.bronze){banner('銅寶箱!');G.gold+=8;for(let i=0;i<16;i++)G.fx.push({x:ch.x,y:ch.y,vx:(Math.random()-.5)*200,vy:-Math.random()*200,l:.7,c:'#d08a3a',s:4});queuePick('p');return}
+ if(ch.bronze){banner('銅寶箱!');G.gold+=Math.round(8*(G.sg?G.sg.gold:1));for(let i=0;i<16;i++)G.fx.push({x:ch.x,y:ch.y,vx:(Math.random()-.5)*200,vy:-Math.random()*200,l:.7,c:'#d08a3a',s:4});queuePick('p');return}
  const it=ch.it||mkDrop(ch.x,ch.y,ch.boss).it;G.loot.push(it);const R=RAR[it.r];
- banner(`${R.n}「${it.n}」`);G.gold+=ch.boss?120:15;for(let i=0;i<24;i++)G.fx.push({x:ch.x,y:ch.y,vx:(Math.random()-.5)*220,vy:-Math.random()*220,l:.8,c:R.c,s:4})}
+ banner(`${R.n}「${it.n}」`);G.gold+=Math.round((ch.boss?120:15)*(G.sg?G.sg.gold:1));for(let i=0;i<24;i++)G.fx.push({x:ch.x,y:ch.y,vx:(Math.random()-.5)*220,vy:-Math.random()*220,l:.8,c:R.c,s:4})}
 function drawEqIco(it,x,y,sz){const im=img('assets/icon/eq.webp');if(!ok(im))return false;
  const L=(SLOT[it.slot]||{}).names||[],a=ICOK[it.slot]||['w1'];let i=L.indexOf(it.n);if(i<0)i=0;
  const n=EQN[a[i]||a[0]]||0;c.drawImage(im,(n%8)*96,((n/8)|0)*96,96,96,x-sz/2,y-sz/2,sz,sz);return true}
@@ -494,6 +516,26 @@ function draw(){const P=G.P;c.fillStyle='#0f1a1c';c.fillRect(0,0,VW,VH);
  const hx=VW/2,hy=VH/2+52;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(hx-30,hy,60,7);c.fillStyle=P.hp/P.max>.35?'#6ad48a':'#ff5a4a';c.fillRect(hx-30,hy,60*Math.max(0,P.hp/P.max),7);
  // offscreen chest arrows
  for(const ch of G.chests){const dx=ch.x-P.x,dy=ch.y-P.y;if(Math.abs(dx)<VW/2-20&&Math.abs(dy)<VH/2-20)continue;const a=Math.atan2(dy,dx),R=Math.min(VW,VH)/2-30;c.save();c.translate(VW/2+Math.cos(a)*R,VH/2+Math.sin(a)*R);c.rotate(a);c.fillStyle='#ffd76a';c.beginPath();c.moveTo(14,0);c.lineTo(-8,-9);c.lineTo(-8,9);c.closePath();c.fill();c.restore()}
+ // 小地圖
+ {const MR=Math.max(44,Math.min(62,Math.min(VW,VH)*.11)),WR=1500,
+   mx=VW-MR-16,my=VH-MR-16,K2=MR/WR;
+  c.save();
+  c.beginPath();c.arc(mx,my,MR,0,7);
+  c.fillStyle='rgba(8,12,16,.6)';c.fill();
+  c.save();c.clip();
+  const dot=(ox,oy,r2,col,sq)=>{const px=mx+ox*K2,py=my+oy*K2;c.fillStyle=col;
+   if(sq){c.save();c.translate(px,py);c.rotate(.785);c.fillRect(-r2,-r2,r2*2,r2*2);c.restore()}
+   else{c.beginPath();c.arc(px,py,r2,0,7);c.fill()}};
+  for(const e of G.en){if(e.dead)continue;const ox=e.x-P.x,oy=e.y-P.y;
+   if(e.boss)dot(ox,oy,e.fin?5:4,e.fin?'#ff4a4a':'#ff8a3a');
+   else if(e.elite)dot(ox,oy,3.2,'#ffd34a');
+   else dot(ox,oy,1.7,'rgba(200,170,235,.85)')}
+  for(const ch of G.chests)dot(ch.x-P.x,ch.y-P.y,3.4,ch.bronze?'#d08a3a':(ch.it?RAR[ch.it.r].c:'#ffd76a'),1);
+  for(const tu of G.tr)dot(tu.x-P.x,tu.y-P.y,2.2,'#ffc890');
+  c.restore();
+  c.fillStyle='#fff';c.beginPath();c.arc(mx,my,2.6,0,7);c.fill();
+  c.strokeStyle='rgba(255,233,168,.55)';c.lineWidth=2;c.beginPath();c.arc(mx,my,MR,0,7);c.stroke();
+  c.restore()}
  // joystick
  if(JS.on){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=3;c.beginPath();c.arc(JS.x0,JS.y0,46,0,7);c.stroke();const dx=JS.x-JS.x0,dy=JS.y-JS.y0,d=Math.hypot(dx,dy),k=Math.min(1,46/(d||1));c.fillStyle='rgba(255,233,168,.35)';c.beginPath();c.arc(JS.x0+dx*k,JS.y0+dy*k,22,0,7);c.fill()}
  if(BN){c.globalAlpha=Math.min(1,BN.l*2);c.fillStyle='rgba(8,14,16,.75)';c.fillRect(0,VH*.3-26,VW,52);c.fillStyle='#ffe9a8';c.font='900 24px "Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';c.fillText(BN.t,VW/2,VH*.3);c.textBaseline='alphabetic';c.globalAlpha=1}}
@@ -507,11 +549,14 @@ function pauseOn(){if(!G||G.over||G.paused)return;G.paused=true;JS.on=false;cons
 $('#pz').onclick=pauseOn;$('#resume').onclick=()=>{$('#pause').hidden=true;G.paused=false;last=performance.now()};$('#quit').onclick=()=>{$('#pause').hidden=true;end(false,true)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseOn()});
 
-function end(win,quit){if(!G||G.over)return;G.over=true;JS.on=false;closeLv();$('#pause').hidden=true;const surv=Math.floor(G.t);const st=G.gold+Math.floor(G.kills/4)+Math.floor(surv/6)+(win?150:0);
+function end(win,quit){if(!G||G.over)return;G.over=true;JS.on=false;closeLv();$('#pause').hidden=true;PICKQ=[];const surv=Math.floor(G.t);
+ const gm=G.sg?G.sg.gold:1;const st=Math.round((G.gold+Math.floor(G.kills/4)+Math.floor(surv/6)+(win?150:0))*gm);
+ let newStage=false;if(win&&SV.clear<=SV.stage&&SV.stage<STAGE.length-1){SV.clear=SV.stage+1;newStage=true}
  SV.stones+=st;let sold=0;for(const it of G.loot){if(SV.inv.length<60)SV.inv.push(it);else{SV.stones+=sellVal(it);sold++}}if(surv>SV.best)SV.best=surv;save();
- const m=Math.floor(surv/60),s=surv%60;$('#resT').textContent=win?'🏆 擊敗九尾妖狐!':quit?'放棄了這局':'💀 倒下了';
+ const m=Math.floor(surv/60),s=surv%60;$('#resT').textContent=win?`🏆 第${SV.stage+1}關 擊敗${(G.sg||STAGE[0]).n}!`:quit?'放棄了這局':'💀 倒下了';
  $('#resB').innerHTML=`<div class="stat"><span>存活 <b>${m}:${String(s).padStart(2,'0')}</b></span><span>擊殺 <b>${G.kills}</b></span><span>等級 <b>${G.lv}</b></span></div><p>獲得靈石 <b style="color:var(--gold)">+${st}</b>${sold?`(背包滿了,${sold} 件自動賣出)`:''}</p>
  ${G.loot.length?`<b>帶回的裝備</b><div class="inv" style="margin-top:6px">${G.loot.map(it=>`<div class="it" title="${it.n}">${icHtml(it)}</div>`).join('')}</div><p class="sub">${G.loot.map(it=>`<span style="color:${RAR[it.r].c}">${RAR[it.r].n}・${it.n}</span>`).join('、')}</p>`:'<p class="sub">這局沒有開到寶箱。精英妖將大約每 70 秒出現一次。</p>'}
+ ${newStage?`<p style="color:var(--gold)"><b>解鎖第 ${SV.stage+2} 關・${STAGE[SV.stage+1].p}</b></p>`:''}
  <p class="sub">最佳存活紀錄 ${Math.floor(SV.best/60)}:${String(SV.best%60).padStart(2,'0')}</p>`;
  $('#hud').hidden=true;$('#res').hidden=false;SND.play('hub')}
 $('#again').onclick=()=>{$('#res').hidden=true;start()};$('#resEq').onclick=()=>{$('#res').hidden=true;G=null;openEq()};
