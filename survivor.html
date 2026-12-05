@@ -57,6 +57,17 @@ h1{font:900 30px "Noto Serif TC",serif;margin:6px 0 2px;background:linear-gradie
 .stg button b{display:block;font-size:15px}
 .stg button.on{border-color:var(--gold);background:rgba(255,200,90,.16);color:#ffe6ae}
 .stg button:disabled{opacity:.35}
+.dif{display:flex;flex-direction:column;gap:6px}
+.dr{display:flex;align-items:center;gap:6px;font-size:13px}
+.dr>i{width:62px;flex:none;color:var(--muted);font-style:normal}
+.dr>.bar{flex:1;min-width:30px;height:7px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.dr>.bar>u{display:block;height:100%;background:linear-gradient(90deg,#5ec27a,#e2b04a,#e1554f)}
+.dr>b{width:48px;flex:none;text-align:right;color:#ffe6ae}
+.dr>button{width:30px;height:30px;flex:none;padding:0;font-size:17px;line-height:28px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.dr>button:disabled{opacity:.3}
+.dpr{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.dpr button{padding:7px 2px;font-size:12px;border-radius:9px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.dpr button.on{border-color:var(--gold);background:rgba(255,200,90,.16);color:#ffe6ae}
 .skg{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
 .skr{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 9px}
 .skr .ico{width:36px;height:36px;font-size:19px;border-radius:9px;text-shadow:0 1px 2px rgba(0,0,0,.55)}
@@ -81,6 +92,7 @@ a.back{color:var(--muted);font-size:13px}
  <div class="heroes" id="heroes"></div>
  <div class="row"><span class="sub" style="margin:0">掌門</span><button class="ghost" id="gm">♂ 男</button><button class="ghost" id="gf">♀ 女</button><button class="ghost" id="snd" style="margin-left:auto">🔊</button></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>選擇關卡</b><span class="sub" style="margin:0">打贏關主解鎖下一關</span></div><div class="stg" id="stg"></div><div class="stat" id="stgi" style="margin-top:8px"></div></div>
+ <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>自訂難度</b><span class="sub" style="margin:0">調越難 掉寶和靈石越多</span></div><div class="dif" id="dif"></div><div class="dpr" id="dpr"></div><div class="stat" id="difi" style="margin-top:8px"></div></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>身上裝備</b><span class="sub" style="margin:0">靈石 <b id="st0" style="color:var(--gold)">0</b></span></div><div class="slots" id="eq0"></div><div class="stat" id="sum0" style="margin-top:8px"></div></div>
  <div class="row"><button class="red" id="go" style="font-size:20px;padding:12px 28px">出 戰</button><button id="toEq">🎒 裝備・精煉</button></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>技能預覽</b><span class="sub" style="margin:0">一局最多帶 5 個</span></div><div id="skp"></div></div>
@@ -132,18 +144,29 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 /* ---------- 存檔 ---------- */
 const SV_KEY='lingji-sv';
 let SV=(()=>{try{return JSON.parse(localStorage.getItem(SV_KEY))||null}catch(e){return null}})()||{stones:200,inv:[],eq:{},hero:'xian',g:'m',best:0,iid:1}
-/* 八道關卡：[王圖, 王名, 地名, 血量, 傷害, 移速, 數量, 掉寶, 靈石] */
+/* 八道關卡：只決定關主與地名 */
 const STAGE=[
- {bx:'bx0', n:'九尾妖狐', p:'青丘草原', hp:1,    dm:1,    sp:1,    cnt:1,    drop:1,   gold:1},
- {bx:'bx1', n:'檮杌',     p:'黑風嶺',   hp:1.3,  dm:1.15, sp:1.05, cnt:1.1,  drop:1.15,gold:1.25},
- {bx:'bx2', n:'窮奇',     p:'裂石戈壁', hp:1.65, dm:1.3,  sp:1.1,  cnt:1.2,  drop:1.3, gold:1.5},
- {bx:'bx3', n:'饕餮',     p:'饕餮古窟', hp:2.05, dm:1.5,  sp:1.15, cnt:1.3,  drop:1.45,gold:1.8},
- {bx:'bx7', n:'化蛇',     p:'幽潭沼澤', hp:2.5,  dm:1.7,  sp:1.2,  cnt:1.4,  drop:1.6, gold:2.1},
- {bx:'bx16',n:'九鳳',     p:'九天雲海', hp:3,    dm:1.95, sp:1.26, cnt:1.5,  drop:1.75,gold:2.45},
- {bx:'bx22',n:'蚩尤',     p:'古戰場',   hp:3.6,  dm:2.25, sp:1.33, cnt:1.62, drop:1.95,gold:2.8},
- {bx:'bx28',n:'燭九陰',   p:'燭龍幽境', hp:4.3,  dm:2.6,  sp:1.4,  cnt:1.75, drop:2.2, gold:3.2}];
+ {bx:'bx0', n:'九尾妖狐', p:'青丘草原'},
+ {bx:'bx1', n:'檮杌',     p:'黑風嶺'},
+ {bx:'bx2', n:'窮奇',     p:'裂石戈壁'},
+ {bx:'bx3', n:'饕餮',     p:'饕餮古窟'},
+ {bx:'bx7', n:'化蛇',     p:'幽潭沼澤'},
+ {bx:'bx16',n:'九鳳',     p:'九天雲海'},
+ {bx:'bx22',n:'蚩尤',     p:'古戰場'},
+ {bx:'bx28',n:'燭九陰',   p:'燭龍幽境'}];
 if(SV.stage===undefined)SV.stage=0;if(SV.clear===undefined)SV.clear=0;
-const ST=()=>STAGE[Math.min(SV.stage,STAGE.length-1)]||STAGE[0];;
+const ST=()=>STAGE[Math.min(SV.stage,STAGE.length-1)]||STAGE[0];
+/* 難度由玩家自己調：[鍵, 名稱, 最小, 最大, 加權] */
+const DIFF=[['hp','妖怪血量',1,5,1],['dm','妖怪傷害',1,3,1],['sp','妖怪移速',1,2,.8],['cnt','妖怪數量',1,3,1]];
+if(!SV.diff)SV.diff={hp:1,dm:1,sp:1,cnt:1};
+for(const d of DIFF)if(typeof SV.diff[d[0]]!=='number')SV.diff[d[0]]=1;
+function diffNow(){const D=SV.diff;let pts=0,wt=0;
+ for(const [k,,mn,mx,w] of DIFF){pts+=((D[k]-mn)/(mx-mn))*w;wt+=w}
+ const q=pts/wt;   /* 0 = 最簡單, 1 = 全部拉滿 */
+ return {hp:D.hp,dm:D.dm,sp:D.sp,cnt:D.cnt,drop:1+q*1.6,gold:1+q*2.4,q}}
+const DPRE=[['悠閒',{hp:1,dm:1,sp:1,cnt:1}],['普通',{hp:1.8,dm:1.3,sp:1.1,cnt:1.4}],['困難',{hp:3,dm:1.9,sp:1.4,cnt:2}],['地獄',{hp:4.2,dm:2.5,sp:1.7,cnt:2.6}],['自虐',{hp:5,dm:3,sp:2,cnt:3}]];
+const D1={hp:1,dm:1,sp:1,cnt:1,drop:1,gold:1,q:0,n:''};
+const DNAME=q=>q<.02?'悠閒':q<.2?'普通':q<.4?'有點難':q<.6?'困難':q<.8?'硬仗':q<.95?'地獄':'自虐';;
 const save=()=>{try{localStorage.setItem(SV_KEY,JSON.stringify(SV))}catch(e){}};
 
 /* ---------- 裝備 ---------- */
@@ -173,12 +196,24 @@ const heroImg=(h,g)=>`assets/hero_${h}${g==='f'?'_f':''}.png`;
 function renderMenu(){$('#heroes').innerHTML=Object.entries(HEROES).map(([k,h])=>`<div class="hc${SV.hero===k?' on':''}" data-h="${k}"><img src="${heroImg(k,SV.g)}" alt=""><b>${h.n}</b><small>起手:${h.d}</small></div>`).join('');
  $('#gm').style.outline=SV.g==='m'?'2px solid var(--gold)':'';$('#gf').style.outline=SV.g==='f'?'2px solid var(--gold)':'';
  $('#stg').innerHTML=STAGE.map((q,i)=>`<button data-s="${i}" class="${SV.stage===i?'on':''}" ${i<=SV.clear?'':'disabled'}><b>${i<=SV.clear?i+1:'🔒'}</b>${q.p}</button>`).join('');
- {const q=ST(),f=(v)=>'×'+(+v.toFixed(2));
-  $('#stgi').innerHTML=`<span>關主 <b style="color:var(--gold)">${q.n}</b></span><span>血量 <b>${f(q.hp)}</b></span><span>傷害 <b>${f(q.dm)}</b></span><span>移速 <b>${f(q.sp)}</b></span><span>數量 <b>${f(q.cnt)}</b></span><span>掉寶 <b style="color:#7fe09a">${f(q.drop)}</b></span><span>靈石 <b style="color:#7fe09a">${f(q.gold)}</b></span>`}
+ $('#stgi').innerHTML=`<span>關主 <b style="color:var(--gold)">${ST().n}</b></span><span>地點 <b>${ST().p}</b></span>`;
+ renderDiff();
  const own=[],shr=[];for(const id in WP){const W=WP[id];if(W.j&&W.j!==SV.hero)continue;(W.j?own:shr).push(W)}
  const skr=W=>`<div class="skr"><span class="ico" style="background:${W.c}">${W.g}</span><span><b>${W.n}</b><i>${W.d(1)}</i><u>進化：${W.en}</u></span></div>`;
  $('#skp').innerHTML=`<div class="sklab">${HEROES[SV.hero].n} 專屬</div><div class="skg">${own.map(skr).join('')}</div><div class="sklab">四道共通</div><div class="skg">${shr.map(skr).join('')}</div>`;
  $('#st0').textContent=SV.stones;renderSlots('#eq0','#sum0')}
+const dEq=(a,b)=>Math.abs(a-b)<.001;
+function renderDiff(){const D=SV.diff,f=v=>'×'+(+v.toFixed(2));
+ $('#dif').innerHTML=DIFF.map(([k,n,mn,mx])=>`<div class="dr"><i>${n}</i><button data-d="${k}" data-v="-1" ${dEq(D[k],mn)?'disabled':''}>−</button><div class="bar"><u style="width:${((D[k]-mn)/(mx-mn)*100).toFixed(0)}%"></u></div><b>${f(D[k])}</b><button data-d="${k}" data-v="1" ${dEq(D[k],mx)?'disabled':''}>＋</button></div>`).join('');
+ $('#dpr').innerHTML=DPRE.map(([n,o],i)=>`<button data-p="${i}" class="${DIFF.every(([k])=>dEq(D[k],o[k]))?'on':''}">${n}</button>`).join('');
+ const g=diffNow();
+ $('#difi').innerHTML=`<span>難度 <b style="color:var(--gold)">${DNAME(g.q)}</b></span><span>掉寶率 <b style="color:#7fe09a">${f(g.drop)}</b></span><span>靈石 <b style="color:#7fe09a">${f(g.gold)}</b></span>`}
+$('#dif').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;
+ const [k,,mn,mx]=DIFF.find(d=>d[0]===b.dataset.d),st=(mx-mn)/20;
+ SV.diff[k]=Math.round(Math.min(mx,Math.max(mn,SV.diff[k]+st*(+b.dataset.v)))/st)*st;
+ SV.diff[k]=+Math.min(mx,Math.max(mn,SV.diff[k])).toFixed(3);save();renderDiff()});
+$('#dpr').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;
+ Object.assign(SV.diff,DPRE[+b.dataset.p][1]);save();renderDiff()});
 function renderSlots(sel,sumSel){$(sel).innerHTML=Object.keys(SLOT).map(sl=>{const it=SV.inv.find(x=>x.id===SV.eq[sl]);return `<div class="slot" data-sl="${sl}">${it?icHtml(it):SLOT[sl].n}</div>`}).join('');const t=eqTotals();$(sumSel).innerHTML=Object.keys(t).length?Object.keys(t).map(k=>`<span>${STN[k][0]} <b>+${t[k]}${STN[k][1]}</b></span>`).join(''):'<span>還沒有裝備</span>'}
 $('#heroes').addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(!h)return;SV.hero=h.dataset.h;save();renderMenu()});
 $('#stg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;SV.stage=+b.dataset.s;save();renderMenu()});
@@ -239,7 +274,7 @@ cv.addEventListener('pointerdown',e=>{if(!G||G.over)return;if(e.target&&e.target
 cv.addEventListener('pointermove',e=>{if(JS.on&&e.pointerId===JS.id){JS.x=e.clientX;JS.y=e.clientY}});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(e.pointerId===JS.id)JS.on=false}));
 
-function start(){const T=eqTotals(),h=HEROES[SV.hero];const SG=ST(),FBI=Math.max(0,BOSSX.findIndex(q=>q[0]===SG.bx));
+function start(){const T=eqTotals(),h=HEROES[SV.hero];const SG=diffNow(),FBI=Math.max(0,BOSSX.findIndex(q=>q[0]===ST().bx));SG.n=ST().n;
  G={t:0,hero:SV.hero,P:{x:0,y:0,hp:100+(T.hp||0),max:100+(T.hp||0),inv:0,face:1,mv:0,bob:0},T,
   st:{atk:1+(T.atk||0)/100,cd:1-(T.cd||0)/100,area:1+(T.area||0)/100,spd:1+(T.spd||0)/100,crit:.05+(T.crit||0)/100,mag:1+(T.mag||0)/100,xp:1+(T.xp||0)/100,arm:(T.arm||0)/100},
   w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],nv:[],gd:[],tr:[],kl2:0,lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,sg:SG,fbi:FBI,bq:[0,1,2,3,4,5,6,7,8,9,10,11,12].filter(i=>i!==FBI).sort(()=>Math.random()-.5).slice(0,8),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
@@ -253,13 +288,13 @@ const PUP={fire:{bx:'bx66',n:'火傀儡',c:'#ff8a4a'},ice:{bx:'bx65',n:'冰傀�
 const PUPK=['fire','ice','thunder'];
 const BXT={n:['bx54','bx98'],f:['bx58','bx101','bx62'],t:['bx55','bx104','bx60'],r:['bx56','bx107','bx110'],h:['bx53','bx116','bx61'],c:['bx57','bx121','bx59']};
 function hpScale(){return 1+G.t/70+Math.pow(G.t/160,2)}
-function spawnEnemy(type,elite){const a=Math.random()*Math.PI*2,R=Math.hypot(VW,VH)/2+60;const d=ET[type];const k=elite?12:1;const S=G.sg||STAGE[0];
+function spawnEnemy(type,elite){const a=Math.random()*Math.PI*2,R=Math.hypot(VW,VH)/2+60;const d=ET[type];const k=elite?12:1;const S=G.sg||D1;
  G.en.push({type,x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp:d.hp*hpScale()*k*S.hp,max:d.hp*hpScale()*k*S.hp,sp:d.sp*(elite?.85:1)*(.9+Math.random()*.2)*S.sp,r:d.r*(elite?1.7:1),dmg:d.dmg*(1+G.t/300)*(elite?1.6:1)*S.dm,xp:d.xp*(elite?15:1),
   bx:BXT[type][Math.random()*BXT[type].length|0],img:elite?`assets/pet/pb${Math.random()*9|0}_${1+(Math.random()*5|0)}.png`:`assets/enemy/en_${d.img}${1+(Math.random()*VAR[type]|0)}.png`,sz:d.sz*(elite?1.5:1),elite,hf:0,kb:0,st:0,face:-1,sh:0,ph:Math.random()*6})}
 /* 異界篇妖王動圖：[圖, 名字] */
 const BOSSX=[['bx0','九尾妖狐'],['bx1','檮杌'],['bx2','窮奇'],['bx3','饕餮'],['bx4','禍斗'],['bx7','化蛇'],['bx10','犼'],['bx13','蜚'],['bx16','九鳳'],['bx19','天吳'],['bx22','蚩尤'],['bx25','金烏'],['bx28','燭九陰']];
 function spawnBoss(idx,fin){const a=Math.random()*Math.PI*2,R=Math.max(VW,VH)/2+80;const hp0=(fin?1100:380+G.t*1.3)*hpScale(),hp=hp0;
- const S=G.sg||STAGE[0];const b={type:'boss',x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp:hp*S.hp,max:hp*S.hp,sp:(fin?58:66)*S.sp,r:fin?58:46,dmg:(fin?22:15)*S.dm,xp:fin?200:90,bx:BOSSX[idx][0],img:'assets/boss/b0_1.png',sz:fin?230:165,boss:true,fin:fin?1:0,hf:0,kb:0,face:-1,ph:0,atkT:fin?3:3.8};
+ const S=G.sg||D1;const b={type:'boss',x:G.P.x+Math.cos(a)*R,y:G.P.y+Math.sin(a)*R,hp:hp*S.hp,max:hp*S.hp,sp:(fin?58:66)*S.sp,r:fin?58:46,dmg:(fin?22:15)*S.dm,xp:fin?200:90,bx:BOSSX[idx][0],img:'assets/boss/b0_1.png',sz:fin?230:165,boss:true,fin:fin?1:0,hf:0,kb:0,face:-1,ph:0,atkT:fin?3:3.8};
  G.en.push(b);if(fin){G.boss=b;G.bossOn=true;SND.play('boss')}banner(BOSSX[idx][1]+(fin?' 現身!':' 攔路!'))}
 let BN=null;function banner(t){BN={t,l:2.4}}
 function nearest(x,y,max){let b=null,bd=max*max;for(const e of G.en){if(e.dead)continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;b=e}}return b}
@@ -553,7 +588,7 @@ function end(win,quit){if(!G||G.over)return;G.over=true;JS.on=false;closeLv();$(
  const gm=G.sg?G.sg.gold:1;const st=Math.round((G.gold+Math.floor(G.kills/4)+Math.floor(surv/6)+(win?150:0))*gm);
  let newStage=false;if(win&&SV.clear<=SV.stage&&SV.stage<STAGE.length-1){SV.clear=SV.stage+1;newStage=true}
  SV.stones+=st;let sold=0;for(const it of G.loot){if(SV.inv.length<60)SV.inv.push(it);else{SV.stones+=sellVal(it);sold++}}if(surv>SV.best)SV.best=surv;save();
- const m=Math.floor(surv/60),s=surv%60;$('#resT').textContent=win?`🏆 第${SV.stage+1}關 擊敗${(G.sg||STAGE[0]).n}!`:quit?'放棄了這局':'💀 倒下了';
+ const m=Math.floor(surv/60),s=surv%60;$('#resT').textContent=win?`🏆 第${SV.stage+1}關 擊敗${(G.sg&&G.sg.n)||ST().n}!`:quit?'放棄了這局':'💀 倒下了';
  $('#resB').innerHTML=`<div class="stat"><span>存活 <b>${m}:${String(s).padStart(2,'0')}</b></span><span>擊殺 <b>${G.kills}</b></span><span>等級 <b>${G.lv}</b></span></div><p>獲得靈石 <b style="color:var(--gold)">+${st}</b>${sold?`(背包滿了,${sold} 件自動賣出)`:''}</p>
  ${G.loot.length?`<b>帶回的裝備</b><div class="inv" style="margin-top:6px">${G.loot.map(it=>`<div class="it" title="${it.n}">${icHtml(it)}</div>`).join('')}</div><p class="sub">${G.loot.map(it=>`<span style="color:${RAR[it.r].c}">${RAR[it.r].n}・${it.n}</span>`).join('、')}</p>`:'<p class="sub">這局沒有開到寶箱。精英妖將大約每 70 秒出現一次。</p>'}
  ${newStage?`<p style="color:var(--gold)"><b>解鎖第 ${SV.stage+2} 關・${STAGE[SV.stage+1].p}</b></p>`:''}
