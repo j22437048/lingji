@@ -335,7 +335,7 @@ function nearest(x,y,max){let b=null,bd=max*max;for(const e of G.en){if(e.dead)c
 function hurt(e,d,col){if(e.dead)return;const cr=Math.random()<G.st.crit;if(cr)d*=2;e.hp-=d;e.hf=.12;if(G.txt.length<80)G.txt.push({x:e.x+(Math.random()-.5)*20,y:e.y-e.r-6,s:Math.round(d),c:cr?'#ffd34a':col||'#fff',l:.6});
  if(e.hp<=0){e.dead=true;G.kills++;if(G.p.leech){G.kl2=(G.kl2||0)+1;if(G.kl2>=12){G.kl2=0;const h=3*G.p.leech;G.P.hp=Math.min(G.P.max,G.P.hp+h);G.txt.push({x:G.P.x,y:G.P.y-50,s:'+'+h,c:'#7fe09a',l:.7})}}const v=e.xp;G.gems.push({x:e.x,y:e.y,v,c:v>=15?'#ff6ad5':v>=3?'#6ab8ff':'#dff2ff'});if(Math.random()<.04)G.gems.push({x:e.x+8,y:e.y,gold:1+(Math.random()*3|0)});else if(Math.random()<.005)G.gems.push({x:e.x-8,y:e.y,mag:1});else if(Math.random()<.008)G.gems.push({x:e.x-8,y:e.y,heal:25});
   if(e.elite)G.chests.push(mkDrop(e.x,e.y,0));
-  else if(!e.boss&&Math.random()<.01*(G.sg?G.sg.drop:1))G.chests.push({x:e.x,y:e.y,ph:0,bronze:1});
+  else if(!e.boss&&Math.random()<.005*(G.sg?G.sg.drop:1))G.chests.push({x:e.x,y:e.y,ph:0,bronze:1});
   if(e.boss){G.chests.push(mkDrop(e.x,e.y,1));if(e.fin)setTimeout(()=>G&&!G.over&&end(true),1800)}
   for(let i=0;i<(e.boss?40:6);i++)G.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.5,c:e.boss?'#ffd76a':'#c9a0ff',s:3})}}
 function lvOf(id){return G.w[id]||G.p[id]||0}
