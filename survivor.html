@@ -530,6 +530,15 @@ const GROUND=(()=>{const g=document.createElement('canvas');g.width=g.height=256
  for(let i=0;i<14;i++){const px=Math.random()*256,py=Math.random()*256;x.strokeStyle='rgba(110,150,100,.45)';x.lineWidth=1.5;for(let j=0;j<4;j++){x.beginPath();x.moveTo(px+j*2,py);x.quadraticCurveTo(px+j*2+(Math.random()-.5)*6,py-6,px+j*2+(Math.random()-.5)*8,py-10-Math.random()*6);x.stroke()}}
  for(let i=0;i<4;i++){x.fillStyle='rgba(90,100,96,.55)';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,6+Math.random()*8,4+Math.random()*5,0,0,7);x.fill()}
  return c.createPattern(g,'repeat')})();
+/* 各關地面貼圖：沒列到的關卡沿用上面的程式地面 */
+const GTEX={0:'assets/tex/g0.png'};
+let GPAT=null,GPATK=-1;
+function groundPat(){const k=SV.stage|0,src=GTEX[k];
+ if(!src){GPATK=-1;return GROUND}
+ const im=img(src);if(!ok(im)){GPATK=-1;return GROUND}
+ if(GPATK!==k){GPAT=c.createPattern(im,'repeat');GPATK=k}
+ return GPAT||GROUND}
+for(const k in GTEX)img(GTEX[k]);
 /* 異界篇妖怪動圖:1440×1248,4 列(待機 移動 攻擊 受傷)×4 格,每格 360×312 */
 const BXCC={bx63:[92,14,184,288],bx64:[39,36,296,266],bx65:[68,21,252,282],bx66:[68,14,230,289],bx0:[95,45,183,259],bx1:[15,109,335,195],bx2:[19,69,331,233],bx3:[28,42,305,261],bx4:[25,91,324,212],bx7:[54,24,253,278],bx10:[39,73,301,229],bx13:[38,52,284,251],bx16:[57,7,233,296],bx19:[37,32,268,271],bx22:[53,34,234,269],bx25:[57,16,242,287],bx28:[24,65,318,238],bx52:[12,27,322,277],bx89:[53,74,247,229],bx90:[58,86,264,217],bx91:[77,103,212,199],bx92:[47,84,262,219],bx93:[50,108,265,195],bx94:[48,77,262,226],bx95:[76,89,214,214],bx96:[55,104,246,199],bx97:[58,74,262,229],bx53:[82,29,189,273],bx54:[73,36,227,267],bx55:[67,9,226,293],bx56:[85,16,191,286],bx57:[83,36,199,267],bx58:[45,57,252,244],bx59:[59,35,286,267],bx60:[56,11,242,291],bx61:[91,20,190,283],bx62:[47,37,282,264],bx98:[41,73,264,230],bx101:[43,33,285,269],bx104:[61,29,226,274],bx107:[85,12,210,290],bx110:[78,12,204,291],bx116:[72,22,223,280],bx121:[52,13,226,290]};
 const BXFM={bx3:16384,bx13:32832,bx16:3072,bx19:32768,bx25:1024,bx28:65504,bx91:1024,bx92:1024,bx96:1024,bx97:1024,bx53:1024,bx54:12288,bx55:2496,bx56:24576,bx59:15,bx60:1024,bx61:96,bx62:15,bx98:8192,bx101:61440,bx104:224,bx107:16399,bx110:8192,bx116:16384,bx121:1536};
@@ -554,7 +563,7 @@ function drawImgC(src,x,y,h,flip,alpha,flash){const im=img(src);if(!ok(im))retur
  c.restore();return true}
 function draw(){const P=G.P;c.fillStyle='#0f1a1c';c.fillRect(0,0,VW,VH);
  const sx=G.shake>0?(Math.random()-.5)*8:0,sy=G.shake>0?(Math.random()-.5)*8:0;const ox=VW/2-P.x+sx,oy=VH/2-P.y+sy;
- c.save();c.translate(ox,oy);c.fillStyle=GROUND;c.fillRect(P.x-VW/2-20,P.y-VH/2-20,VW+40,VH+40);
+ c.save();c.translate(ox,oy);c.fillStyle=groundPat();c.fillRect(P.x-VW/2-20,P.y-VH/2-20,VW+40,VH+40);
  // fire aura
  if(G.w.fire){const R=G.fireR||80,g=c.createRadialGradient(P.x,P.y,R*.2,P.x,P.y,R);const e=G.evo.fire;g.addColorStop(0,e?'rgba(255,240,150,.25)':'rgba(255,140,60,.18)');g.addColorStop(.8,e?'rgba(255,200,80,.22)':'rgba(255,90,30,.16)');g.addColorStop(1,'rgba(255,60,20,0)');c.fillStyle=g;c.beginPath();c.arc(P.x,P.y,R,0,7);c.fill();
   c.strokeStyle=e?'rgba(255,230,140,.5)':'rgba(255,120,60,.35)';c.lineWidth=2;c.beginPath();c.arc(P.x,P.y,R*(.9+.05*Math.sin(G.t*8)),0,7);c.stroke()}
