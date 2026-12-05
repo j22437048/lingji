@@ -37,6 +37,14 @@ h1{font:900 30px "Noto Serif TC",serif;margin:6px 0 2px;background:linear-gradie
 .inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
 .inv .it{aspect-ratio:1;cursor:pointer}
 .it.sel{outline:3px solid #fff;border-radius:12px}
+.it.msel{outline:3px solid #ffd76a;border-radius:12px}
+.it.mno{opacity:.35}
+.it .tick{position:absolute;right:2px;bottom:1px;font-size:12px;color:#ffd76a;text-shadow:0 1px 2px #000}
+#mbar{display:none;margin:0 0 8px}
+#mbar.on{display:block}
+.mrr{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.mrr button{padding:7px 2px;font-size:12px;border-radius:9px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.mrr button:disabled{opacity:.3}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;font-size:13px;color:var(--muted)}.stat b{color:var(--ink)}
 #hud{position:fixed;left:0;right:0;top:0;padding:max(6px,env(safe-area-inset-top)) 10px 0;pointer-events:none;z-index:3}
 #hud[hidden]{display:none}
@@ -84,13 +92,13 @@ a.back{color:var(--muted);font-size:13px}
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="hud" hidden><div class="xp"><i id="xpb"></i></div><div class="hrow"><span>Lv <b id="lv">1</b> ・ 擊殺 <b id="kc">0</b> ・ 💎<b id="gs">0</b></span><span class="t" id="tm">0:00</span><button id="snd2" class="ghost" style="pointer-events:auto;padding:4px 10px">🔊</button><button id="pz" class="ghost">⏸</button></div><div id="wl"></div></div>
+<div id="hud" hidden><div class="xp"><i id="xpb"></i></div><div class="hrow"><span>Lv <b id="lv">1</b> ・ 擊殺 <b id="kc">0</b> ・ 💎<b id="gs">0</b></span><span class="t" id="tm">0:00</span><button id="snd2" class="ghost" style="pointer-events:auto;padding:4px 10px">🔊</button><button id="spd" class="ghost" style="pointer-events:auto;padding:4px 10px">×1</button><button id="pz" class="ghost">⏸</button></div><div id="wl"></div></div>
 
 <section id="menu" class="scr"><div class="wrap">
  <a class="back" href="./">← 回靈機錄</a>
  <h1>妖潮倖存</h1><p class="sub">移動閃避,技能自動施放。每一道有自己的三種專屬技能,另外三種是共通的。路上會有妖王攔路,撐過 8 分鐘並擊敗關主。</p>
  <div class="heroes" id="heroes"></div>
- <div class="row"><span class="sub" style="margin:0">掌門</span><button class="ghost" id="gm">♂ 男</button><button class="ghost" id="gf">♀ 女</button><button class="ghost" id="snd" style="margin-left:auto">🔊</button></div>
+ <div class="row"><span class="sub" style="margin:0">掌門</span><button class="ghost" id="gm">♂ 男</button><button class="ghost" id="gf">♀ 女</button><span class="sub" style="margin:0 0 0 12px">遊戲速度</span><button class="ghost" id="spd0">×1</button><button class="ghost" id="snd" style="margin-left:auto">🔊</button></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>選擇關卡</b><span class="sub" style="margin:0">打贏關主解鎖下一關</span></div><div class="stg" id="stg"></div><div class="stat" id="stgi" style="margin-top:8px"></div></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>自訂難度</b><span class="sub" style="margin:0">調越難 掉寶和靈石越多</span></div><div class="dif" id="dif"></div><div class="dpr" id="dpr"></div><div class="stat" id="difi" style="margin-top:8px"></div></div>
  <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>身上裝備</b><span class="sub" style="margin:0">靈石 <b id="st0" style="color:var(--gold)">0</b></span></div><div class="slots" id="eq0"></div><div class="stat" id="sum0" style="margin-top:8px"></div></div>
@@ -103,7 +111,7 @@ a.back{color:var(--muted);font-size:13px}
  <div class="row" style="justify-content:space-between"><button class="ghost" id="eqBack">← 返回</button><span>靈石 <b id="st1" style="color:var(--gold)">0</b></span></div>
  <div class="box"><b>身上裝備</b><div class="slots" id="eq1" style="margin-top:8px"></div><div class="stat" id="sum1" style="margin-top:8px"></div></div>
  <div class="box" id="det"><span class="sub">點選下方的裝備查看、穿上或精煉。</span></div>
- <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>背包 <span id="invn" class="sub"></span></b><button class="ghost" id="sellLow">賣掉所有凡品</button></div><div class="inv" id="inv"></div></div>
+ <div class="box"><div class="row" style="margin:0 0 8px;justify-content:space-between"><b>背包 <span id="invn" class="sub"></span></b><button class="ghost" id="sellM">賣出</button></div><div id="mbar"><div class="mrr" id="mrr"></div><div class="row" style="margin:8px 0 0"><span class="sub" id="mcnt" style="margin:0"></span><button class="red" id="mgo" style="margin-left:auto">賣出</button></div></div><div class="inv" id="inv"></div></div>
 </div></section>
 
 <div class="ov" id="lvup" hidden><div class="card"><h2 id="lvT">境界提升!</h2><div id="chs"></div></div></div>
@@ -166,6 +174,9 @@ function diffNow(){const D=SV.diff;let pts=0,wt=0;
  return {hp:D.hp,dm:D.dm,sp:D.sp,cnt:D.cnt,drop:1+q*1.6,gold:1+q*2.4,q}}
 const DPRE=[['悠閒',{hp:1,dm:1,sp:1,cnt:1}],['普通',{hp:1.8,dm:1.3,sp:1.1,cnt:1.4}],['困難',{hp:3,dm:1.9,sp:1.4,cnt:2}],['地獄',{hp:4.2,dm:2.5,sp:1.7,cnt:2.6}],['自虐',{hp:5,dm:3,sp:2,cnt:3}]];
 const D1={hp:1,dm:1,sp:1,cnt:1,drop:1,gold:1,q:0,n:''};
+let GSPD=(()=>{try{const v=+localStorage.getItem('lingji-sv-spd');return [1,2,4,8].includes(v)?v:1}catch(e){return 1}})();
+function spdBtn(){const t='×'+GSPD;const a=$('#spd'),b=$('#spd0');if(a)a.textContent=t;if(b){b.textContent=t;b.style.outline=GSPD>1?'2px solid var(--gold)':''}}
+function spdNext(){GSPD={1:2,2:4,4:8,8:1}[GSPD]||1;try{localStorage.setItem('lingji-sv-spd',String(GSPD))}catch(e){}spdBtn()}
 const DNAME=q=>q<.02?'悠閒':q<.2?'普通':q<.4?'有點難':q<.6?'困難':q<.8?'硬仗':q<.95?'地獄':'自虐';;
 const save=()=>{try{localStorage.setItem(SV_KEY,JSON.stringify(SV))}catch(e){}};
 
@@ -217,15 +228,24 @@ $('#dpr').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!
 function renderSlots(sel,sumSel){$(sel).innerHTML=Object.keys(SLOT).map(sl=>{const it=SV.inv.find(x=>x.id===SV.eq[sl]);return `<div class="slot" data-sl="${sl}">${it?icHtml(it):SLOT[sl].n}</div>`}).join('');const t=eqTotals();$(sumSel).innerHTML=Object.keys(t).length?Object.keys(t).map(k=>`<span>${STN[k][0]} <b>+${t[k]}${STN[k][1]}</b></span>`).join(''):'<span>還沒有裝備</span>'}
 $('#heroes').addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(!h)return;SV.hero=h.dataset.h;save();renderMenu()});
 $('#stg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;SV.stage=+b.dataset.s;save();renderMenu()});
+$('#spd0').onclick=spdNext;$('#spd').onclick=e=>{e.stopPropagation();spdNext()};spdBtn();
 $('#snd').onclick=()=>{SND.toggle();sndBtn()};$('#snd2').onclick=e=>{e.stopPropagation();SND.toggle();sndBtn()};sndBtn();
 $('#gm').onclick=()=>{SV.g='m';save();renderMenu()};$('#gf').onclick=()=>{SV.g='f';save();renderMenu()};
 $('#eq0').onclick=()=>openEq();$('#toEq').onclick=()=>openEq();$('#eqBack').onclick=()=>{closeLv();$('#eqs').hidden=true;$('#menu').hidden=false;renderMenu();SND.play('hub')};
-let SEL=null;
-function openEq(){closeLv();$('#menu').hidden=true;$('#eqs').hidden=false;SEL=null;renderEq()}
+let SEL=null,SELM=false,MSEL=new Set();
+function openEq(){closeLv();$('#menu').hidden=true;$('#eqs').hidden=false;SEL=null;SELM=false;MSEL.clear();renderEq()}
 function renderEq(){$('#st1').textContent=SV.stones;renderSlots('#eq1','#sum1');
  const eqIds=Object.values(SV.eq);const list=[...SV.inv].sort((a,b)=>b.r-a.r||b.lv-a.lv||a.slot.localeCompare(b.slot));
  $('#invn').textContent=`${SV.inv.length}/60`;
- $('#inv').innerHTML=list.map(it=>`<div class="it${SEL===it.id?' sel':''}" data-id="${it.id}" style="position:relative">${icHtml(it)}${eqIds.includes(it.id)?'<span style="position:absolute;left:3px;top:1px;font-size:10px;background:#d9452b;border-radius:4px;padding:0 3px">裝</span>':''}</div>`).join('')||'<span class="sub">背包是空的。打倒精英怪、開寶箱就會得到裝備。</span>';
+ $('#inv').innerHTML=list.map(it=>{const eq=eqIds.includes(it.id),mk=SELM&&MSEL.has(it.id);
+  return `<div class="it${SEL===it.id&&!SELM?' sel':''}${mk?' msel':''}${SELM&&eq?' mno':''}" data-id="${it.id}" style="position:relative">${icHtml(it)}${eq?'<span style="position:absolute;left:3px;top:1px;font-size:10px;background:#d9452b;border-radius:4px;padding:0 3px">裝</span>':''}${mk?'<span class="tick">✔</span>':''}</div>`}).join('')||'<span class="sub">背包是空的。打倒精英怪、開寶箱就會得到裝備。</span>';
+ $('#sellM').textContent=SELM?'取消':'賣出';$('#mbar').classList.toggle('on',SELM);
+ if(SELM){const free=SV.inv.filter(x=>!eqIds.includes(x.id));
+  $('#mrr').innerHTML=RAR.map((R,r)=>{const n=free.filter(x=>x.r===r&&!x.lv).length;return `<button data-r="${r}" ${n?'':'disabled'} style="color:${R.c}">${R.n}<br>${n}</button>`}).join('')+'<button data-r="-1">清空</button>';
+  const pick=SV.inv.filter(x=>MSEL.has(x.id));let g=0;for(const x of pick)g+=sellVal(x);
+  $('#mcnt').innerHTML=pick.length?`已選 <b>${pick.length}</b> 件・可得 <b style="color:var(--gold)">${g}</b> 靈石`:'點裝備勾選,或用上面的按鈕整批選取(已穿戴的不能選,精煉過的要自己點)';
+  $('#mgo').disabled=!pick.length;$('#mgo').textContent=pick.length?`賣出 ${pick.length} 件`:'賣出';
+  $('#det').innerHTML='<span class="sub">多選模式中。點右上角「取消」可以回到查看與精煉。</span>';return}
  const it=SV.inv.find(x=>x.id===SEL);
  if(!it){$('#det').innerHTML='<span class="sub">點選下方的裝備查看、穿上或精煉。</span>';return}
  const on=SV.eq[it.slot]===it.id,R=RAR[it.r],cost=refCost(it.lv),rate=refRate(it.lv);
@@ -237,9 +257,18 @@ function renderEq(){$('#st1').textContent=SV.stones;renderSlots('#eq1','#sum1');
  const dr=$('#dRef');if(dr)dr.onclick=()=>{if(SV.stones<cost)return toast('靈石不足');SV.stones-=cost;
   if(Math.random()<rate){it.lv++;toast(`精煉成功!+${it.lv}`)}else if(it.lv>=7&&Math.random()<.3){SV.inv=SV.inv.filter(x=>x!==it);for(const k in SV.eq)if(SV.eq[k]===it.id)delete SV.eq[k];SEL=null;toast('💥 裝備碎裂了……')}else{it.lv=Math.max(0,it.lv-1);toast(`精煉失敗,掉到 +${it.lv}`)}save();renderEq()};
  $('#dSell').onclick=()=>{SV.stones+=sellVal(it);SV.inv=SV.inv.filter(x=>x!==it);for(const k in SV.eq)if(SV.eq[k]===it.id)delete SV.eq[k];SEL=null;save();renderEq()}}
-$('#inv').addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;SEL=+d.dataset.id;renderEq()});
+$('#inv').addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;const id=+d.dataset.id;
+ if(SELM){if(Object.values(SV.eq).includes(id))return toast('已經穿在身上,先卸下才能賣');MSEL.has(id)?MSEL.delete(id):MSEL.add(id);renderEq();return}
+ SEL=id;renderEq()});
 $('#eq1').addEventListener('click',e=>{const d=e.target.closest('[data-sl]');if(!d)return;const id=SV.eq[d.dataset.sl];if(id){SEL=id;renderEq()}});
-$('#sellLow').onclick=()=>{const eqIds=Object.values(SV.eq);const low=SV.inv.filter(x=>x.r===0&&!x.lv&&!eqIds.includes(x.id));if(!low.length)return toast('沒有可賣的凡品');let g=0;for(const x of low)g+=sellVal(x);SV.stones+=g;SV.inv=SV.inv.filter(x=>!low.includes(x));save();toast(`賣掉 ${low.length} 件,靈石 +${g}`);SEL=null;renderEq()};
+$('#sellM').onclick=()=>{SELM=!SELM;MSEL.clear();SEL=null;renderEq()};
+$('#mrr').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;const r=+b.dataset.r;
+ if(r<0){MSEL.clear();renderEq();return}
+ const eqIds=Object.values(SV.eq);for(const x of SV.inv)if(x.r===r&&!x.lv&&!eqIds.includes(x.id))MSEL.add(x.id);renderEq()});
+$('#mgo').onclick=()=>{const pick=SV.inv.filter(x=>MSEL.has(x.id));if(!pick.length)return;
+ let g=0;for(const x of pick)g+=sellVal(x);SV.stones+=g;const ids=new Set(pick.map(x=>x.id));
+ SV.inv=SV.inv.filter(x=>!ids.has(x.id));for(const k in SV.eq)if(ids.has(SV.eq[k]))delete SV.eq[k];
+ MSEL.clear();SEL=null;save();toast(`賣掉 ${pick.length} 件,靈石 +${g}`);renderEq()};
 
 /* ---------- 技能 ---------- */
 const WP={
@@ -575,7 +604,9 @@ function draw(){const P=G.P;c.fillStyle='#0f1a1c';c.fillRect(0,0,VW,VH);
  if(JS.on){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=3;c.beginPath();c.arc(JS.x0,JS.y0,46,0,7);c.stroke();const dx=JS.x-JS.x0,dy=JS.y-JS.y0,d=Math.hypot(dx,dy),k=Math.min(1,46/(d||1));c.fillStyle='rgba(255,233,168,.35)';c.beginPath();c.arc(JS.x0+dx*k,JS.y0+dy*k,22,0,7);c.fill()}
  if(BN){c.globalAlpha=Math.min(1,BN.l*2);c.fillStyle='rgba(8,14,16,.75)';c.fillRect(0,VH*.3-26,VW,52);c.fillStyle='#ffe9a8';c.font='900 24px "Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';c.fillText(BN.t,VW/2,VH*.3);c.textBaseline='alphabetic';c.globalAlpha=1}}
 
-function loop(now){if(!G)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!G.paused&&!G.over){update(dt);
+function loop(now){if(!G)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!G.paused&&!G.over){
+  for(let s=0;s<GSPD;s++){update(dt);if(!G||G.over||G.paused)break}
+  if(!G){raf=requestAnimationFrame(loop);return}
   const m=Math.floor(G.t/60),s=Math.floor(G.t%60);$('#tm').textContent=`${m}:${String(s).padStart(2,'0')}`;$('#xpb').style.width=(G.xp/G.need*100)+'%';
   if((G._h=(G._h||0)+dt)>.3){G._h=0;$('#kc').textContent=G.kills;$('#gs').textContent=G.gold}}
  if(G)draw();raf=requestAnimationFrame(loop)}
