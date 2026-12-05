@@ -52,6 +52,7 @@ h1{font:900 30px "Noto Serif TC",serif;margin:6px 0 2px;background:linear-gradie
 .hrow{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-weight:700;text-shadow:0 1px 3px #000}
 .hrow .t{font:900 22px "Noto Serif TC",serif}
 #pz{pointer-events:auto;padding:4px 12px}
+#evb{margin-top:5px;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}#evb span{background:rgba(0,0,0,.5);border:1px solid currentColor;border-radius:8px;padding:2px 8px}
 #wl{display:flex;gap:4px;margin-top:4px}#wl span{font-size:11px;background:rgba(0,0,0,.45);border:1px solid #3b5a5f;border-radius:6px;padding:1px 5px}
 .ov{position:fixed;inset:0;background:rgba(5,10,12,.72);display:grid;place-items:center;z-index:9;padding:16px}
 .ov[hidden]{display:none}
@@ -92,7 +93,7 @@ a.back{color:var(--muted);font-size:13px}
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="hud" hidden><div class="xp"><i id="xpb"></i></div><div class="hrow"><span>Lv <b id="lv">1</b> ・ 擊殺 <b id="kc">0</b> ・ 💎<b id="gs">0</b></span><span class="t" id="tm">0:00</span><button id="snd2" class="ghost" style="pointer-events:auto;padding:4px 10px">🔊</button><button id="spd" class="ghost" style="pointer-events:auto;padding:4px 10px">×1</button><button id="pz" class="ghost">⏸</button></div><div id="wl"></div></div>
+<div id="hud" hidden><div class="xp"><i id="xpb"></i></div><div class="hrow"><span>Lv <b id="lv">1</b> ・ 擊殺 <b id="kc">0</b> ・ 💎<b id="gs">0</b></span><span class="t" id="tm">0:00</span><button id="snd2" class="ghost" style="pointer-events:auto;padding:4px 10px">🔊</button><button id="spd" class="ghost" style="pointer-events:auto;padding:4px 10px">×1</button><button id="pz" class="ghost">⏸</button></div><div id="wl"></div><div id="evb"></div></div>
 
 <section id="menu" class="scr"><div class="wrap">
  <a class="back" href="./">← 回靈機錄</a>
@@ -306,8 +307,8 @@ cv.addEventListener('pointermove',e=>{if(JS.on&&e.pointerId===JS.id){JS.x=e.clie
 function start(){const T=eqTotals(),h=HEROES[SV.hero];const SG=diffNow(),FBI=Math.max(0,BOSSX.findIndex(q=>q[0]===ST().bx));SG.n=ST().n;
  G={t:0,hero:SV.hero,P:{x:0,y:0,hp:100+(T.hp||0),max:100+(T.hp||0),inv:0,face:1,mv:0,bob:0},T,
   st:{atk:1+(T.atk||0)/100,cd:1-(T.cd||0)/100,area:1+(T.area||0)/100,spd:1+(T.spd||0)/100,crit:.05+(T.crit||0)/100,mag:1+(T.mag||0)/100,xp:1+(T.xp||0)/100,arm:(T.arm||0)/100},
-  w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],nv:[],gd:[],tr:[],kl2:0,lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,sg:SG,fbi:FBI,bq:[0,1,2,3,4,5,6,7,8,9,10,11,12].filter(i=>i!==FBI).sort(()=>Math.random()-.5).slice(0,8),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
- PICKQ=[];closeLv();$('#pause').hidden=true;$('#menu').hidden=true;$('#eqs').hidden=true;$('#res').hidden=true;$('#hud').hidden=false;SND.play('battle');updHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+  w:{[h.w]:1},p:{},evo:{},cdT:{},en:[],pr:[],gems:[],fx:[],txt:[],chests:[],bolts:[],pets:[],nv:[],gd:[],tr:[],kl2:0,lv:1,xp:0,need:5,kills:0,gold:0,loot:[],spawnT:0,eliteT:75,mbT:135,evT:42,ev:null,evL:'',sg:SG,fbi:FBI,bq:[0,1,2,3,4,5,6,7,8,9,10,11,12].filter(i=>i!==FBI).sort(()=>Math.random()-.5).slice(0,8),bossOn:false,boss:null,over:false,paused:false,orbA:0,fireT:0,ep:[]};
+ PICKQ=[];closeLv();$('#pause').hidden=true;$('#menu').hidden=true;$('#eqs').hidden=true;$('#res').hidden=true;$('#hud').hidden=false;SND.play('battle');updHud();evHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 const ET={n:{img:'n',hp:12,sp:62,r:20,dmg:5,xp:1,sz:62},f:{img:'f',hp:8,sp:115,r:17,dmg:4,xp:1,sz:56},t:{img:'t',hp:45,sp:42,r:28,dmg:14,xp:3,sz:84},r:{img:'r',hp:14,sp:55,r:20,dmg:6,xp:2,sz:66,shoot:1},h:{img:'h',hp:20,sp:58,r:22,dmg:8,xp:2,sz:66},c:{img:'c',hp:34,sp:74,r:24,dmg:10,xp:3,sz:72}};
 const VAR={n:5,f:4,t:4,r:10,h:4,c:5};
 /* 異界篇轉蛋寵物 */
@@ -334,8 +335,37 @@ function hurt(e,d,col){if(e.dead)return;const cr=Math.random()<G.st.crit;if(cr)d
   if(e.boss){G.chests.push(mkDrop(e.x,e.y,1));if(e.fin)setTimeout(()=>G&&!G.over&&end(true),1800)}
   for(let i=0;i<(e.boss?40:6);i++)G.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.5,c:e.boss?'#ffd76a':'#c9a0ff',s:3})}}
 function lvOf(id){return G.w[id]||G.p[id]||0}
+/* ---------- 隨機事件 ---------- */
+const EVT=[
+ {k:'horde',n:'大妖潮',d:'四面八方湧來,撐過去!',c:'#e1554f',t:22,rate:2.6,
+  go(){const n=Math.round(18*(G.sg?G.sg.cnt:1));for(let i=0;i<n;i++)spawnEnemy(G.t>120?'f':'n')}},
+ {k:'blood',n:'血月當空',d:'妖怪變快變兇,但修為加倍',c:'#ff5a7a',t:20,sp:1.5,dm:1.25,xp:2},
+ {k:'stone',n:'天降靈石',d:'滿地靈石,快撿!',c:'#e2b04a',t:0,
+  go(){const n=16+(Math.random()*10|0);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=90+Math.random()*320;G.gems.push({x:G.P.x+Math.cos(a)*r,y:G.P.y+Math.sin(a)*r,gold:2+(Math.random()*4|0)})}}},
+ {k:'elite',n:'精英圍攻',d:'三隻精英妖將,各自帶著寶箱',c:'#c97bff',t:0,
+  go(){for(let i=0;i<3;i++)spawnEnemy(['n','t','f'][Math.random()*3|0],true)}},
+ {k:'pill',n:'妖丹雨',d:'妖丹灑落,修為大增',c:'#6ab8ff',t:0,
+  go(){const n=14+(Math.random()*8|0);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=80+Math.random()*300;G.gems.push({x:G.P.x+Math.cos(a)*r,y:G.P.y+Math.sin(a)*r,v:6+(Math.random()*8|0),c:'#6ab8ff'})}}},
+ {k:'calm',n:'靜心打坐',d:'妖氣暫退,趁機回氣',c:'#7fe09a',t:13,rate:0},
+ {k:'king',n:'妖王親臨',d:'一尊妖王提前現身',c:'#ffb347',t:0,
+  go(){if(!G.en.some(e=>e.boss&&!e.dead))spawnBoss(G.bq.length?G.bq.pop():(G.fbi+1)%13,0)}},
+ {k:'chest',n:'寶箱天降',d:'三個銅寶箱落在附近',c:'#d08a3a',t:0,
+  go(){for(let i=0;i<3;i++){const a=Math.random()*6.283,r=120+Math.random()*220;G.chests.push({x:G.P.x+Math.cos(a)*r,y:G.P.y+Math.sin(a)*r,ph:0,bronze:1})}}},
+ {k:'rush',n:'罡風助陣',d:'身法大增、技能冷卻減半',c:'#5ff0ff',t:16,psp:1.6,cd:.5},
+ {k:'bolt',n:'天雷淨世',d:'九天神雷劈落',c:'#c9a0ff',t:0,
+  go(){const al=G.en.filter(e=>!e.dead&&!e.boss).sort(()=>Math.random()-.5).slice(0,14);
+   for(const e of al){G.bolts.push({x:e.x,y:e.y,l:.22});hurt(e,e.max*.7+45,'#c9a0ff')}G.shake=.3}}];
+const evF=k=>{const v=G&&G.ev?G.ev[k]:undefined;return v===undefined?1:v};
+function fireEvent(){const pool=EVT.filter(e=>e.k!==(G.evL||''));const E=pool[Math.random()*pool.length|0];
+ G.evL=E.k;banner(E.n+'!');setTimeout(()=>toast(E.d),800);
+ if(E.go)E.go();
+ G.ev=E.t>0?{...E,t:E.t,max:E.t}:null;
+ if(!E.t)evHud()}
+function evHud(){const b=$('#evb');if(!b)return;
+ if(!G||!G.ev){b.innerHTML='';return}
+ b.innerHTML=`<span style="color:${G.ev.c}">${G.ev.n} ${Math.ceil(G.ev.t)}s</span>`}
 function dmgK(){return G.st.atk*(1+.12*(G.p.atk||0))}
-function cdK(){return G.st.cd*(1-.08*(G.p.cd||0))}
+function cdK(){return G.st.cd*(1-.08*(G.p.cd||0))*evF('cd')}
 function arK(){return G.st.area*(1+.12*(G.p.area||0))}
 
 function weapons(dt){const P=G.P,K=dmgK(),A=arK();
@@ -415,12 +445,14 @@ function update(dt){const P=G.P;G.t+=dt;
  // move
  let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  if(JS.on){const dx=JS.x-JS.x0,dy=JS.y-JS.y0,d=Math.hypot(dx,dy);if(d>8){mx=dx/Math.max(d,40);my=dy/Math.max(d,40)}}
- const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}const sp=170*G.st.spd*(1+.1*(G.p.spd||0));P.x+=mx*sp*dt;P.y+=my*sp*dt;P.mv=Math.min(1,Math.hypot(mx,my));if(mx)P.face=mx>0?1:-1;P.bob+=dt*(P.mv?12:3);
+ const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}const sp=170*G.st.spd*(1+.1*(G.p.spd||0))*evF('psp');P.x+=mx*sp*dt;P.y+=my*sp*dt;P.mv=Math.min(1,Math.hypot(mx,my));if(mx)P.face=mx>0?1:-1;P.bob+=dt*(P.mv?12:3);
  if(P.inv>0)P.inv-=dt;P.hp=Math.min(P.max,P.hp+dt*.6);
  // spawn
- const rate=Math.min(9,.7+G.t/52)*(G.sg?G.sg.cnt:1);G.spawnT-=dt*rate;const cap=Math.min(260,40+G.t*.8);
+ const rate=Math.min(9,.7+G.t/52)*(G.sg?G.sg.cnt:1)*evF('rate');G.spawnT-=dt*rate;const cap=Math.min(260,40+G.t*.8);
  while(G.spawnT<=0&&G.en.length<cap&&!G.bossOn){G.spawnT+=1;const r=Math.random(),t=G.t;spawnEnemy(t>150&&r<.12?'t':t>60&&r<.3?'f':t>100&&r<.38?'r':t>200&&r<.44?'h':t>240&&r<.52?'c':'n')}
  if(G.t>=70&&G.t%50<dt*1.01&&!G.bossOn){const n=Math.round(Math.min(22,10+Math.floor(G.t/60)*3)*(G.sg?G.sg.cnt:1));for(let i=0;i<n;i++)spawnEnemy(G.t>120?'f':'n')}
+ if(!G.bossOn&&G.t<450){G.evT-=dt;if(G.evT<=0){G.evT=52+Math.random()*22;fireEvent()}}
+ if(G.ev){G.ev.t-=dt;if(G.ev.k==='calm')G.P.hp=Math.min(G.P.max,G.P.hp+dt*5);if(G.ev.t<=0){G.ev=null;evHud()}}
  G.eliteT-=dt;if(G.eliteT<=0&&!G.bossOn){G.eliteT=70;spawnEnemy(['n','t','f'][Math.random()*3|0],true);banner('精英妖將出現!擊敗牠會掉寶箱')}
  if(!G.bossOn&&G.t<450){G.mbT-=dt;if(G.mbT<=0){G.mbT=G.en.some(e=>e.boss&&!e.dead)?25:105;if(!G.en.some(e=>e.boss&&!e.dead))spawnBoss(G.bq.length?G.bq.pop():(G.fbi+1)%13,0)}}
  if(G.t>=480&&!G.bossOn)spawnBoss(G.fbi,1);
@@ -430,9 +462,9 @@ function update(dt){const P=G.P;G.t+=dt;
  for(const e of G.en){if(e.dead)continue;e.hf=Math.max(0,e.hf-dt);e.ph+=dt*6;const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;e.face=dx>0?1:-1;
   if(e.kb>0){e.kb-=dt;continue}
   if(e.type==='r'&&d<300){e.st=(e.st||0)-dt;if(e.st<=0){e.st=2.4;G.ep.push({x:e.x,y:e.y,vx:dx/d*180,vy:dy/d*180,l:3,d:e.dmg})}}
-  else if(d>e.r+16){if(e.slowT>0)e.slowT-=dt;const sf=e.slowT>0?.45:1;e.x+=dx/d*e.sp*sf*dt;e.y+=dy/d*e.sp*sf*dt}
+  else if(d>e.r+16){if(e.slowT>0)e.slowT-=dt;const sf=e.slowT>0?.45:1;const ef=evF('sp');e.x+=dx/d*e.sp*sf*ef*dt;e.y+=dy/d*e.sp*sf*ef*dt}
   if(e.boss){e.atkT-=dt;if(e.atkT<=0){e.atkT=3.2;for(let i=0;i<14;i++){const a=i*Math.PI*2/14+G.t;G.ep.push({x:e.x,y:e.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,l:4,d:14,fox:1})}}}
-  if(d<e.r+22&&P.inv<=0){P.hp-=e.dmg*arm;P.inv=.5;G.shake=.25;if(P.hp<=0)return end(false)}}
+  if(d<e.r+22&&P.inv<=0){P.hp-=e.dmg*arm*evF('dm');P.inv=.5;G.shake=.25;if(P.hp<=0)return end(false)}}
  // separation (light)
  {const CS=48,H=new Map();for(const e of G.en){if(e.dead)continue;const k=((e.x/CS|0)+1e4)*1e5+((e.y/CS|0)+1e4);let L=H.get(k);if(!L)H.set(k,L=[]);L.push(e)}
   for(const a of G.en){if(a.dead)continue;const cx=a.x/CS|0,cy=a.y/CS|0;for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const L=H.get((cx+ox+1e4)*1e5+(cy+oy+1e4));if(!L)continue;for(const b of L){if(b===a)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),m=(a.r+b.r)*.8;if(d>0&&d<m){const k=(m-d)/d*.25*(a.boss?.1:1);a.x+=dx*k;a.y+=dy*k}}}}}
@@ -440,7 +472,7 @@ function update(dt){const P=G.P;G.t+=dt;
  G.en=G.en.filter(e=>!e.dead&&Math.abs(e.x-P.x)<2200&&Math.abs(e.y-P.y)<2200||e.boss&&!e.dead);
  // gems
  const MG=110*G.st.mag*(1+.35*(G.p.mag||0));
- for(const g of G.gems){const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy);if(g.pull||d<MG){g.pull=1;const s=Math.max(260,600-d);g.x+=dx/d*s*dt;g.y+=dy/d*s*dt}if(d<22){g.got=1;if(g.heal){G.P.hp=Math.min(G.P.max,G.P.hp+g.heal);G.txt.push({x:G.P.x,y:G.P.y-50,s:'+'+g.heal,c:'#6ad48a',l:.8})}else if(g.gold){G.gold+=g.gold}else{G.xp+=g.v*G.st.xp*(1+.2*(G.p.xp||0));}}}
+ for(const g of G.gems){const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy);if(g.pull||d<MG){g.pull=1;const s=Math.max(260,600-d);g.x+=dx/d*s*dt;g.y+=dy/d*s*dt}if(d<22){g.got=1;if(g.heal){G.P.hp=Math.min(G.P.max,G.P.hp+g.heal);G.txt.push({x:G.P.x,y:G.P.y-50,s:'+'+g.heal,c:'#6ad48a',l:.8})}else if(g.gold){G.gold+=g.gold}else{G.xp+=g.v*G.st.xp*(1+.2*(G.p.xp||0))*evF('xp');}}}
  G.gems=G.gems.filter(g=>!g.got);if(G.gems.length>400)G.gems.splice(0,G.gems.length-400);
  for(const ch of G.chests){ch.ph+=dt;if((ch.x-P.x)**2+(ch.y-P.y)**2<1600){ch.got=1;openChest(ch)}}G.chests=G.chests.filter(c=>!c.got);
  while(G.xp>=G.need){G.xp-=G.need;G.lv++;G.need=Math.round(5+G.lv*4+Math.pow(G.lv,1.55));levelUp()}
@@ -608,7 +640,7 @@ function loop(now){if(!G)return;const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let s=0;s<GSPD;s++){update(dt);if(!G||G.over||G.paused)break}
   if(!G){raf=requestAnimationFrame(loop);return}
   const m=Math.floor(G.t/60),s=Math.floor(G.t%60);$('#tm').textContent=`${m}:${String(s).padStart(2,'0')}`;$('#xpb').style.width=(G.xp/G.need*100)+'%';
-  if((G._h=(G._h||0)+dt)>.3){G._h=0;$('#kc').textContent=G.kills;$('#gs').textContent=G.gold}}
+  if((G._h=(G._h||0)+dt)>.3){G._h=0;$('#kc').textContent=G.kills;$('#gs').textContent=G.gold;evHud()}}
  if(G)draw();raf=requestAnimationFrame(loop)}
 
 function pauseOn(){if(!G||G.over||G.paused)return;G.paused=true;JS.on=false;const t=G.st;$('#pst').innerHTML=[['生命',`${Math.ceil(G.P.hp)}/${G.P.max}`],['傷害',`×${dmgK().toFixed(2)}`],['冷卻',`×${cdK().toFixed(2)}`],['範圍',`×${arK().toFixed(2)}`],['暴擊',`${Math.round(t.crit*100)}%`],['減傷',`${Math.round(Math.min(.6,t.arm)*100)}%`]].map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join('');$('#pause').hidden=false}
