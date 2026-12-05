@@ -53,7 +53,7 @@ h1{font:900 30px "Noto Serif TC",serif;margin:6px 0 2px;background:linear-gradie
 .hrow .t{font:900 22px "Noto Serif TC",serif}
 #pz{pointer-events:auto;padding:4px 12px}
 #evb{margin-top:5px;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}#evb span{background:rgba(0,0,0,.5);border:1px solid currentColor;border-radius:8px;padding:2px 8px}
-#wl{display:flex;gap:4px;margin-top:4px}#wl span{font-size:11px;background:rgba(0,0,0,.45);border:1px solid #3b5a5f;border-radius:6px;padding:1px 5px}
+#wl{position:fixed;left:50%;transform:translateX(-50%);bottom:max(6px,env(safe-area-inset-bottom));display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:94vw;z-index:3}#wl span{font-size:11px;background:rgba(0,0,0,.45);border:1px solid #3b5a5f;border-radius:6px;padding:1px 5px}
 .ov{position:fixed;inset:0;background:rgba(5,10,12,.72);display:grid;place-items:center;z-index:9;padding:16px}
 .ov[hidden]{display:none}
 .card{background:linear-gradient(180deg,#1d2f33,#122023);border:2px solid var(--gold);border-radius:16px;padding:14px;width:min(520px,100%);max-height:92vh;overflow:auto;touch-action:pan-y}
@@ -621,7 +621,7 @@ function draw(){const P=G.P;c.fillStyle='#0f1a1c';c.fillRect(0,0,VW,VH);
  for(const ch of G.chests){const dx=ch.x-P.x,dy=ch.y-P.y;if(Math.abs(dx)<VW/2-20&&Math.abs(dy)<VH/2-20)continue;const a=Math.atan2(dy,dx),R=Math.min(VW,VH)/2-30;c.save();c.translate(VW/2+Math.cos(a)*R,VH/2+Math.sin(a)*R);c.rotate(a);c.fillStyle='#ffd76a';c.beginPath();c.moveTo(14,0);c.lineTo(-8,-9);c.lineTo(-8,9);c.closePath();c.fill();c.restore()}
  // 小地圖
  {const MR=Math.max(44,Math.min(62,Math.min(VW,VH)*.11)),WR=1500,
-   mx=VW-MR-16,my=VH-MR-16,K2=MR/WR;
+   mx=VW-MR-16,my=MR+100,K2=MR/WR;
   c.save();
   c.beginPath();c.arc(mx,my,MR,0,7);
   c.fillStyle='rgba(8,12,16,.6)';c.fill();
