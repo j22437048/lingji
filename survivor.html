@@ -531,7 +531,7 @@ const GROUND=(()=>{const g=document.createElement('canvas');g.width=g.height=256
  for(let i=0;i<4;i++){x.fillStyle='rgba(90,100,96,.55)';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,6+Math.random()*8,4+Math.random()*5,0,0,7);x.fill()}
  return c.createPattern(g,'repeat')})();
 /* 各關地面貼圖：沒列到的關卡沿用上面的程式地面 */
-const GTEX={0:'assets/tex/g0.png',1:'assets/tex/g1.png'};
+const GTEX={0:'assets/tex/g0.png',1:'assets/tex/g1.png',3:'assets/tex/g3.png',4:'assets/tex/g4.png',5:'assets/tex/g5.png',6:'assets/tex/g6.png',7:'assets/tex/g7.png'};
 let GPAT=null,GPATK=-1;
 function groundPat(){const k=SV.stage|0,src=GTEX[k];
  if(!src){GPATK=-1;return GROUND}
