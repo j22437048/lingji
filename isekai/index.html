@@ -1284,10 +1284,10 @@ const MON={
  arch:{n:'箭妖',img:'arch',hp:540,atk:26,exp:112,spd:40,coin:[5,12],w:16,h:58,rng:1},
  hex:{n:'咒妖',img:'hex',hp:780,atk:34,exp:176,spd:36,coin:[8,16],w:16,h:58,rng:2},
  heal:{n:'醫妖',img:'heal',hp:900,atk:30,exp:208,spd:34,coin:[8,18],w:16,h:58,heal:1},
- fox:{n:'九尾妖狐',img:'fox',boss:1,dw:['bf1','bf2'],hp:11700,atk:40,exp:1800,spd:46,coin:[120,180],w:36,h:112,kb:0,ag:420},
- taowu:{n:'檮杌',img:'taowu',dw:['bt1','bt2'],boss:1,hp:31500,atk:70,exp:5000,spd:52,coin:[260,360],w:70,h:110,kb:0,ag:460},
- qiongqi:{n:'窮奇',img:'qiongqi',dw:['bq1','bq2'],boss:1,hp:63000,atk:100,exp:10000,spd:60,coin:[420,560],w:70,h:96,kb:0,ag:460},
- taotie:{n:'饕餮',img:'taotie',dw:['bd1','bd2'],boss:1,hp:117000,atk:140,exp:18000,spd:40,coin:[700,900],w:60,h:124,kb:0,ag:460}};
+ fox:{n:'九尾妖狐',img:'fox',boss:1,ai:'dg',pat:['volley','blink','ring','rain'],bcd:.95,dw:['bf1','bf2'],hp:11700,atk:40,exp:1800,spd:46,coin:[120,180],w:36,h:112,kb:0,ag:420},
+ taowu:{n:'檮杌',img:'taowu',dw:['bt1','bt2'],boss:1,ai:'dg',pat:['charge','burst','rain','sweep'],bcd:1.05,hp:31500,atk:70,exp:5000,spd:52,coin:[260,360],w:70,h:110,kb:0,ag:460},
+ qiongqi:{n:'窮奇',img:'qiongqi',dw:['bq1','bq2'],boss:1,ai:'dg',pat:['sweep','charge','volley','line','charge'],bcd:.78,hp:63000,atk:100,exp:10000,spd:60,coin:[420,560],w:70,h:96,kb:0,ag:460},
+ taotie:{n:'饕餮',img:'taotie',dw:['bd1','bd2'],boss:1,ai:'dg',pat:['devour','wall','rain','burst'],bcd:1.2,hp:117000,atk:140,exp:18000,spd:40,coin:[700,900],w:60,h:124,kb:0,ag:460}};
 CARD.fast={n:'疾妖卡',b:{spd:10,agi:2}};CARD.stone={n:'石妖卡',b:{def:8,hp:60}};CARD.arch={n:'箭妖卡',b:{crit:.06}};CARD.hex={n:'咒妖卡',b:{magP:.15}};CARD.heal={n:'醫妖卡',b:{hpP:.1}};
 CARD.fox={n:'九尾妖狐卡',b:{magP:.2,mpr:.5}};CARD.taowu={n:'檮杌卡',b:{atkP:.2,hp:150}};CARD.qiongqi={n:'窮奇卡',b:{atkP:.15,crit:.1}};CARD.taotie={n:'饕餮卡',b:{hpP:.25,def:15}};
 const WARN=[],ESHOT=[],TRAP=[],ZONE=[],HOM=[],METS=[],SHD=[];
@@ -1319,7 +1319,7 @@ const CDS={A:'武器',D:'防具',U:'飾品'},cName=k=>{const d=CARD[k];return d?
 const itCls=it=>{const d=IT[it.k];return d.s==='w'?'A':(d.s==='o'&&d.bow)||d.s==='c'?'U':'D'},cardOk=(k,it)=>!!CARD[k]&&CARD[k].c===itCls(it)&&!it.cd.includes(k);
 const cardWhy=(k,it)=>!CARD[k]?'':it.cd.includes(k)?'這件裝備已經鑲了同一張卡。':CARD[k].c!==itCls(it)?CARD[k].n+'是'+CDN[CARD[k].c]+'，只能鑲在'+CDW[CARD[k].c]+'上。':'';
 function cardFix(){if(S.cdv===2)return;S.cdv=2;let n=0;for(const it of (S.inv||[]).concat(S.bank||[])){if(!it||!it.cd||!it.cd.length)continue;const keep=[];for(const k of it.cd){if(CARD[k]&&CARD[k].c===itCls(it)&&!keep.includes(k))keep.push(k);else if(CARD[k]){S.card[k]=(S.card[k]||0)+1;n++}}it.cd=keep}BC=null;if(n)setTimeout(()=>say('卡片規則調整：'+n+' 張不合新規則的卡已退回背包'),1500)}
-const phN=m=>m.d.ph||m.d.sv&&m.d.boss?(m.hp<m.d.hp*.25?3:m.hp<m.d.hp*.6?2:1):1,phImg=m=>m.d.ph?m.d.ph[phN(m)-1]:m.d.ph2&&m.hp<m.d.hp*.6?m.d.ph2:m.d.img;
+const phN=m=>m.d.ph||m.d.boss?(m.hp<m.d.hp*.25?3:m.hp<m.d.hp*.6?2:1):1,phImg=m=>m.d.ph?m.d.ph[phN(m)-1]:m.d.ph2&&m.hp<m.d.hp*.6?m.d.ph2:m.d.img;
 const DGS={huodou:[['sys','禍斗頸上的契印碎成了火星。牠甩了甩頭，眼裡的赤紅慢慢退了下去。'],['sys','牠沒有再撲上來，只是低低嗚了一聲，叼起地上一塊燒焦的布，放在{y}腳邊。'],['sys','是一角灰色的袍子，內襯繡著一行異界的文字。'],['job','（傳音符）這行字……是「第七席」。灰袍人不只一個，他們是有席次的。',5],['mail','（傳音符）秘境之主都被拴上了契印。每解開一隻，對面就少一個看門的。'],['tele','（傳音符）秘境的獎勵我幫{y}收好了！每天前三次都有扭蛋券喔～',4]]};
 function dgReward(m){const k=m.k,td=new Date().toDateString();if(!S.dg||S.dg.d!==td)S.dg={d:td,n:{}};const c=S.dg.n[k]||0;const L=m.d.lv||20;if(S.bk[k]===1){S.coin+=40*L;S.mat.tk+=2;talk(DGS[k]||[],()=>say('首次通關：靈石 '+40*L+'、扭蛋券 ×2'))}
  S.dg.n[k]=c+1;S.mat.tk+=1;if(c<3){S.coin+=20*L;say('秘境獎勵：扭蛋券 ×1、靈石 '+20*L+'（今日靈石 '+(c+1)+'/3）')}else say('秘境獎勵：扭蛋券 ×1（今日靈石已領完）');save()}
@@ -1429,8 +1429,20 @@ function dgAI(m,dt,dx,T){const d=m.d,p=phN(m),pat=d.pat;let k=pat[Math.random()*
  else if(k==='rain'){for(const o of netPls().slice(0,6))W({x:Math.round(o.x+(Math.random()-.5)*70),r:50,T:1,dmg:d.atk*1.25});for(let i=0;i<p;i++)W({x:Math.round(m.x+(Math.random()-.5)*420),r:46,T:1.1+i*.15,dmg:d.atk*1.1})}
  else if(k==='eye'){const sg=Math.random()<.5?-1:1,g1=Math.round(T.x+sg*(110+Math.random()*70)),g2=Math.round(T.x-sg*(260+Math.random()*90));let f=1;for(let x=m.x-720;x<=m.x+720;x+=86)if(Math.abs(x-g1)>72&&Math.abs(x-g2)>72){W({x:Math.round(x),r:46,T:2.1,dmg:d.atk*1.7,eye:f});f=0}m.bcd=3.4-p*.3+Math.random()*.6;return}
  else if(k==='ring'){for(let i=1;i<=2+p;i++)for(const sg of [-1,1])W({x:Math.round(m.x+sg*i*84),r:42,T:.5+i*.22,dmg:d.atk*1.15})}
+ else if(k==='volley'){const n=2+p;for(let i=0;i<n;i++)TM.push({t:i*.22,f:()=>{if(m.dead)return;
+   netES({x:m.x+m.dir*30,y:m.y-Math.min(50,d.h*.45)-(i%2?12:0),d:m.dir,atk:Math.round(d.atk*.85),el:d.el,l:3.2,sl:i%3===2?1:0})}})}
+ else if(k==='sweep'){const n=7+p;for(let i=0;i<n;i++)W({x:Math.round(m.x+m.dir*(60+i*54)),r:34,T:.45+i*.07,dmg:d.atk*.95})}
+ else if(k==='cross'){for(let i=1;i<=3+p;i++)for(const sg of [-1,1])W({x:Math.round(T.x+sg*i*78),r:40,T:Math.max(.35,1.35-i*.14),dmg:d.atk*1.1})}
+ else if(k==='burst'){W({x:Math.round(m.x),r:120,T:1.1,dmg:d.atk*1.6});
+   for(let i=2;i<=3+p;i++)for(const sg of [-1,1])W({x:Math.round(m.x+sg*i*90),r:46,T:1.5+i*.1,dmg:d.atk*1.1})}
+ else if(k==='blink'){const sg=Math.random()<.5?-1:1,nx=Math.max(60,Math.min((typeof WORLD==='number'?WORLD:99999)-60,T.x+sg*90));
+   FX.push({k:'boom',t:0,x:m.x,y:m.y-24});
+   TM.push({t:.42,f:()=>{if(m.dead)return;m.x=nx;m.dir=T.x>=nx?1:-1;FX.push({k:'boom',t:0,x:nx,y:m.y-24});
+     W({x:Math.round(nx+m.dir*42),r:56,T:.5,dmg:d.atk*1.35});W({x:Math.round(nx),r:48,T:.58,dmg:d.atk*1.2})}})}
+ else if(k==='devour'){W({x:Math.round(m.x),r:150,T:1.35,dmg:d.atk*1.7,pull:1});
+   for(let i=1;i<=2;i++)W({x:Math.round(m.x+m.dir*i*120),r:50,T:1.6+i*.12,dmg:d.atk*1.1})}
  else{const gap=Math.round(T.x+(Math.random()<.5?-1:1)*(90+Math.random()*60));for(let x=m.x-460;x<=m.x+460;x+=88)if(Math.abs(x-gap)>70)W({x:Math.round(x),r:46,T:1.3,dmg:d.atk*1.3})}
- m.bcd=2.7-p*.45+Math.random()*.8}
+ m.bcd=(2.7-p*.45+Math.random()*.8)*(d.bcd||1)}
 function bossAI(m,dt,dx,T){const d=m.d;if(m.chg>0){m.chg-=dt;if(Math.abs(P.x-m.x)<d.w+16&&Math.abs(P.y-m.y)<70)hurtP(d.atk*1.3,m.x,d.el);return m.dir*520}
  if(m.wind>0){m.wind-=dt;if(m.wind<=0)m.chg=.55;return 0}
  m.bcd-=dt;if(m.bcd<=0&&d.ai==='dg'){dgAI(m,dt,dx,T);return 0}
@@ -1564,7 +1576,10 @@ function update(dt,t){bgmTick(dt);
    const i=SPAWN.length;SPAWN.push(['zhujiuyin',-1,Math.max(260,Math.min(WORLD-280,P.x+(P.x<WORLD/2?300:-300)))]);
    spawn(i);if(M[i]){M[i].born=.8;M[i].agg=8}say('燭九陰　降臨');FX.push({k:'flash',t:0,c:'255,220,140'})}}
  for(let i=ZONE.length-1;i>=0;i--){const z=ZONE[i];z.t-=dt;z.tk-=dt;if(z.tk<=0){z.tk=.5;if(Math.abs(P.x-z.x)<ZR&&Math.abs(P.y-z.y)<56&&P.dead<=0)zHeal(.04*z.mul)}if(z.t<=0)ZONE.splice(i,1)}
- for(let i=WARN.length-1;i>=0;i--){const w=WARN[i];w.t+=dt;if(w.t>=w.T){if(!w.ln){FX.push({k:'boom',t:0,x:w.x,y:w.y-14});shake=Math.max(shake,.15);if(P.dead<=0&&Math.abs(P.x-w.x)<w.r&&P.y>w.y-44&&P.y<=w.y+6)hurtP(w.dmg,w.x,w.el)}WARN.splice(i,1)}}
+ for(let i=WARN.length-1;i>=0;i--){const w=WARN[i];w.t+=dt;
+  if(w.pull&&P.dead<=0&&w.t<w.T&&Math.abs(P.y-w.y)<70){const dxp=w.x-P.x,ad=Math.abs(dxp);
+   if(ad>16&&ad<540)P.x=Math.max(20,Math.min(WORLD-20,P.x+(dxp>0?1:-1)*Math.min(ad-16,165*dt)))}
+  if(w.t>=w.T){if(!w.ln){FX.push({k:'boom',t:0,x:w.x,y:w.y-14});shake=Math.max(shake,.15);if(P.dead<=0&&Math.abs(P.x-w.x)<w.r&&P.y>w.y-44&&P.y<=w.y+6)hurtP(w.dmg,w.x,w.el)}WARN.splice(i,1)}}
  NEARP=null;NEARN=null;NEARI=null;{let bd=1e9;for(const o of COIN){if(!o.keep||!o.it||o.got||o.t<.35)continue;const q=Math.abs(P.x-o.x);if(q<40&&Math.abs((P.y-12)-o.y)<58&&q<bd){bd=q;NEARI=o}}}if(P.gr)for(const p of portals()){const oy=p.pl!=null?P.pl===p.pl:P.pl<0;if(oy&&Math.abs(P.x-p.x)<42)NEARP=p}if(TH.town&&P.gr)for(const n of NPCS)if(P.pl===n.pl&&Math.abs(P.x-n.x)<40)NEARN=n;{const g=$('#go'),lb=NEARI?'拾取：'+itLabel(NEARI.it):NEARN?'💬 '+NEARN.t:NEARP?(NEARP.to<0?'':'前往：')+NEARP.n+' ▶':'';if(lb){if(g.style.display==='none'||g._n!==lb){g.style.display='';g._n=lb;g.textContent=lb+(TOUCH?'（搖桿往上）':'（按 ↑）')}}else if(g.style.display!=='none')g.style.display='none'}
  for(const s of SHOT){GH=!!s.gh;s.x+=s.d*(s.sp||400)*dt;s.l-=dt;for(const m of M){if(!m||m.dead||m.born>0||s.hit.has(m.i)||s.n<=0)continue;if(Math.abs(m.x-s.x)<m.d.w+12&&Math.abs((m.y-m.d.h*.5)-s.y)<m.d.h*.5+14){s.hit.add(m.i);s.n--;
    if(s.ty==='fire'){FX.push({k:'fboom',t:0,x:s.x,y:s.y,R:s.R||78});if(s.R){shake=.26}else shake=.18;for(const q of M)if(q&&!q.dead&&q.born<=0&&Math.hypot(q.x-s.x,(q.y-q.d.h*.5)-s.y)<(s.R||78))hitM(q,s.dm(),q.x<s.x?-1:1,s.el)}else{hitM(m,s.dm(),s.d,s.el);if(s.sl)m.slow=s.sl;if(s.ty==='arrow2'||s.ty==='arrow')FX.push({k:'ahit',t:0,x:s.x,y:s.y,d:s.d})}if(s.n<=0)s.l=0}}}
@@ -2534,46 +2549,46 @@ setInterval(save,10000);
 function testKit(){for(const k in EL)S.els[k]=(S.els[k]||0)+2;for(const k of ['w2','w5','w7','a2','b2','c2','w3','a3','c3','h2','g2','m2','o2','q2','w9','wg2','wl2','wk2','ws2']){if(S.inv.length>=BAGMAX)break;const x=mkItem(k);x.cs=2;S.inv.push(x)}for(const a of SCS)for(let g=0;g<3;g++)S.scr[a+'_'+g]=(S.scr[a+'_'+g]||0)+3;for(const k in CARD){S.card[k]=(S.card[k]||0)+2;S.cdex[k]=1}S.mat.ore+=10;S.mat.iron+=10;S.mat.prot+=3;S.coin+=1000;S.kit=1;BC=null}
 /* ---------- 秘境（資料驅動） ---------- */
 const DGL=[
- {k:'huashe',n:'化蛇',mi:1,lv:22,need:'fox',bg:'bg1_1',el:'shui',hm:1,pat:['line','rain','wall'],pst:'stone',gr:['#7fa8c8','#cfe6f4'],so:['#4a5a70','#2e3a4c'],haze:'rgba(200,225,245,',dk:.05,map:'秘境・寒澤',desc:'湖面結著薄冰，冰下有長長的影子游過。',card:{magP:.15,mp:60},
+ {k:'huashe',n:'化蛇',mi:1,lv:22,need:'fox',bg:'bg1_1',el:'shui',hm:1,pat:['sweep','rain','wall','volley'],pst:'stone',gr:['#7fa8c8','#cfe6f4'],so:['#4a5a70','#2e3a4c'],haze:'rgba(200,225,245,',dk:.05,map:'秘境・寒澤',desc:'湖面結著薄冰，冰下有長長的影子游過。',card:{magP:.15,mp:60},
   mobs:[['chaoxi','潮汐咒妖','enemy/en_c3','hex',0,{rng:2,spd:38},66],['taiyan','苔岩石妖','enemy/en_t3','stone',1,{kb:.25,spd:28},74]],
   st:[['sys','契印碎裂，化蛇沉回冰下。冰面上浮起一枚令牌，刻著「第六席」。'],['mail','（傳音符）又一個席次。灰袍人是按席次分頭行動的。']]},
- {k:'hou',n:'犼',mi:2,lv:26,need:'taowu',bg:'bg2_2',el:'huo',pat:['charge','ring','line'],pst:'rock',gr:['#8a4a2a','#d07a3a'],so:['#4a2e28','#2e1c1a'],haze:'rgba(150,60,40,',dk:.14,map:'秘境・焚原',desc:'地面龜裂，裂縫裡透著暗紅的光。遠處傳來一聲震耳的吼叫。',card:{atkP:.16,crit:.06},
+ {k:'hou',n:'犼',mi:2,lv:26,need:'taowu',bg:'bg2_2',el:'huo',pat:['charge','burst','ring','line'],pst:'rock',gr:['#8a4a2a','#d07a3a'],so:['#4a2e28','#2e1c1a'],haze:'rgba(150,60,40,',dk:.14,map:'秘境・焚原',desc:'地面龜裂，裂縫裡透著暗紅的光。遠處傳來一聲震耳的吼叫。',card:{atkP:.16,crit:.06},
   mobs:[['lieyan','烈焰疾妖','enemy/en_f3','fast',0,{spd:108},56],['jiaoyan','焦岩石妖','enemy/en_t4','stone',1,{kb:.25,spd:28},74]],
   st:[['sys','犼仰天長嘯，頸上的契印燒成了灰。灰裡有半張沒燒完的圖。'],['forge','（傳音符）這是礦脈圖。他們標出來的，全是界壁最薄的地方。']]},
- {k:'fei',n:'蜚',mi:3,lv:28,need:'taowu',bg:'bg3_2',el:'mu',pat:['rain','ring','wall'],pst:'grass',gr:['#5a6a4a','#8aa060'],so:['#3a3440','#2a2430'],haze:'rgba(120,90,150,',dk:.2,map:'秘境・枯澤',desc:'草木全枯了，水是黑的。風裡有一股甜得發膩的腐味。',card:{magP:.14,crit:.06},
+ {k:'fei',n:'蜚',mi:3,lv:28,need:'taowu',bg:'bg3_2',el:'mu',pat:['volley','rain','wall','cross'],pst:'grass',gr:['#5a6a4a','#8aa060'],so:['#3a3440','#2a2430'],haze:'rgba(120,90,150,',dk:.2,map:'秘境・枯澤',desc:'草木全枯了，水是黑的。風裡有一股甜得發膩的腐味。',card:{magP:.14,crit:.06},
   mobs:[['yili','疫癘醫妖','enemy/en_h2','heal',0,{heal:1,spd:34},66],['zhangzhou','瘴咒妖','enemy/en_c4','hex',0,{rng:2,spd:38},66]],
   st:[['sys','蜚倒下時，四周枯死的草木慢慢轉綠。牠身下壓著一隻斷掉的玉簡。'],['pot','（傳音符）玉簡上寫的是藥方……不對，是「契印」的配方。他們拿活的妖王試了很多次。',5]]},
- {k:'jiufeng',n:'九鳳',mi:4,lv:32,need:'qiongqi',bg:'bg7_2',el:'huo',hm:1,pat:['rain','line','ring'],pst:'stone',gr:['#c89a6a','#f0d0a0'],so:['#6a5048','#4a3832'],haze:'rgba(255,200,150,',dk:.06,map:'秘境・鳳棲台',desc:'雲海之上的石台，滿地都是還帶著餘溫的羽毛。',card:{magP:.22},
+ {k:'jiufeng',n:'九鳳',mi:4,lv:32,need:'qiongqi',bg:'bg7_2',el:'huo',hm:1,pat:['volley','rain','cross','ring'],pst:'stone',gr:['#c89a6a','#f0d0a0'],so:['#6a5048','#4a3832'],haze:'rgba(255,200,150,',dk:.06,map:'秘境・鳳棲台',desc:'雲海之上的石台，滿地都是還帶著餘溫的羽毛。',card:{magP:.22},
   mobs:[['fengyu','鳳羽疾妖','enemy/en_f4','fast',0,{spd:110},56],['yanyu','焰羽箭妖','enemy/en_r3','arch',0,{rng:1,spd:42},64]],
   st:[['b:jiufeng','……多謝。這枚印，燒了我九個頭裡的八個念頭。'],['b:jiufeng','替我帶句話：烙印的人自稱「首席」。他說門開之後，要取回「鑰匙」。'],['job','（傳音符）首席……連我在那邊的時候，都沒見過他的臉。',1]]},
- {k:'tianwu',n:'天吳',mi:5,lv:34,need:'qiongqi',bg:'bg4_1',el:'shui',pat:['wall','charge','rain'],pst:'rock',gr:['#5a6a8a','#9ab0d0'],so:['#2e3448','#1e2232'],haze:'rgba(90,110,170,',dk:.16,map:'秘境・朝陽谷',desc:'谷底積著不退的潮水，浪聲像八個聲音同時在說話。',card:{atkP:.2,hpP:.08},
+ {k:'tianwu',n:'天吳',mi:5,lv:34,need:'qiongqi',bg:'bg4_1',el:'shui',pat:['cross','wall','sweep','rain'],pst:'rock',gr:['#5a6a8a','#9ab0d0'],so:['#2e3448','#1e2232'],haze:'rgba(90,110,170,',dk:.16,map:'秘境・朝陽谷',desc:'谷底積著不退的潮水，浪聲像八個聲音同時在說話。',card:{atkP:.2,hpP:.08},
   mobs:[['nutao','怒濤咒妖','enemy/en_c5','hex',0,{rng:2,spd:38},66],['shuishi','水師箭妖','enemy/en_r4','arch',0,{rng:1,spd:42},64]],
   st:[['sys','八首同時低吼，海浪般的靈壓退了下去。天吳留下一片鱗，鱗上映著一扇巨大的門。'],['mail','（傳音符）這就是他們要開的那扇門。比義莊的錨點大上百倍。']]},
- {k:'chiyou',n:'蚩尤',mi:6,lv:40,need:'taotie',bg:'bg8_1',el:'jin',hm:1,pat:['charge','line','ring','wall'],pst:'stone',gr:['#6a5a8a','#a898c8'],so:['#2e2840','#1e1a2c'],haze:'rgba(120,90,180,',dk:.14,map:'秘境・涿鹿古戰場',desc:'虛空中浮著斷戟殘甲。這裡的風，聽起來像戰鼓。',card:{atkP:.24},
+ {k:'chiyou',n:'蚩尤',mi:6,lv:40,need:'taotie',bg:'bg8_1',el:'jin',hm:1,pat:['charge','line','burst','blink'],pst:'stone',gr:['#6a5a8a','#a898c8'],so:['#2e2840','#1e1a2c'],haze:'rgba(120,90,180,',dk:.14,map:'秘境・涿鹿古戰場',desc:'虛空中浮著斷戟殘甲。這裡的風，聽起來像戰鼓。',card:{atkP:.24},
   mobs:[['bingyong','兵俑箭妖','enemy/en_r6','arch',0,{rng:1,spd:42},64],['jinjia','金甲石妖','enemy/en_t1','stone',1,{kb:.25,spd:28},76,.1,1.25]],
   st:[['b:chiyou','……好。能斬開契印的人，三百年來你是第二個。'],['b:chiyou','第一個，是你們的祖師。「鑰匙」在他手上，也在你們的宗門裡。守好。'],['mail','（傳音符）鑰匙在宗門裡？……回去之後，在下得再查一遍祖師的手記。']]},
- {k:'jinwu',n:'金烏',mi:7,lv:44,need:'taotie',bg:'bg7_1',el:'jin',hm:1,pat:['rain','ring','wall','line'],pst:'stone',gr:['#d0b070','#fff0c0'],so:['#6a5a40','#4a3e2c'],haze:'rgba(255,235,170,',dk:.04,map:'秘境・暘谷',desc:'雲層裂開一道口子，光像瀑布一樣倒下來，亮得睜不開眼。',card:{atkP:.2,magP:.2},
+ {k:'jinwu',n:'金烏',mi:7,lv:44,need:'taotie',bg:'bg7_1',el:'jin',hm:1,pat:['burst','ring','volley','line'],pst:'stone',gr:['#d0b070','#fff0c0'],so:['#6a5a40','#4a3e2c'],haze:'rgba(255,235,170,',dk:.04,map:'秘境・暘谷',desc:'雲層裂開一道口子，光像瀑布一樣倒下來，亮得睜不開眼。',card:{atkP:.2,magP:.2},
   mobs:[['riji','日祭醫妖','enemy/en_h4','heal',0,{heal:1,spd:34},66],['zhuri','逐日箭妖','enemy/en_r8','arch',0,{rng:1,spd:44},64]],
   st:[['b:jinwu','太陽不該被拴著。'],['b:jinwu','最後一位秘境之主——燭九陰，被他們關在門的另一側。牠睜眼為晝，閉眼為夜；牠若醒來，門就會開。'],['tele','（傳音符）也就是說……下一次，是我們要過去那一邊了？',5],['sys','（門的另一側出現了新的去處。去找傳送師・米菈。）']]}
- ,{k:'s7',n:'第七席・霜牙',sb:'sb_wolf2',seat:1,lv:46,need:'jinwu',bg:'bg1_2',el:'shui',pat:['charge','line','ring'],pst:'stone',gr:['#9ab8d0','#e6f2fa'],so:['#4a5a70','#2e3a4c'],haze:'rgba(210,230,250,',dk:.04,map:'彼端・霜原哨站',desc:'界門另一側的雪原。哨塔上掛著灰色的旗。',card:{atkP:.2,spd:10},
+ ,{k:'s7',n:'第七席・霜牙',sb:'sb_wolf2',seat:1,lv:46,need:'jinwu',bg:'bg1_2',el:'shui',pat:['charge','line','cross','sweep'],pst:'stone',gr:['#9ab8d0','#e6f2fa'],so:['#4a5a70','#2e3a4c'],haze:'rgba(210,230,250,',dk:.04,map:'彼端・霜原哨站',desc:'界門另一側的雪原。哨塔上掛著灰色的旗。',card:{atkP:.2,spd:10},
   mobs:[['yizu','異界小卒','enemy/en_n3','yao1',0,{spd:60},50],['yigong','異界弓卒','enemy/en_r7','arch',0,{rng:1,spd:42},64]],
   st:[['b:s7','嘖……第七席，就到這裡了。'],['b:s7','別得意。席次越往前，越不是你們想像的東西。'],['mail','（傳音符）哨站拿下了。門的這一側，我們總算有了立足的地方。']]}
- ,{k:'s6',n:'第六席・翎',sb:'sb_bird',seat:1,lv:48,need:'s7',bg:'bg6_1',el:'mu',pat:['rain','line','wall'],pst:'stone',gr:['#b8c8a8','#eef6e0'],so:['#5a6050','#3c4036'],haze:'rgba(235,240,225,',dk:.03,map:'彼端・浮空驛',desc:'雲上浮著一座座石台，羽毛像雪一樣落下來。',card:{crit:.1,atkP:.1},
+ ,{k:'s6',n:'第六席・翎',sb:'sb_bird',seat:1,lv:48,need:'s7',bg:'bg6_1',el:'mu',pat:['volley','line','wall','blink'],pst:'stone',gr:['#b8c8a8','#eef6e0'],so:['#5a6050','#3c4036'],haze:'rgba(235,240,225,',dk:.03,map:'彼端・浮空驛',desc:'雲上浮著一座座石台，羽毛像雪一樣落下來。',card:{crit:.1,atkP:.1},
   mobs:[['yushe','羽族射手','enemy/en_r9','arch',0,{rng:1,spd:44},64],['fengxin','風信妖','enemy/en_n5','yao2',0,{spd:70},50]],
   st:[['b:s6','飛不起來了啊……'],['b:s6','告訴你一件事：我們不是來搶東西的。是來「拿回去」的。'],['job','（傳音符）拿回去……鑰匙原本是那一邊的東西？',5]]}
- ,{k:'s5',n:'第五席・磐',sb:'sb_mammoth',seat:1,lv:50,need:'s6',bg:'bg5_2',el:'tu',pat:['ring','wall','charge'],pst:'rock',gr:['#8a6a5a','#c8a088'],so:['#4a3a34','#2e2420'],haze:'rgba(170,110,110,',dk:.12,map:'彼端・赤土關',desc:'一道土牆橫在路中央。牆後傳來沉重的腳步聲。',card:{hpP:.12,atkP:.14},
+ ,{k:'s5',n:'第五席・磐',sb:'sb_mammoth',seat:1,lv:50,need:'s6',bg:'bg5_2',el:'tu',pat:['ring','wall','burst','rain'],pst:'rock',gr:['#8a6a5a','#c8a088'],so:['#4a3a34','#2e2420'],haze:'rgba(170,110,110,',dk:.12,map:'彼端・赤土關',desc:'一道土牆橫在路中央。牆後傳來沉重的腳步聲。',card:{hpP:.12,atkP:.14},
   mobs:[['tiebi','鐵壁石兵','enemy/en_t2','stone',1,{kb:.2,spd:28},76,.55,1],['zhongnu','重弩卒','enemy/en_r10','arch',0,{rng:1,spd:40},64]],
   st:[['b:s5','……門，守不住了。'],['b:s5','首席說，三百年前是你們的祖師偷走了鑰匙。我只是照命令，把路擋住。'],['mail','（傳音符）偷走？……祖師的手記裡，寫的是「託付」。']]}
- ,{k:'s4',n:'第四席・烈鬃',sb:'sb_leo',seat:1,lv:52,need:'s5',bg:'bg3_3',el:'huo',pat:['charge','line','rain'],pst:'grass',gr:['#7a6a4a','#c8b070'],so:['#3a3440','#2a2430'],haze:'rgba(140,100,150,',dk:.16,map:'彼端・獅子原',desc:'草原上插滿了斷劍。有人坐在劍堆上，像是等了很久。',card:{atkP:.22,crit:.05},
+ ,{k:'s4',n:'第四席・烈鬃',sb:'sb_leo',seat:1,lv:52,need:'s5',bg:'bg3_3',el:'huo',pat:['charge','sweep','rain','burst'],pst:'grass',gr:['#7a6a4a','#c8b070'],so:['#3a3440','#2a2430'],haze:'rgba(140,100,150,',dk:.16,map:'彼端・獅子原',desc:'草原上插滿了斷劍。有人坐在劍堆上，像是等了很久。',card:{atkP:.22,crit:.05},
   mobs:[['jinzong','金鬃疾獸','enemy/en_f1','fast',0,{spd:112},56,.08,1.1],['yiguan','戰場醫官','enemy/en_h1','heal',0,{heal:1,spd:34},66,-.2,1]],
   st:[['b:s4','哈哈哈！痛快！'],['b:s4','小子，我不在乎什麼鑰匙。但第二席不一樣，她是真的恨你們。'],['tele','（傳音符）恨我們……？我們做了什麼嗎？',1]]}
- ,{k:'s3',n:'第三席・蒼嵐',sb:'sb_dragon',seat:1,lv:54,need:'s4',bg:'bg4_2',el:'jin',pat:['line','wall','ring','charge'],pst:'rock',gr:['#5a6a8a','#9ab0d0'],so:['#2e3448','#1e2232'],haze:'rgba(90,110,170,',dk:.14,map:'彼端・龍脊山',desc:'山脊像一條伏著的龍。山頂有一道直通天際的光。',card:{atkP:.18,magP:.18,def:8},
+ ,{k:'s3',n:'第三席・蒼嵐',sb:'sb_dragon',seat:1,lv:54,need:'s4',bg:'bg4_2',el:'jin',pat:['sweep','wall','cross','charge','volley'],pst:'rock',gr:['#5a6a8a','#9ab0d0'],so:['#2e3448','#1e2232'],haze:'rgba(90,110,170,',dk:.14,map:'彼端・龍脊山',desc:'山脊像一條伏著的龍。山頂有一道直通天際的光。',card:{atkP:.18,magP:.18,def:8},
   mobs:[['canglan','蒼嵐咒師','enemy/en_c1','hex',0,{rng:2,spd:38},66,.25,1],['longlin','龍鱗石衛','enemy/en_t3','stone',1,{kb:.2,spd:28},76,.5,1]],
   st:[['b:s3','那道光，是燭九陰的眼睛。'],['b:s3','牠睜眼，門就開。首席要的不是門——是讓牠永遠睜著眼。'],['mail','（傳音符）永遠的白晝……兩個世界的界壁會一起燒掉。']]}
- ,{k:'s2',n:'第二席・緋月',sb:'sb_demon',sb2:'sb_demon2',seat:1,lv:56,need:'s3',bg:'bg8_2',el:'huo',pat:['rain','ring','wall','line','charge'],pst:'stone',gr:['#6a4a7a','#b890c8'],so:['#2e2038','#1e1426'],haze:'rgba(140,80,170,',dk:.12,map:'彼端・緋月殿',desc:'大殿裡沒有燈，只有一輪紅色的月亮掛在穹頂上。',card:{magP:.26,atkP:.12},
+ ,{k:'s2',n:'第二席・緋月',sb:'sb_demon',sb2:'sb_demon2',seat:1,lv:56,need:'s3',bg:'bg8_2',el:'huo',pat:['rain','ring','blink','volley','charge','cross'],pst:'stone',gr:['#6a4a7a','#b890c8'],so:['#2e2038','#1e1426'],haze:'rgba(140,80,170,',dk:.12,map:'彼端・緋月殿',desc:'大殿裡沒有燈，只有一輪紅色的月亮掛在穹頂上。',card:{magP:.26,atkP:.12},
   mobs:[['feiyue','緋月侍女','enemy/en_c2','hex',0,{rng:2,spd:40},66,-.25,1],['yemo','夜魔疾影','enemy/en_f2','fast',0,{spd:116},56,.75,1]],
   st:[['b:s2','……三百年前，你們的祖師帶走鑰匙的那一晚，我的家鄉沒有了白天。'],['b:s2','我不求原諒。首席在門的最深處，燭九陰也在那裡。去吧，把這一切結束。'],['job','（傳音符）緋月……原來她是那一夜的倖存者。',2],['sys','（門的最深處開了。首席與燭九陰就在裡面。）']]}
- ,{k:'chief',n:'首席・玄晦',sb:'sb_chief',sb2:'sb_chief2',seat:1,eye:1,lv:60,need:'s2',bg:'bg5_1',el:'huo',pat:['rain','ring','wall','line','charge','eye','eye'],pst:'stone',gr:['#3a2a4a','#8a6aa8'],so:['#1e1626','#120c18'],haze:'rgba(255,214,120,',dk:.34,map:'彼端・燭陰淵',desc:'門的最深處沒有天也沒有地，只有一條盤著的巨龍，和龍首下站著的一個人。',card:{magP:.3,atkP:.16},
+ ,{k:'chief',n:'首席・玄晦',sb:'sb_chief',sb2:'sb_chief2',seat:1,eye:1,lv:60,need:'s2',bg:'bg5_1',el:'huo',pat:['rain','ring','wall','line','charge','eye','eye','cross','devour','burst'],pst:'stone',gr:['#3a2a4a','#8a6aa8'],so:['#1e1626','#120c18'],haze:'rgba(255,214,120,',dk:.34,map:'彼端・燭陰淵',desc:'門的最深處沒有天也沒有地，只有一條盤著的巨龍，和龍首下站著的一個人。',card:{magP:.3,atkP:.16},
   mobs:[['zhunu','燭奴','enemy/en_c3','hex',0,{rng:2,spd:40},66,.1,1],['zhuying','燭影','enemy/en_f3','fast',0,{spd:118},56,.1,1]],
   st:[['b:chief','……三百年了。師弟把鑰匙帶走的那一夜，我就站在門的這一側。'],['b:chief','我修的是妖道。為了追上他，我把燭九陰的一隻眼借進了身體——從那天起，我就不算是人了。'],['mail','（傳音符）師弟……？他說的是祖師。首席，原來是我們宗門的人。'],['b:chief','他是對的，門不該開。我只是……等不到他回來，親口告訴我。'],['sys','燭九陰緩緩闔上了眼。門的另一側，三百年來第一次有了夜晚。'],['job','（傳音符）結束了。……回來吧，{y}。',2],['sys','（異界篇・第一部 完）']]}];
 
@@ -2585,8 +2600,8 @@ for(const D of DGL){const idx=MAPS.length,L=D.lv,sc=l=>1.6+.03*l;
  CARD[D.k]={n:D.n+'卡',b:D.card,c:'A'};DGS[D.k]=D.st;BGF[idx]=D.bg;MSTY[idx]={pst:D.pst,haze:D.haze,dk:D.dk};CHIN[idx]=[['sys',D.map+'。'+D.desc]];
  if(D.eye){RGK.zl1=['mys/m8_0_1',0,1,300];RGK.zl2=['mys/m8_1_1',0,1,300];RGK.zl3=['mys/m8_2_1',0,1,300]}
  MAPS.push({n:D.map,w:2700,sd:101+idx*7,dg:D.need,seat:D.seat,eye:D.eye,sky:['#1a1a2a','#3a3a5a','#8a8aa0','#c0c0d0'],mt:'#333',hill:'#444',deco:'none',gr:D.gr,so:D.so,sp:[[D.mobs[0][0],7],[D.mobs[1][0],5]],boss:D.k})}
-Object.assign(MON.huodou,{ai:'dg',pat:['charge','line','rain']});
-{const L=62;MON.zhujiuyin={n:'燭九陰',img:'zhujiuyin',ph:['zhujiuyin','zhujiuyin2','zhujiuyin3'],pat:['rain','ring','wall','line','charge','eye','eye'],ai:'dg',boss:1,hp:170*L*L,atk:Math.round(4*L*(1.8+.012*L)),exp:460*L,spd:70,coin:[18*L,26*L],w:70,h:120,kb:0,ag:620,el:'huo',lv:L};
+Object.assign(MON.huodou,{ai:'dg',pat:['charge','line','volley','burst'],bcd:.9});
+{const L=62;MON.zhujiuyin={n:'燭九陰',img:'zhujiuyin',ph:['zhujiuyin','zhujiuyin2','zhujiuyin3'],pat:['rain','ring','wall','line','charge','eye','eye','devour','sweep','cross'],ai:'dg',bcd:.9,boss:1,hp:170*L*L,atk:Math.round(4*L*(1.8+.012*L)),exp:460*L,spd:70,coin:[18*L,26*L],w:70,h:120,kb:0,ag:620,el:'huo',lv:L};
  RGK.zhujiuyin=['mys/m8_0_1',0,1,120];RGK.zhujiuyin2=['mys/m8_1_1',0,1,128];RGK.zhujiuyin3=['mys/m8_2_1',0,1,136];
  CARD.zhujiuyin={n:'燭九陰卡',b:{atkP:.28,magP:.28,hpP:.12,crit:.06},c:'A'};
  {const ei=MAPS.findIndex(m=>m&&m.eye);if(ei>=0)MONMAP.zhujiuyin=ei}
