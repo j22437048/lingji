@@ -143,7 +143,8 @@ for(const ev of ['pointerdown','keydown','touchstart'])addEventListener(ev,()=>S
 addEventListener('pointerdown',()=>{try{const e=document.querySelector('#lvup');if(e&&!e.hidden&&(typeof G==='undefined'||!G||G.over))closeLv()}catch(x){}},true);
 function sndBtn(){const t=SND.isOn()?'🔊':'🔇';const a=$('#snd'),b=$('#snd2');if(a)a.textContent=t;if(b)b.textContent=t}
 const cv=$('#cv'),c=cv.getContext('2d');let VW=0,VH=0,DPR=1;
-const ZOOM=.76;
+const TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches||('ontouchstart' in window)||navigator.maxTouchPoints>0}catch(e){return false}})();
+const ZOOM=TOUCH?.64:.76;   /* 手機畫面拉遠一點,看得到更多場地 */
 let HUDB=0;
 function hudBot(){const h=document.getElementById('hud');if(!h||h.hidden){HUDB=0;return}
  const r=h.getBoundingClientRect();HUDB=r.bottom}
