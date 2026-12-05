@@ -1038,8 +1038,14 @@ function slotModal(){if(!slotModal.k)slotDel=null;slotModal.k=0;openModal(`<h2>�
 let slotDel=null;
 async function delSlot(i){try{localStorage.removeItem(slotKey(i))}catch(e){}const ref=cloudRef(i);if(ref){try{await ref.delete()}catch(e){}}
  if(i===SLOT){S=fresh();if(ref)try{await ref.set({save:JSON.stringify(S),ts:Date.now()})}catch(e){}localSave();B=null;tab='stages';closeModal();show('start')}else slotModal();toast(`欄位 ${i+1} 已刪除`)}
-function exportCode(){try{return 'LJ1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){return ''}}
-function importCode(v){v=(v||'').trim();if(!v.startsWith('LJ1:'))return toast('這不是靈機錄的存檔碼');try{const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object')throw 0;S=norm(Object.assign(fresh(),o));S.ts=Date.now();localSave();cloudPush();B=null;show(S.path?'hub':'start');toast('存檔已還原')}catch(e){toast('存檔碼有誤,無法還原')}}
+function exportCode(){try{const o=Object.assign({},S);const x={};const a=svRead(),b=iskRead();
+ if(a.sv){x.sv=a.sv;x.svTs=a.svTs}if(b.isk){x.isk=b.isk;x.iskTs=b.iskTs}
+ if(x.sv||x.isk)o.__x=x;
+ return 'LJ1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}catch(e){return ''}}
+function importCode(v){v=(v||'').trim();if(!v.startsWith('LJ1:'))return toast('這不是靈機錄的存檔碼');try{const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object')throw 0;
+ const x=o.__x;delete o.__x;
+ if(x){try{if(typeof x.sv==='string'&&x.sv)localStorage.setItem(SVK,x.sv);if(typeof x.isk==='string'&&x.isk)localStorage.setItem(ISKK,x.isk)}catch(e){}}
+ S=norm(Object.assign(fresh(),o));S.ts=Date.now();localSave();cloudPush();B=null;show(S.path?'hub':'start');toast('存檔已還原'+(x&&x.sv?'(含割草進度)':''))}catch(e){toast('存檔碼有誤,無法還原')}}
 function switchSlot(i){if(i===SLOT){closeModal();return}
  localSave();if(CLOUD)CLOUD.set({save:JSON.stringify(S),ts:S.ts||Date.now()}).catch(()=>{});
  SLOT=i;try{localStorage.setItem('lingji-slot',String(i))}catch(e){}
@@ -1071,11 +1077,15 @@ function setCloud(st){CLOUDST=st;const sw=document.getElementById('saveWarn');if
 const ISKK='lingji-isekai-v1';
 function iskRead(){try{const v=localStorage.getItem(ISKK);if(!v)return{};let t=0;try{t=(JSON.parse(v)||{}).ts||0}catch(e){}return{isk:v,iskTs:t}}catch(e){return{}}}
 function iskMerge(d){try{if(!d||typeof d.isk!=='string'||!d.isk)return false;if((d.iskTs||0)<=(iskRead().iskTs||0))return false;localStorage.setItem(ISKK,d.isk);return true}catch(e){return false}}
+/* 割草模式(妖潮倖存)的存檔,比照異界篇一起同步 */
+const SVK='lingji-sv';
+function svRead(){try{const v=localStorage.getItem(SVK);if(!v)return{};let t=0;try{t=(JSON.parse(v)||{}).ts||0}catch(e){}return{sv:v,svTs:t}}catch(e){return{}}}
+function svMerge(d){try{if(!d||typeof d.sv!=='string'||!d.sv)return false;if((d.svTs||0)<=(svRead().svTs||0))return false;localStorage.setItem(SVK,d.sv);return true}catch(e){return false}}
 async function cloudPush(){
  if(!CLOUD||cloudRO||cloudHold)return;if(cloudBusy){cloudDirty=true;return}
  cloudBusy=true;setCloud('sync');
  try{if(cloudChk){const snap=await CLOUD.get();const d=snap.exists?snap.data():null;cloudChk=false;if(isConflict(d)){cloudBusy=false;setCloud('ok');conflictModal(d);return}}
-  const ts=S.ts||Date.now();await CLOUD.set(Object.assign({save:JSON.stringify(S),ts},iskRead()));setSync(ts);setCloud('ok')}
+  const ts=S.ts||Date.now();await CLOUD.set(Object.assign({save:JSON.stringify(S),ts},iskRead(),svRead()));setSync(ts);setCloud('ok')}
  catch(e){cloudChk=true;if(e&&e.code==='invalid_argument'){cloudRO=true;setCloud('ro')}else{setCloud('err');setTimeout(cloudPush,4000+Math.random()*2000)}}
  cloudBusy=false;if(cloudDirty){cloudDirty=false;cloudPush()}
 }
@@ -1084,12 +1094,12 @@ async function cloudPull(){
  const t=setTimeout(()=>setCloud('slow'),10000);
  try{const snap=await CLOUD.get();clearTimeout(t);const d=snap.exists?snap.data():null;
   const firstOnFresh=!cloudPull.done&&START_FRESH;cloudPull.done=true;cloudChk=false;
-  const iskGot=iskMerge(d);
+  const iskGot=iskMerge(d),svGot=svMerge(d);
   if(d&&isConflict(d)){setCloud('ok');conflictModal(d);return}
   if(d&&typeof d.save==='string'&&((d.ts||0)>(S.ts||0)||(firstOnFresh&&/"path":"/.test(d.save)))){
    if(cur==='battle')return;
    S=norm(Object.assign(fresh(),JSON.parse(d.save)));localSave();setSync(d.ts||0);show(S.path?'hub':'start');checkBond();toast(`已載入雲端存檔(欄位 ${SLOT+1})`);setCloud('ok')}
-  else if(S.path&&(!d||(S.ts||0)>(d.ts||0)||(!iskGot&&(iskRead().iskTs||0)>((d&&d.iskTs)||0))))cloudPush();
+  else if(S.path&&(!d||(S.ts||0)>(d.ts||0)||(!iskGot&&(iskRead().iskTs||0)>((d&&d.iskTs)||0))||(!svGot&&(svRead().svTs||0)>((d&&d.svTs)||0))))cloudPush();
   else{if(d&&(d.ts||0)===(S.ts||0))setSync(d.ts||0);setCloud('ok')}}
  catch(e){clearTimeout(t);cloudChk=true;setCloud('err')}
 }

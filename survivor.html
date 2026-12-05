@@ -182,7 +182,7 @@ let GSPD=(()=>{try{const v=+localStorage.getItem('lingji-sv-spd');return [1,2,4,
 function spdBtn(){const t='×'+GSPD;const a=$('#spd'),b=$('#spd0');if(a)a.textContent=t;if(b){b.textContent=t;b.style.outline=GSPD>1?'2px solid var(--gold)':''}}
 function spdNext(){GSPD={1:2,2:4,4:8,8:1}[GSPD]||1;try{localStorage.setItem('lingji-sv-spd',String(GSPD))}catch(e){}spdBtn()}
 const DNAME=q=>q<.02?'悠閒':q<.2?'普通':q<.4?'有點難':q<.6?'困難':q<.8?'硬仗':q<.95?'地獄':'自虐';;
-const save=()=>{try{localStorage.setItem(SV_KEY,JSON.stringify(SV))}catch(e){}};
+const save=()=>{try{SV.ts=Date.now();localStorage.setItem(SV_KEY,JSON.stringify(SV))}catch(e){}};
 
 /* ---------- 裝備 ---------- */
 const RAR=[{n:'凡品',c:'#8f9a9c'},{n:'靈品',c:'#3f9e5c'},{n:'地品',c:'#2f7fc4'},{n:'天品',c:'#9a52d6'},{n:'仙品',c:'#e08a1e'}];
