@@ -4471,7 +4471,10 @@ document.fonts&&document.fonts.ready.then(()=>{BGS={};if(cur==='hub')drawPortrai
 // 卡皮巴拉每日一換:把圖放進 assets/capy/ 並列在 CAPYS
 const CAPYS=['assets/unit_beast_capybara.png','assets/capy/capy_1.png','assets/capy/capy_2.png','assets/capy/capy_3.png','assets/capy/capy_4.png','assets/capy/capy_5.png','assets/capy/capy_6.png','assets/capy/capy_7.png','assets/capy/capy_8.png','assets/capy/capy_9.png','assets/capy/capy_10.png'];
 {const d=new Date(),n=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);ART.u6=CAPYS[n%CAPYS.length]}
-for(const [k,src] of Object.entries(ART)){const im=new Image();im.onload=()=>{IMG[k]=im;BGS={};if(cur==='hub')drawPortrait();if(cur==='start')renderStart()};im.src=src}
+let _rdQ=0;function _imgRedraw(){if(_rdQ)return;_rdQ=requestAnimationFrame(()=>{_rdQ=0;BGS={};if(cur==='hub')drawPortrait();if(cur==='start')renderStart()})}
+{const _ents=Object.entries(ART);let _i=0;const _batch=()=>{const end=Math.min(_ents.length,_i+16);
+ for(;_i<end;_i++){const [k,src]=_ents[_i];const im=new Image();im.decoding='async';im.onload=()=>{IMG[k]=im;_imgRedraw()};im.src=src}
+ if(_i<_ents.length)requestAnimationFrame(_batch)};_batch()}
 show(S.path?'hub':'start');
 requestAnimationFrame(loop);
 checkBond();
