@@ -115,7 +115,7 @@ body.touch #hint{display:none}body:not(.touch) #joy,body:not(.touch) .ab{display
 #pbox .skl{background:#6fb0dc}#pbox .skl.off{background:#b0b8c8}
 #pbox .ski{background:#f6f2e6;border:1.5px solid #e8c890;box-shadow:0 3px 0 #dcba80;color:#2b3550}#pbox .ski img{box-shadow:0 4px 6px rgba(0,0,0,.3)}#pbox .ski .tx b{color:#d9642a}#pbox .tag{background:#4aaad8;color:#fff}#pbox .tag.p{background:#9a78d0}
 #pbox .skb>b{color:#d9642a}#pbox .skb .sl{background:#f1ece0;border:1.5px dashed #8cb4d8}#pbox .skb .sl img{box-shadow:0 3px 5px rgba(0,0,0,.3)}#pbox .skb .sl u{color:#2b3550;opacity:1;font-weight:700}
-#pbox{width:min(calc(97vw / var(--pz,1)),700px);max-height:calc(96vh / var(--pz,1));padding:0 14px 12px;font-size:13.5px;zoom:var(--pz,1)}
+#pbox{width:min(calc(var(--pw,100vw) * .97 / var(--pz,1)),700px);max-height:calc(var(--ph,100vh) * .96 / var(--pz,1));padding:0 14px 12px;font-size:13.5px;zoom:var(--pz,1)}
 #pbox h2{position:sticky;top:0;z-index:4;margin:0 -14px 0;padding:9px 14px 6px;background:#eadfc2;font-size:17px;border-radius:12px 12px 0 0}
 #pbox h2+.tabs{position:sticky;top:44px;z-index:4;margin:0 -14px 8px;padding:2px 14px 7px;background:#eadfc2;box-shadow:0 3px 4px rgba(0,0,0,.12);flex-wrap:nowrap}
 #pbox .tabs button{padding:8px 2px;font-size:13.5px;border-radius:11px}
@@ -331,7 +331,8 @@ if(!TOUCH){const _ap=document.getElementById('app'),_bar=document.createElement(
 function fit(){ROT=TOUCH&&innerHeight>innerWidth;document.body.classList.toggle('rot',ROT);
  const w=ROT?innerHeight:innerWidth,h=ROT?innerWidth:innerHeight,d=Math.min(2,devicePixelRatio||1);
  cv.width=Math.round(w*d);cv.height=Math.round(h*d);K=cv.height/LH;VW=cv.width/K;
- document.documentElement.style.setProperty('--pz',Math.min(TOUCH?1.6:2,Math.max(1,Math.min(w/720,h/(TOUCH?470:520)))).toFixed(3))}
+ const R=document.documentElement.style;R.setProperty('--pw',w+'px');R.setProperty('--ph',h+'px');
+ R.setProperty('--pz',Math.min(TOUCH?1.6:2,Math.max(1,Math.min(w/720,h/(TOUCH?470:520)))).toFixed(3))}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));fit();
 const loc=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
 
@@ -640,7 +641,7 @@ function loadMap(id,px){CUR=id;TH=MAPS[id];WORLD=TH.w;WORLDH=TH.h||LH;GY=WORLDH-
  M.length=0;COIN.length=0;SHOT.length=0;FX.length=0;TM.length=0;WARN.length=0;ESHOT.length=0;TRAP.length=0;ZONE.length=0;HOM.length=0;METS.length=0;if(SHD.length){SHD.length=0;P.shOut=0}SPAWN.forEach((_,i)=>spawn(i));
  if(px==='top'&&TOPX!=null){P.x=TOPX;P.y=TOPY;P.pl=TOPPL}else{P.x=px==null||px==='top'?150:px<0?WORLD+px:px;P.y=GY;P.pl=-1}P.vx=P.vy=0;P.gr=true;P.fy=P.y;P.chant=null;P.dash=0;P.climb=null;P.sit=false;S.map=id;say(TH.n);rgMap();if(typeof NET!=='undefined')netEnter();{const tk=MAPTK;setTimeout(()=>{if(tk===MAPTK)ev('map',id)},420)}}
 function travel(to,px){const f=$('#fade');f.style.opacity=1;PAUSE=true;setTimeout(()=>{loadMap(to,px);save();f.style.opacity=0;PAUSE=false},260)}
-const BAGMAX=100;const BUILD='1205-0205';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
+const BAGMAX=100;const BUILD='1205-0855';const HOME=/\/isekai\/?(index\.html)?$/.test(location.pathname)?'../':null;
 const vFwd=i=>i>=0&&i<MAPS.length-1&&MAPS[i+1]&&!MAPS[i+1].dg;
 const vTop=(i,from)=>!!(MAPS[i]&&MAPS[i].vert)&&(vFwd(i)?from===i+1:from===i-1);
 function portals(){if(TH.dg)return[{x:70,to:0,px:300,n:'青石鎮'}];
