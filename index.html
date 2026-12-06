@@ -3822,19 +3822,41 @@ const PETL=[['三百年了,你還差得遠呢。','扇子借你搧搧?','嗯哼~
 const MPETL=[['火…給我火…','汪!(噴出一小團火)','這裡的柴不夠旺。'],['嘶~陪我玩水嘛。','雨要來了喔。','你看我的尾巴美不美?'],['吼!','龍?吃過幾條。','別碰我的鬃毛!'],['(眨巴獨眼)','我走過的地方…草會枯掉,對不起。','咳咳。'],['九個頭都在誇你喔~','火翼借你取暖?','嗯哼,今天也很美。'],['八個頭在吵架…','浪來了!','誰要玩水?'],['兵器擦好了嗎?','再來打一場!','哼,手下敗將。'],['太陽好暖~','三隻腳也是可以跳舞的。','給你一根金羽毛。'],['……(閉眼)','睜眼為晝,閉眼為夜。','你們的一生,不過是我一眨眼。']];
 const MPN=[4,5,4,4,3,4,5,4,4],MPETN=1;// 秘境之主 Q 版圖張數(每隻 pm{t}_1..MPN[t])
 const YARDMAX=5;
+/* 御獸道的靈獸也進庭院:收服過(S.dex 有紀錄)就會出現 */
+const upetSrc=t=>ART[t<20?'u'+t:'ub'+t]||ART.u0;
+const upetName=t=>(SPEC[t]&&SPEC[t].n)||'靈獸';
+const upetGold=t=>t>=28?180:t>=24?150:t>=20?120:15*(t+1);
+const UPETL={
+ 0:['火…又是火。','羽毛上的火不燙,摸摸看?','單腳站久了會痠。'],
+ 1:['要下雨了,收衣服。','角上掛水珠,別碰。','水來的時候,我會先知道。'],
+ 2:['咚。','我一跺腳,雲就來了。','安靜點…我在聽雷。'],
+ 3:['踏草不折,你放心走。','今天是好日子。','瑞獸也是要吃飯的。'],
+ 4:['慢一點,不會比較晚到。','殼上可以放茶杯。','聽我叫一聲,耳朵就不塞了。'],
+ 5:['嘶——','翅膀抖一抖,旱季就來了。','別站我上風處。'],
+ 6:['……','溫泉還有位子。','急什麼呢。'],
+ 20:['天下精怪一萬一千五百二十種,要聽嗎?','你昨天夢到的那隻,我認得。','知道太多也不是好事。'],
+ 21:['蚩尤和夸父,都是我殺的。','翅膀收好才進得了門。','南極那邊…算了。'],
+ 22:['太平之世我才出來的喔。','別把我跟那隻九尾妖狐搞混。','九條尾巴,梳起來很花時間。'],
+ 23:['雙瞳,看得見你背後。','虎狼我也打過。','放我在門口,邪祟不敢進。'],
+ 24:['東方,春。','木氣起了,草會長快一點。','夫諸和夔合起來,就是我。'],
+ 25:['西方,秋。','該殺的時候不要猶豫。','金屬的味道。'],
+ 26:['南方,夏。','熱嗎?習慣就好。','火借雷勢,才有我。'],
+ 27:['北方,冬。','龜與蛇,本來就是一體。','我守著,你睡。'],
+ 28:['北冥有魚…就是我。','展翅要地方,庭院小了點。','化而為鳥,其名為鵬。'],
+ d:['……','在。','嗯。']};
 let YARD=null;
 const petDay=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 const petSrc=t=>'assets/pet/pb'+t+'_'+(((petDay()+t*2)%5)+1)+'.png';
 const mpetSrc=t=>MPETN?'assets/pet/pm'+t+'_'+(((petDay()+t*3)%MPN[t])+1)+'.png':'assets/mys/m'+t+'_0_1.png';
-const petName=k=>k[0]==='b'?BOSS[+k.slice(1)]:MYSB[+k.slice(1)];
-const petLine=k=>{const L=(k[0]==='b'?PETL:MPETL)[+k.slice(1)];return L[Math.random()*L.length|0]};
-function petOwned(){pagesSync();const o=[];for(let t=0;t<9;t++)if(S.pages&&S.pages[t])o.push('b'+t);if(MPETN)for(let t=0;t<9;t++)if(S.mk&&S.mk[t])o.push('m'+t);return o}
+const petName=k=>k[0]==='u'?upetName(+k.slice(1)):k[0]==='b'?BOSS[+k.slice(1)]:MYSB[+k.slice(1)];
+const petLine=k=>{const L=k[0]==='u'?(UPETL[+k.slice(1)]||UPETL.d):(k[0]==='b'?PETL:MPETL)[+k.slice(1)];return L[Math.random()*L.length|0]};
+function petOwned(){pagesSync();const o=[];for(let t=0;t<9;t++)if(S.pages&&S.pages[t])o.push('b'+t);if(MPETN)for(let t=0;t<9;t++)if(S.mk&&S.mk[t])o.push('m'+t);for(const k of ALLB)if(S.dex&&S.dex[k]!=null)o.push('u'+k);return o}
 function petToday(own){const d=petDay();let x=d*9301+49297;const r=()=>{x=(x*9301+49297)%233280;return x/233280};const a=own.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,YARDMAX)}
 function yardRender(){const el=document.getElementById('yard');if(!el)return;const own=petOwned();
  el.hidden=!own.length;if(!own.length){YARD=null;return}const today=petToday(own);
- document.getElementById('yardN').textContent=`已收服 ${own.length} / ${MPETN?18:9}`;
+ document.getElementById('yardN').textContent=`已收服 ${own.length} / ${(MPETN?18:9)+ALLB.length}`;
  const g=document.getElementById('yardG'),key=today.join(',')+'|'+petDay();if(YARD&&YARD.key===key&&g.children.length)return;g.innerHTML='';
- YARD={key,pets:today.map((k,i)=>{const t=+k.slice(1),im=petEl(k[0]==='b'?petSrc(t):mpetSrc(t));im.className='ypet';im.alt=petName(k);im.dataset.pet=k;g.appendChild(im);
+ YARD={key,pets:today.map((k,i)=>{const t=+k.slice(1),im=petEl(k[0]==='u'?upetSrc(t):k[0]==='b'?petSrc(t):mpetSrc(t));im.className='ypet';im.alt=petName(k);im.dataset.pet=k;g.appendChild(im);
   return{k,t,im,row:i%2,x:.08+.84*(i+.5)/today.length,vx:0,wait:Math.random()*3,dir:Math.random()<.5?1:-1,bub:null,bt:0}}),last:performance.now()}}
 function yardSay(p,txt){if(YARD)for(const q of YARD.pets)if(q.bub){q.bub.remove();q.bub=null}const b=document.createElement('div');b.className='ybub';b.textContent=txt;document.getElementById('yardG').appendChild(b);p.bub=b;p.bt=2.6}
 
@@ -3866,7 +3888,7 @@ function yardTick(){requestAnimationFrame(yardTick);if(!YARD||cur!=='hub'||IDLE(
   if(p.bub){p.bt-=dt;const bw=p.bub.offsetWidth||80;p.bub.style.left=Math.max(bw/2+2,Math.min(W0-bw/2-2,p.x*W0))+'px';if(p.bt<=0){p.bub.remove();p.bub=null}}}}
 requestAnimationFrame(yardTick);
 function yardTap(k){if(!YARD)return;const p=YARD.pets.find(q=>q.k===k);if(!p)return;p.im.classList.remove('hop');void p.im.offsetWidth;p.im.classList.add('hop');
- const d=new Date().toDateString();S.yardT=S.yardT||{};if(S.yardT[k]!==d){S.yardT[k]=d;const g=(k[0]==='b'?10:20)*(p.t+1);S.stones+=g;persist();$('#stones').textContent=S.stones;yardSay(p,petLine(k)+` (+${g}靈石)`)}else yardSay(p,petLine(k))}
+ const d=new Date().toDateString();S.yardT=S.yardT||{};if(S.yardT[k]!==d){S.yardT[k]=d;const g=k[0]==='u'?upetGold(p.t):(k[0]==='b'?10:20)*(p.t+1);S.stones+=g;persist();$('#stones').textContent=S.stones;yardSay(p,petLine(k)+` (+${g}靈石)`)}else yardSay(p,petLine(k))}
 document.addEventListener('click',ev=>{const im=ev.target.closest&&ev.target.closest('.ypet:not(.capyw)');if(im)yardTap(im.dataset.pet)});
 const CAPYL=['……(泡溫泉中)','嗯。','柚子好香。','三百年了,水溫剛好。','(瞇眼)','你也要泡嗎?','掌門,別急。','呼嚕…'];
 let CW=null;
@@ -3877,9 +3899,9 @@ function capyRender(){const box=document.getElementById('capyWalk');if(!box)retu
 // ---------- 宗門庭院(全畫面) ----------
 let YF=null;
 function yfOpen(){const own=petOwned();if(!own.length)return;const el=document.getElementById('yardFull');document.getElementById('yfBg').style.backgroundImage=`url(${ART.sect})`;el.hidden=false;
- document.getElementById('yfN').textContent=`已收服 ${own.length} / ${MPETN?18:9}`;
+ document.getElementById('yfN').textContent=`已收服 ${own.length} / ${(MPETN?18:9)+ALLB.length}`;
  const g=document.getElementById('yfG');g.innerHTML='';const list=own.slice();if(capyOwn())list.push('capy');
- YF={pets:list.map((k,i)=>{const im=petEl(k==='capy'?capyQ():(k[0]==='b'?petSrc(+k.slice(1)):mpetSrc(+k.slice(1))));im.className='yfpet';im.dataset.yf=k;
+ YF={pets:list.map((k,i)=>{const im=petEl(k==='capy'?capyQ():k[0]==='u'?upetSrc(+k.slice(1)):(k[0]==='b'?petSrc(+k.slice(1)):mpetSrc(+k.slice(1))));im.className='yfpet';im.dataset.yf=k;
    g.appendChild(im);const nn=list.length,cols=Math.ceil(Math.sqrt(nn*1.4)),rows=Math.ceil(nn/cols),cx=i%cols,cy=Math.floor(i/cols);return{k,im,x:.1+.8*(cx+.5+(Math.random()-.5)*.5)/cols,y:Math.min(1,Math.max(0,(cy+.5+(Math.random()-.5)*.4)/rows)),tx:0,ty:0,mv:false,wait:Math.random()*3,dir:Math.random()<.5?1:-1,bub:null,bt:0,ph:Math.random()*6}}),last:performance.now()};
  if(SND.has&&SND.has('yard'))SND.play('yard');requestAnimationFrame(yfTick)}
 function yfClose(){document.getElementById('yardFull').hidden=true;YF=null;if(cur==='hub')SND.play('hub')}
@@ -3898,7 +3920,7 @@ function yfTick(){if(!YF)return;requestAnimationFrame(yfTick);if(IDLE()){YF.last
   if(p.bub){p.bt-=dt;const bw=p.bub.offsetWidth||90;p.bub.style.left=Math.max(bw/2+4,Math.min(W0-bw/2-4,p.x*W0))+'px';p.bub.style.top=(fy-h-bob-6)+'px';if(p.bt<=0){p.bub.remove();p.bub=null}}}}
 function yfTap(k){if(!YF)return;const p=YF.pets.find(q=>q.k===k);if(!p)return;p.im.classList.remove('hop');void p.im.offsetWidth;p.im.classList.add('hop');
  if(k==='capy'){const d=new Date().toDateString();if(S.capyT!==d){S.capyT=d;S.stones+=30;persist();$('#stones').textContent=S.stones;yfSay(p,yfLine(k)+' (+30靈石)')}else yfSay(p,yfLine(k));return}
- const d=new Date().toDateString();S.yardT=S.yardT||{};const t=+k.slice(1);if(S.yardT[k]!==d){S.yardT[k]=d;const gg=(k[0]==='b'?10:20)*(t+1);S.stones+=gg;persist();$('#stones').textContent=S.stones;yfSay(p,yfLine(k)+` (+${gg}靈石)`)}else yfSay(p,yfLine(k))}
+ const d=new Date().toDateString();S.yardT=S.yardT||{};const t=+k.slice(1);if(S.yardT[k]!==d){S.yardT[k]=d;const gg=k[0]==='u'?upetGold(t):(k[0]==='b'?10:20)*(t+1);S.stones+=gg;persist();$('#stones').textContent=S.stones;yfSay(p,yfLine(k)+` (+${gg}靈石)`)}else yfSay(p,yfLine(k))}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
  const yp=t.closest('#yardFull .yfpet');if(yp){yfTap(yp.dataset.yf);return}
  if(t.closest('#yfX')){yfClose();return}
