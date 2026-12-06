@@ -2544,7 +2544,7 @@ addEventListener('pagehide',()=>{if(NET.on&&NET.bc)NET.bc.postMessage({k:'bye',u
 document.addEventListener('visibilitychange',()=>{if(NET.on){NET.pz=(PAUSE||document.hidden)?1:0;netRo()}});
 /* ---------- 主迴圈 ---------- */
 let last=0;
-function loop(now){requestAnimationFrame(loop);const t=now/1000;let dt=Math.min(.05,t-last);last=t;if(document.hidden)return;if((S.mq==null||S.mq===0)&&S.gd&&!PAUSE&&!TALK&&!GDQ){S.mq=0;S.mqn=0;talk(PRO,()=>{S.mq=1;mqAdv();mqShow();save()})}if(!PAUSE)update(dt,t);ptyTick(dt);BRIG.tick();draw(t)}
+function loop(now){requestAnimationFrame(loop);const t=now/1000;let dt=Math.max(0,Math.min(.05,t-last));last=t;if(document.hidden)return;if((S.mq==null||S.mq===0)&&S.gd&&!PAUSE&&!TALK&&!GDQ){S.mq=0;S.mqn=0;talk(PRO,()=>{S.mq=1;mqAdv();mqShow();save()})}if(!PAUSE)update(dt,t);ptyTick(dt);BRIG.tick();draw(t)}
 setInterval(save,10000);
 function testKit(){for(const k in EL)S.els[k]=(S.els[k]||0)+2;for(const k of ['w2','w5','w7','a2','b2','c2','w3','a3','c3','h2','g2','m2','o2','q2','w9','wg2','wl2','wk2','ws2']){if(S.inv.length>=BAGMAX)break;const x=mkItem(k);x.cs=2;S.inv.push(x)}for(const a of SCS)for(let g=0;g<3;g++)S.scr[a+'_'+g]=(S.scr[a+'_'+g]||0)+3;for(const k in CARD){S.card[k]=(S.card[k]||0)+2;S.cdex[k]=1}S.mat.ore+=10;S.mat.iron+=10;S.mat.prot+=3;S.coin+=1000;S.kit=1;BC=null}
 /* ---------- 秘境（資料驅動） ---------- */

@@ -2158,7 +2158,7 @@ function trialShell(title,intro,controls,help){
  TC=$('#tcv').getContext('2d');T.started=false;
 }
 function trialStart(){if(!T||T.started)return;T.started=true;$('#mbox').classList.add('trial');$('#thelp').style.display='none';$('#tplay').style.display='';if(T.type==='fate')fateBtns();T.last=0;requestAnimationFrame(trialLoop)}
-function trialLoop(ts){if(!T||!$('#tcv'))return;const dt=Math.min(.05,(ts-(T.last||ts))/1000);T.last=ts;T.clock=(T.clock||0)+dt;({beast:beastUpd,xian:thunderUpd,capy:capyUpd,fate:fateUpd})[T.type](dt);if(!T)return;({beast:beastDraw,xian:thunderDraw,capy:capyDraw,fate:fateDraw})[T.type](TC,T.clock);requestAnimationFrame(trialLoop)}
+function trialLoop(ts){if(!T||!$('#tcv'))return;const dt=Math.max(0,Math.min(.05,(ts-(T.last||ts))/1000));T.last=ts;T.clock=(T.clock||0)+dt;({beast:beastUpd,xian:thunderUpd,capy:capyUpd,fate:fateUpd})[T.type](dt);if(!T)return;({beast:beastDraw,xian:thunderDraw,capy:capyDraw,fate:fateDraw})[T.type](TC,T.clock);requestAnimationFrame(trialLoop)}
 function trialEnd(win,g,why){T=null;closeModal();if(win)doBreak(g);else trialFail(why)}
 function tfx(s,x,y,c){T.fx.push({s,x:x*.6,y:y*1.4+40,c,l:1})}
 function drawFx(c){c.textAlign='center';c.textBaseline='middle';for(const f of T.fx){c.globalAlpha=Math.max(0,f.l);c.fillStyle=f.c;c.font='900 40px "Noto Serif TC",serif';c.fillText(f.s,f.x,f.y-(1-f.l)*50)}c.globalAlpha=1}
@@ -2343,7 +2343,7 @@ function rootModal(again){if(!again)ROOTFLOW=true;const prev=again?S.root:null;
  const btn=$('#holdBtn');let hold=false,prog=0,done=false,last=performance.now();
  const on=e=>{e.preventDefault();hold=true},off=()=>hold=false;
  btn.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>btn.addEventListener(t,off));
- const tick=now2=>{if(done||!$('#holdBtn'))return;const dt=(now2-last)/1000;last=now2;if(hold)prog=Math.min(1,prog+dt/2.5);
+ const tick=now2=>{if(done||!$('#holdBtn'))return;const dt=Math.max(0,Math.min(.05,(now2-last)/1000));last=now2;if(hold)prog=Math.min(1,prog+dt/2.5);
   $('#stlBar').style.width=(prog*100)+'%';if(hold&&Math.random()<.25)$('#stl').innerHTML=steleHtml(pickN(EL7,1+(Math.random()*3|0)),6);
   if(prog>=1){done=true;S.root=rollRoot(again==='l');S.rootN=(S.rootN||0)+1;persist();rootResult(false,prev);return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
 }
@@ -2387,7 +2387,7 @@ function ladderGo(i){const b=LD;if(!b||b.state!=='pick')return;b.state='climb';b
  if(b.res[c]>=0){const r=Math.random(),v=r<.4444?0:r<.7778?1:2,j=b.res.indexOf(v);if(j>=0&&j!==c){b.res[j]=b.res[c];b.res[c]=v}else b.res[c]=v}
  if(!(S.ladderFail||0)&&!S.ladderTried&&Math.random()<.1)b.res[c]=3;S.ladderTried=true;persist();
  b.path=p;b.pi=0;b.x=ldX(i);b.y=ldY(0);b.t=0;$('#ldTxt').textContent='一步一步往上爬……'}
-function ladderLoop(ts){const b=LD,cv=$('#lcv');if(!b||!cv)return;const dt=Math.min(.05,(ts-(b.last||ts))/1000);b.last=ts;b.clock=(b.clock||0)+dt;
+function ladderLoop(ts){const b=LD,cv=$('#lcv');if(!b||!cv)return;const dt=Math.max(0,Math.min(.05,(ts-(b.last||ts))/1000));b.last=ts;b.clock=(b.clock||0)+dt;
  if(b.state==='climb'){b.t+=dt;const seg=.34;while(b.t>=seg&&b.pi<b.path.length-1){b.t-=seg;b.pi++;const q=b.path[b.pi];if(q.r>b.reveal)b.reveal=q.r;if(b.path[b.pi-1].r===q.r)b.fx.push({x:ldX(q.c),y:ldY(q.r),l:.6,s:'石橋'})}
   const a=b.path[b.pi],nx=b.path[Math.min(b.pi+1,b.path.length-1)],k=b.pi>=b.path.length-1?0:Math.min(1,b.t/seg);
   b.x=ldX(a.c)+(ldX(nx.c)-ldX(a.c))*k;b.y=ldY(a.r)+(ldY(nx.r)-ldY(a.r))*k;
