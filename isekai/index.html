@@ -249,11 +249,7 @@ body:not(.touch) #ptyhud{top:60px}
 #chbar button{font:800 15px inherit;border:0;border-radius:10px;padding:8px 16px;background:#e2b04a;color:#2a1d05}
 #chbar button.x{background:rgba(8,12,22,.9);color:#ffe9b0;border:2px solid rgba(255,255,255,.35);padding:8px 13px}
 #qp #bcht{left:216px}
-/* 手機直向（畫面旋轉）時面板很窄，背包格子會被裝備欄擠到剩十幾px，改成換行讓它獨佔一列 */
-body.rot #pbox .bagw{flex-wrap:wrap}
-body.rot #pbox .bagw .chp{order:1}
-body.rot #pbox .bagw .tabs.vt{order:2}
-body.rot #pbox .bagw .bgp{order:3;flex:1 0 100%;min-height:150px}
+/* 旋轉模式的面板現在用長邊當寬度(--pw),不再需要把背包換到下一列;原本的換行規則已移除 */
 
 body:not(.touch) #qp #bcht{left:0;top:-54px}
 body:not(.touch) #pbox .chm{justify-content:flex-start;gap:10px}
