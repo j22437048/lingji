@@ -675,7 +675,7 @@ let NEARP=null,NEARN=null,NEARI=null,AT='';const PETP={x:0,y:0};
 const NPCS=[['tele','傳送師・米菈','傳送','主人……不對，客人想去哪裡？去過的地方我都能送妳過去。'],['eq','武具商・蘿恩','裝備商店','武器防具都在這裡喔～用不到的也可以賣給我，價錢好商量。'],['pot','藥師・莉雅','藥水商店','出門記得帶藥，回城符也在我這裡。'],['forge','煉器師・玄藏','精煉','裝備交給我。成不成，看天意。'],['bank','倉管・小殭','倉庫','東西……放我這……不會丟。'],['pet','馴獸師・虎牙','寵物','小傢伙會幫妳撿東西，還能讓妳變強喔！'],['gacha','扭蛋使者・芙蕾','扭蛋','投入扭蛋券，命運會回應妳。'],['quest','書記官・艾文','任務告示板','告示板上都是除妖委託，量力而為。'],['mail','宗門信使・赤霄','宗門信使','各宗門與防線之間的往來，由在下負責。'],['job','轉職導師・艾莉絲','轉職','我是從那一邊過來的。這個世界的「職業」，就由我來教吧。']].map((a,i)=>{const L={tele:[250,-1],eq:[420,-1],pot:[580,2],forge:[700,-1],bank:[850,4],pet:[1450,7],gacha:[1035,5],quest:[1240,-1],mail:[1640,8],job:[1760,-1]}[a[0]];return{k:a[0],n:a[1],t:a[2],l:a[3],x:L[0],pl:L[1]}});
 const npcY=n=>n.pl>=0&&TH.town&&PLAT[n.pl]?PLAT[n.pl][1]:GY;
 function goPortal(){if(NEARI&&!PAUSE){const o=NEARI;NEARI=null;if(o.got)return;o.got=1;if(o.it){pickup(o.it);if(o.did&&NET.on)try{netEv('tk',{did:o.did})}catch(e){}}hud();return}
- if(NEARN&&!PAUSE){if(storyNpc(NEARN.k))return;AT=NEARN.k;SEL=0;SUB='';NOTE='';GRES=null;panel();return}const p=NEARP;if(!p||PAUSE)return;if(p.to<0){save();if(HOME)location.href=HOME;else say('試玩頁還沒接上宗門');return}travel(p.to,p.px)}
+ if(NEARN&&!PAUSE){if(storyNpc(NEARN.k))return;AT=NEARN.k;SEL=0;SUB='';NOTE='';GRES=null;EM='menu';ET='eq';panel();return}const p=NEARP;if(!p||PAUSE)return;if(p.to<0){save();if(HOME)location.href=HOME;else say('試玩頁還沒接上宗門');return}travel(p.to,p.px)}
 /* ---------- 場景美術（背景圖、平台、地面、中景） ---------- */
 /* ---------- 音樂（沿用主遊戲的 BGM） ---------- */
 const SND=(()=>{let on=true,cur=null,want='hub',unlocked=false,curA=null,saved=null;const A={},lastPick={},BGN={hub:5,battle:7,forest:1,boss:5,mys:2,story:1},MV=.45;
