@@ -547,7 +547,7 @@ body.inbattle #battle .bleft:empty,#battle .bleft.none{display:none}
 .ybub{position:absolute;bottom:70px;line-height:1.4;transform:translateX(-50%);background:#fffaf0;color:#5a3a1a;font-size:12px;padding:3px 8px;border-radius:9px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;z-index:3}
 .ldex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.ldex>div{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.ldex img{height:90px}.ldex .q{font-size:12px;opacity:.85;margin-top:4px}.ldex .lock{filter:brightness(0) opacity(.35)}
 
-.pwrap{position:relative;width:fit-content;max-width:100%}#capyWalk{position:absolute;inset:0;pointer-events:none;overflow:visible}#capyWalk .capyw,#capyWalk .ybub{pointer-events:auto}#capyWalk .ybub{pointer-events:none}
+.pwrap{position:relative;width:fit-content;max-width:100%;isolation:isolate}#portStack{position:absolute;left:0;top:0;overflow:hidden;border-radius:12px;pointer-events:none}#portStack>*{position:absolute;left:0;top:0;width:100%;height:100%}#portGLs>canvas{position:absolute}#portFx{mix-blend-mode:plus-lighter}#portGrade{mix-blend-mode:soft-light;background:linear-gradient(to bottom left,rgba(190,210,255,.55),rgba(20,40,60,.6))}#portVig{background:radial-gradient(circle closest-side at 50% 49%,rgba(0,0,0,0) 63.6%,rgba(0,0,0,.5) 145.5%),linear-gradient(to bottom,rgba(8,14,16,0) 79.5%,rgba(8,14,16,.75) 100%)}#capyWalk{position:absolute;inset:0;pointer-events:none;overflow:visible}#capyWalk .capyw,#capyWalk .ybub{pointer-events:auto}#capyWalk .ybub{pointer-events:none}
 .yard{cursor:pointer}
 #yardFull{position:fixed;inset:0;z-index:900;background:#0b1424;overflow:hidden;touch-action:manipulation}
 #yardFull .yfground{position:absolute;left:-30%;right:-30%;top:44%;bottom:-10%;background:repeating-linear-gradient(90deg,rgba(40,30,20,.28) 0 2px,transparent 2px 70px),repeating-linear-gradient(180deg,rgba(40,30,20,.3) 0 2px,transparent 2px 46px),linear-gradient(180deg,#9a8a70,#7a6a52 45%,#4e4233);transform:perspective(420px) rotateX(42deg);transform-origin:50% 0;box-shadow:0 -6px 18px rgba(0,0,0,.45)}
@@ -844,7 +844,7 @@ body.lockL .pkbig{width:min(40%,calc(100dvw - 70px));align-self:center}body.lock
 <section id="hub" class="screen">
   <div id="saveWarn" class="savewarn" hidden><b>⚠ 進度可能會不見</b><span>你的進度沒有同步到雲端,只存在這個瀏覽器裡。若是用 LINE、FB 等 App 內建的瀏覽器或無痕模式開啟,關掉後進度可能會被清掉。建議改用 Chrome 或 Safari 開啟,並到「存檔欄位」複製<b>存檔碼</b>備份。</span><button id="btnSlots3">備份存檔碼</button></div>
   <div class="herocard">
-    <div class="pwrap"><canvas id="portrait" width="440" height="440"></canvas><div id="capyWalk" hidden></div></div>
+    <div class="pwrap"><canvas id="portrait" width="440" height="440"></canvas><div id="portStack" hidden><div id="portGLs"></div><canvas id="portFx" width="440" height="440"></canvas><canvas id="portTop" width="440" height="440"></canvas><div id="portGrade"></div><div id="portVig"></div></div><div id="capyWalk" hidden></div></div>
     <div>
       <div class="pathname" id="hPath"></div>
       <div class="rank" id="hRank"></div>
@@ -1972,7 +1972,7 @@ function drawPortrait(){PBG=null;PHC=null;portDraw(performance.now()/1000);portL
 function portLoop(){if(pRAF)return;const f=now=>{pRAF=0;const pc=$('#portrait');if(cur!=='hub'||document.hidden||!pc||!pc.offsetParent)return;if(IDLE())return;if(now-pLast>=66){pLast=now;portDraw(now/1000)}pRAF=requestAnimationFrame(f)};pRAF=requestAnimationFrame(f)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='hub')portLoop()});
 const PFX={beast:'#c08cff',xian:'#a8dcff',mech:'#ffc766',tianji:'#ffe39a',yao:'#ff6fae',body:'#ffa25a'};
-let PGL=null;
+let PGL=null,PSH=null,PSHI=null;
 function portGL(ha,HH){if(PGL===false)return null;const m=HH/ha.height,w=ha.width*m,px=12,pt=12,cw=Math.ceil(w+px*2),ch=Math.ceil(HH+pt);
  if(PGL&&PGL.img===ha&&PGL.cw===cw)return PGL;
  try{const cv=document.createElement('canvas');cv.width=cw*2;cv.height=ch*2;const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true});if(!gl)throw 0;
@@ -2025,7 +2025,7 @@ function portHero(ha,HH,t){const rk=imgKey(ha);if(rk&&RIG[rk]&&FXQ!==false&&(PKO
   x.drawImage(ha,0,sy,ha.width,Math.min(S,ha.height-sy),cx-ww/2+dx,y0,ww,y1-y0+.6)}
  return {cv:PHC,w:cw,h:ch,pad}}
 function portDraw(t){
- const c=$('#portrait').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,440,440);c.filter='none';c.globalCompositeOperation='source-over';
+ let c=$('#portrait').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,440,440);c.filter='none';c.globalCompositeOperation='source-over';
  const ha=heroArt(S.path);
  if(!PBG){PBG=document.createElement('canvas');PBG.width=PBG.height=440;const c=PBG.getContext('2d');c.setTransform(2,0,0,2,0,0);
  let g=c.createLinearGradient(0,0,0,220);g.addColorStop(0,'#0b171b');g.addColorStop(1,'#1d3530');c.fillStyle=g;c.fillRect(0,0,220,220);
@@ -2036,24 +2036,43 @@ function portDraw(t){
  // 地面與霧
  g=c.createLinearGradient(0,150,0,220);g.addColorStop(0,'rgba(10,18,20,0)');g.addColorStop(1,'rgba(10,18,20,.55)');c.fillStyle=g;c.fillRect(0,150,220,70);}
  c.drawImage(PBG,0,0);c.setTransform(2,0,0,2,0,0);let g;
- const comp=()=>{let art=null,h=96,x=166;
+ const comp=(c)=>{let art=null,h=96,x=166;
   if(S.branch==='wuwei'){}
   else{const o=pickOpts(),k=S.pick==='none'?null:o.includes(S.pick)?S.pick:o[0];if(k!=null){art=unitArt(S.path,k);if(!art){drawUnit(c,x,182,S.path,k,1,1.3,0,true);return}}}
   if(!art)return;const m=h/art.height,w=art.width*m,fy=214;
   c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(x,fy-2,w*.42,5,0,0,7);c.fill();
   const bb=Math.sin(t*Math.PI*2/3.1+1.3)*.012,rk=FXQ!==false&&imgKey(art);c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=10;c.shadowOffsetX=-3;c.shadowOffsetY=2;if(!(rk&&RIG[rk]&&BRIG.cached(c,featherOf(art),RIG[rk],x-w/2,fy-h,w,h,t,1.3)))c.drawImage(art,x-w*(1-bb)/2,fy-h*(1+bb),w*(1-bb),h*(1+bb));c.restore()};
- if(ha){const HH=268,P=portHero(ha,HH,t);c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=14;c.shadowOffsetX=-4;c.drawImage(P.cv,72-P.w/2,8+HH-P.h,P.w,P.h);c.restore();
+ let LAY=false;const ST=$('#portStack');
+ if(ha){const HH=268,P=portHero(ha,HH,t);
+  /* 分層:WebGL 立繪直接顯示在畫面上,不再每幀複製進 2D canvas(那一步每次要把 GPU 結果讀回來) */
+  LAY=!PKOPEN&&!!ST&&!!PGL&&P.cv===PGL.cv;let fc=c,tc=c;
+  if(LAY){const m=HH/ha.height,w=ha.width*m;
+   if(PSHI!==ha){PSHI=ha;if(!PSH){PSH=document.createElement('canvas');PSH.width=PSH.height=440}const x=PSH.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,440,440);x.setTransform(2,0,0,2,0,0);
+    x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=14;x.shadowOffsetX=4000-4;x.drawImage(ha,72-w/2-2000,8,w,HH)}
+   c.setTransform(1,0,0,1,0,0);c.drawImage(PSH,0,0);c.setTransform(2,0,0,2,0,0);
+   const sl=$('#portGLs');if(P.cv.parentNode!==sl){sl.textContent='';sl.appendChild(P.cv);P.cv._k=''}
+   const k=[(72-P.w/2)/2.2,(8+HH-P.h)/2.2,P.w/2.2,P.h/2.2].map(v=>v.toFixed(3)).join();
+   if(P.cv._k!==k){P.cv._k=k;const a=k.split(','),st=P.cv.style;st.left=a[0]+'%';st.top=a[1]+'%';st.width=a[2]+'%';st.height=a[3]+'%'}
+   fc=$('#portFx').getContext('2d');tc=$('#portTop').getContext('2d');
+   for(const x of [fc,tc]){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,440,440);x.setTransform(2,0,0,2,0,0)}}
+  else{c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=14;c.shadowOffsetX=-4;c.drawImage(P.cv,72-P.w/2,8+HH-P.h,P.w,P.h);c.restore()}
+  const cB=c;c=fc;
   const col=PFX[S.branch==='body'?'body':S.path]||'#ffe39a';c.save();c.globalCompositeOperation='lighter';
   for(let i=0;i<9;i++){const L=((t/7+i/9+Math.sin(i*7.3)*.05)%1+1)%1,px=72+Math.sin(i*12.9)*46+Math.sin(t*.8+i*2)*7,py=206-L*175,al=Math.sin(L*Math.PI)*.75,rr=1.6+(i%3)*.7;
    const gg=c.createRadialGradient(px,py,0,px,py,rr*3.2);gg.addColorStop(0,col);gg.addColorStop(.35,col+'88');gg.addColorStop(1,col+'00');c.globalAlpha=al;c.fillStyle=gg;c.beginPath();c.arc(px,py,rr*3.2,0,7);c.fill()}
-  c.restore();comp()}
- else{drawHero(c,82,128,meRole(),S.path,2.4,false,0,0,null,isF());comp()}
+  c.restore();c=cB;comp(tc)}
+ else{drawHero(c,82,128,meRole(),S.path,2.4,false,0,0,null,isF());comp(c)}
  // 整體調色:冷色月夜、邊緣暗角、底部融入
+ const pc=$('#portrait');
+ if(ST){if(LAY){const W=pc.offsetWidth,H=pc.offsetHeight,L=pc.offsetLeft,T=pc.offsetTop,k=W+','+H+','+L+','+T;
+   if(ST._k!==k){ST._k=k;ST.style.width=W+'px';ST.style.height=H+'px';ST.style.left=L+'px';ST.style.top=T+'px';ST.style.borderRadius=getComputedStyle(pc).borderRadius}
+   if(ST.hidden)ST.hidden=false}else if(!ST.hidden)ST.hidden=true}
+ if(!LAY){
  c.globalCompositeOperation='soft-light';g=c.createLinearGradient(220,0,0,220);g.addColorStop(0,'rgba(190,210,255,.55)');g.addColorStop(1,'rgba(20,40,60,.6)');c.fillStyle=g;c.fillRect(0,0,220,220);
  c.globalCompositeOperation='source-over';
  g=c.createLinearGradient(0,175,0,220);g.addColorStop(0,'rgba(8,14,16,0)');g.addColorStop(1,'rgba(8,14,16,.75)');c.fillStyle=g;c.fillRect(0,175,220,45);
- g=c.createRadialGradient(110,105,70,110,110,160);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=g;c.fillRect(0,0,220,220);
- const pc=$('#portrait');pc.style.cursor=S.branch==='wuwei'?'':'pointer';pc.title=S.branch==='wuwei'?'無為流:澹然水豚相伴':'點一下,更換掌門身旁的夥伴';
+ g=c.createRadialGradient(110,105,70,110,110,160);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=g;c.fillRect(0,0,220,220);}
+ pc.style.cursor=S.branch==='wuwei'?'':'pointer';pc.title=S.branch==='wuwei'?'無為流:澹然水豚相伴':'點一下,更換掌門身旁的夥伴';
 }
 function pickOpts(){if(S.path==='beast')return [...new Set(S.beasts.map(b=>b.k))].filter(k=>k!==6).sort((a,z)=>a-z);
  if(S.path==='tianji'&&S.branch==='yinyang')return [0,1,4,5,7,3];if(S.path==='yao')return [0].concat(S.yu.t?[1]:[],S.yu.f?[2]:[],S.yaoBoss?[3]:[]);return [0,1,2,3]}
