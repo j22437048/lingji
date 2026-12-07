@@ -3874,11 +3874,11 @@ const petSrc=t=>'assets/pet/pb'+t+'_'+(((petDay()+t*2)%5)+1)+'.png';
 const mpetSrc=t=>MPETN?'assets/pet/pm'+t+'_'+(((petDay()+t*3)%MPN[t])+1)+'.png':'assets/mys/m'+t+'_0_1.png';
 const petName=k=>k[0]==='u'?upetName(+k.slice(1)):k[0]==='b'?BOSS[+k.slice(1)]:MYSB[+k.slice(1)];
 const petLine=k=>{const L=k[0]==='u'?(UPETL[+k.slice(1)]||UPETL.d):(k[0]==='b'?PETL:MPETL)[+k.slice(1)];return L[Math.random()*L.length|0]};
-function petOwned(){pagesSync();const o=[];for(let t=0;t<9;t++)if(S.pages&&S.pages[t])o.push('b'+t);if(MPETN)for(let t=0;t<9;t++)if(S.mk&&S.mk[t])o.push('m'+t);for(const k of ALLB)if(S.dex&&S.dex[k]!=null)o.push('u'+k);return o}
+function petOwned(){pagesSync();const o=[];for(let t=0;t<9;t++)if(S.pages&&S.pages[t])o.push('b'+t);if(MPETN)for(let t=0;t<9;t++)if(S.mk&&S.mk[t])o.push('m'+t);for(const k of ALLB)if(k!==6&&S.dex&&S.dex[k]!=null)o.push('u'+k);return o}
 function petToday(own){const d=petDay();let x=d*9301+49297;const r=()=>{x=(x*9301+49297)%233280;return x/233280};const a=own.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,YARDMAX)}
 function yardRender(){const el=document.getElementById('yard');if(!el)return;const own=petOwned();
  el.hidden=!own.length;if(!own.length){YARD=null;return}const today=petToday(own);
- document.getElementById('yardN').textContent=`已收服 ${own.length} / ${(MPETN?18:9)+ALLB.length}`;
+ document.getElementById('yardN').textContent=`已收服 ${own.length} / ${(MPETN?18:9)+ALLB.length-1}`;
  const g=document.getElementById('yardG'),key=today.join(',')+'|'+petDay();if(YARD&&YARD.key===key&&g.children.length)return;g.innerHTML='';
  YARD={key,pets:today.map((k,i)=>{const t=+k.slice(1),im=petEl(k[0]==='u'?upetSrc(t):k[0]==='b'?petSrc(t):mpetSrc(t));im.className='ypet';im.alt=petName(k);im.dataset.pet=k;g.appendChild(im);
   return{k,t,im,row:i%2,x:.08+.84*(i+.5)/today.length,vx:0,wait:Math.random()*3,dir:Math.random()<.5?1:-1,bub:null,bt:0}}),last:performance.now()}}
@@ -3946,14 +3946,14 @@ function yardTap(k){if(!YARD)return;const p=YARD.pets.find(q=>q.k===k);if(!p)ret
 document.addEventListener('click',ev=>{const im=ev.target.closest&&ev.target.closest('.ypet:not(.capyw)');if(im)yardTap(im.dataset.pet)});
 const CAPYL=['……(泡溫泉中)','嗯。','柚子好香。','三百年了,水溫剛好。','(瞇眼)','你也要泡嗎?','掌門,別急。','呼嚕…'];
 let CW=null;
-const CAPYQ=7,capyQ=()=>'assets/pet/cq'+((petDay()%CAPYQ)+1)+'.png';
+const CAPYQ=7,capyQ=()=>'assets/pet/cq1.png';  /* 不再每日輪替 */
 const capyOwn=()=>!!(S.beasts&&S.beasts.some(b=>b.k===6));
 function capyRender(){const box=document.getElementById('capyWalk');if(!box)return;const on=cur==='hub'&&capyOwn();box.hidden=!on;if(!on){CW=null;return}
  if(!CW||!box.children.length||CW.day!==petDay()){box.innerHTML='';const im=petEl(capyQ());im.className='ypet capyw';im.alt='澹然水豚';box.appendChild(im);CW={day:petDay(),im,x:.72,dir:-1,vx:0,wait:1,bub:null,bt:0,last:performance.now()}}}
 // ---------- 宗門庭院(全畫面) ----------
 let YF=null;
 function yfOpen(){const own=petOwned();if(!own.length)return;const el=document.getElementById('yardFull');document.getElementById('yfBg').style.backgroundImage=`url(${ART.sect})`;el.hidden=false;
- document.getElementById('yfN').textContent=`已收服 ${own.length} / ${(MPETN?18:9)+ALLB.length}`;
+ document.getElementById('yfN').textContent=`已收服 ${own.length} / ${(MPETN?18:9)+ALLB.length-1}`;
  const g=document.getElementById('yfG');g.innerHTML='';const list=own.slice();if(capyOwn())list.push('capy');
  YF={pets:list.map((k,i)=>{const im=petEl(k==='capy'?capyQ():k[0]==='u'?upetSrc(+k.slice(1)):(k[0]==='b'?petSrc(+k.slice(1)):mpetSrc(+k.slice(1))));im.className='yfpet';im.dataset.yf=k;
    g.appendChild(im);const nn=list.length,cols=Math.ceil(Math.sqrt(nn*1.4)),rows=Math.ceil(nn/cols),cx=i%cols,cy=Math.floor(i/cols);return{k,im,x:.1+.8*(cx+.5+(Math.random()-.5)*.5)/cols,y:Math.min(1,Math.max(0,(cy+.5+(Math.random()-.5)*.4)/rows)),tx:0,ty:0,mv:false,wait:Math.random()*3,dir:Math.random()<.5?1:-1,bub:null,bt:0,ph:Math.random()*6}}),last:performance.now()};
@@ -4564,7 +4564,7 @@ cv.addEventListener('pointercancel',()=>{if(B)B.drag=null});
 document.fonts&&document.fonts.ready.then(()=>{BGS={};if(cur==='hub')drawPortrait()});
 // 卡皮巴拉每日一換:把圖放進 assets/capy/ 並列在 CAPYS
 const CAPYS=['assets/unit_beast_capybara.png','assets/capy/capy_1.png','assets/capy/capy_2.png','assets/capy/capy_3.png','assets/capy/capy_4.png','assets/capy/capy_5.png','assets/capy/capy_6.png','assets/capy/capy_7.png','assets/capy/capy_8.png','assets/capy/capy_9.png','assets/capy/capy_10.png'];
-{const d=new Date(),n=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);ART.u6=CAPYS[n%CAPYS.length]}
+/* 每日輪替已停用(圖檔保留):ART.u6 固定用 unit_beast_capybara.png */
 let _rdQ=0;function _imgRedraw(){if(_rdQ)return;_rdQ=requestAnimationFrame(()=>{_rdQ=0;BGS={};if(cur==='hub')drawPortrait();if(cur==='start')renderStart()})}
 {const _ents=Object.entries(ART);let _i=0;const _batch=()=>{const end=Math.min(_ents.length,_i+16);
  for(;_i<end;_i++){const [k,src]=_ents[_i];const im=new Image();im.decoding='async';im.onload=()=>{IMG[k]=im;_imgRedraw()};im.src=src}
