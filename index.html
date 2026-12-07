@@ -3879,7 +3879,14 @@ function petEl(src){const key='p_'+src.split('/').pop().replace('.png','');const
  const im=new Image();im.onload=()=>{const W=im.width,H=im.height,k=Math.min(1,200/H);c.width=Math.round(W*k*1.16);c.height=Math.round(H*k*1.08);c._im=im;petPaint(c,performance.now()/1000)};im.src=src;PETC.add(c);return c}
 function petPaint(c,t){const im=c._im;if(!im)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const dw=c.width/1.16,dh=c.height/1.08,x0=(c.width-dw)/2,y0=c.height-dh;
  if(c._cc){const q=c._cc,row=c._mv?1:0,f=((t*(c._mv?7:3.5)+(c.width%7))|0)%4;
-  x.drawImage(im,f*360+q[0],row*312+q[1],q[2],q[3],x0,y0,dw,dh);return}
+  /* 把 8 格預先縮到顯示尺寸存起來,之後只做 1:1 貼圖。
+     原本每幀都要從 1440x624 的圖集縮一次,每次約 1.5ms */
+  const W=Math.max(1,Math.round(dw)),H=Math.max(1,Math.round(dh));
+  if(c._pcW!==W||c._pcH!==H||c._pcIm!==im){const pc=c._pc||(c._pc=document.createElement('canvas'));
+   pc.width=W*4;pc.height=H*2;const px=pc.getContext('2d');px.clearRect(0,0,pc.width,pc.height);
+   for(let r=0;r<2;r++)for(let i=0;i<4;i++)px.drawImage(im,i*360+q[0],r*312+q[1],q[2],q[3],i*W,r*H,W,H);
+   c._pcW=W;c._pcH=H;c._pcIm=im}
+  x.drawImage(c._pc,f*W,row*H,W,H,Math.round((c.width-W)/2),c.height-H,W,H);return}
  if(!(FXQ!==false&&RIG[c.dataset.rk]&&BRIG.cached(x,im,RIG[c.dataset.rk],x0,y0,dw,dh,t,(c.dataset.rk.length*1.7)%6)))x.drawImage(im,x0,y0,dw,dh)}
 let PETLT=0,PETQ=[],PETI=0;
 /* 一輪重畫分散到 4 幀:35 張一次畫完會讓那一幀掉到 26ms */
@@ -3889,12 +3896,23 @@ let PETLT=0,PETQ=[],PETI=0;
  for(;PETI<end;PETI++){const c=PETQ[PETI];if(!c.isConnected){PETC.delete(c);continue}if(c.getClientRects().length)petPaint(c,t)}})(0);
 function yardTick(){requestAnimationFrame(yardTick);if(!YARD||cur!=='hub'||IDLE()){if(YARD)YARD.last=performance.now();return}const n=performance.now(),dt=Math.min(.1,(n-YARD.last)/1000);YARD.last=n;const g=document.getElementById('yardG');if(!g)return;
  const W0=g.clientWidth||300,np=YARD.pets.length,two=np*58>W0,ph=Math.round(Math.max(40,Math.min(64,(two?2:1)*W0/np*.9)));
- const ps=YARD.pets;for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j];if(two&&a.row!==b.row)continue;const wa=(a.im.clientWidth||ph)/W0,wb=(b.im.clientWidth||ph)/W0,need=(wa+wb)*.42,dx=b.x-a.x;if(Math.abs(dx)<need){const push=(need-Math.abs(dx))*.5*Math.min(1,dt*6),sg=dx>=0?1:-1;a.x-=sg*push;b.x+=sg*push;if(a.vx&&a.dir===sg)a.dir=-sg;if(b.vx&&b.dir===-sg)b.dir=sg}}
- for(const p of ps){p.im.style.height=(two&&p.row?ph*.85:ph)+'px';p.im.style.zIndex=two&&p.row?1:2;p.wait-=dt;if(p.wait<=0){if(p.vx){p.vx=0;p.wait=2+Math.random()*4;if(Math.random()<.18)yardSay(p,petLine(p.k))}else{p.dir=Math.random()<.5?1:-1;p.vx=.025+Math.random()*.03;p.wait=1.5+Math.random()*2.5}}
+ const ps=YARD.pets;
+ /* 寬度一次讀完再開始寫 style,避免每對都強制 layout */
+ for(const p of ps)p._w=p.im.clientWidth||ph;
+ for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j];if(two&&a.row!==b.row)continue;const wa=a._w/W0,wb=b._w/W0,need=(wa+wb)*.42,dx=b.x-a.x;if(Math.abs(dx)<need){const push=(need-Math.abs(dx))*.5*Math.min(1,dt*6),sg=dx>=0?1:-1;a.x-=sg*push;b.x+=sg*push;if(a.vx&&a.dir===sg)a.dir=-sg;if(b.vx&&b.dir===-sg)b.dir=sg}}
+ for(const p of ps){const H=Math.round(two&&p.row?ph*.85:ph),Z=two&&p.row?1:2;
+  if(p._lh!==H){p._lh=H;p.im.style.height=H+'px'}
+  if(p._lz!==Z){p._lz=Z;p.im.style.zIndex=Z}
+  p.wait-=dt;if(p.wait<=0){if(p.vx){p.vx=0;p.wait=2+Math.random()*4;if(Math.random()<.18)yardSay(p,petLine(p.k))}else{p.dir=Math.random()<.5?1:-1;p.vx=.025+Math.random()*.03;p.wait=1.5+Math.random()*2.5}}
   p.x+=p.dir*p.vx*dt;if(p.x<.04){p.x=.04;p.dir=1}if(p.x>.96){p.x=.96;p.dir=-1}
-  const w=p.im.clientWidth||60;p.im.style.left=(p.x*W0-w/2)+'px';p.im.style.transform=p.dir<0?'scaleX(-1)':'';
-  p.im._mv=!!p.vx;const bob=p.vx?Math.abs(Math.sin(n/140+p.t))*3:0;p.im.style.bottom=(2+bob+(two&&p.row?18:0))+'px';
-  if(p.bub){p.bt-=dt;const bw=p.bub.offsetWidth||80;p.bub.style.left=Math.max(bw/2+2,Math.min(W0-bw/2-2,p.x*W0))+'px';if(p.bt<=0){p.bub.remove();p.bub=null}}}}
+  const L=Math.round(p.x*W0-p._w/2),TR=p.dir<0?'scaleX(-1)':'';
+  if(p._ll!==L){p._ll=L;p.im.style.left=L+'px'}
+  if(p._ld!==TR){p._ld=TR;p.im.style.transform=TR}
+  p.im._mv=!!p.vx;const bob=p.vx?Math.abs(Math.sin(n/140+p.t))*3:0,B=Math.round(2+bob+(two&&p.row?18:0));
+  if(p._lb!==B){p._lb=B;p.im.style.bottom=B+'px'}
+  if(p.bub){p.bt-=dt;if(p._bw==null)p._bw=p.bub.offsetWidth||80;const bw=p._bw,BL=Math.round(Math.max(bw/2+2,Math.min(W0-bw/2-2,p.x*W0)));
+   if(p._lbl!==BL){p._lbl=BL;p.bub.style.left=BL+'px'}
+   if(p.bt<=0){p.bub.remove();p.bub=null;p._bw=null;p._lbl=null}}}}
 requestAnimationFrame(yardTick);
 function yardTap(k){if(!YARD)return;const p=YARD.pets.find(q=>q.k===k);if(!p)return;p.im.classList.remove('hop');void p.im.offsetWidth;p.im.classList.add('hop');
  const d=new Date().toDateString();S.yardT=S.yardT||{};if(S.yardT[k]!==d){S.yardT[k]=d;const g=k[0]==='u'?upetGold(p.t):(k[0]==='b'?10:20)*(p.t+1);S.stones+=g;persist();$('#stones').textContent=S.stones;yardSay(p,petLine(k)+` (+${g}靈石)`)}else yardSay(p,petLine(k))}
