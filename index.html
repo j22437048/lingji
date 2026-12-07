@@ -2038,7 +2038,12 @@ function portDraw(t){
  c.drawImage(PBG,0,0);c.setTransform(2,0,0,2,0,0);let g;
  const comp=(c)=>{let art=null,h=96,x=166;
   if(S.branch==='wuwei'){}
-  else{const o=pickOpts(),k=S.pick==='none'?null:o.includes(S.pick)?S.pick:o[0];if(k!=null){art=unitArt(S.path,k);if(!art){drawUnit(c,x,182,S.path,k,1,1.3,0,true);return}}}
+  else{const o=pickOpts(),k=S.pick==='none'?null:o.includes(S.pick)?S.pick:o[0];if(k!=null){
+   /* 御獸道的夥伴改用 Q 版動作表(面向掌門) */
+   if(S.path==='beast'){const yp=YPET['u'+k],sim=yp&&IMG[yp[0]];if(sim){const q=yp[1],hh=92,ww=q[2]*hh/q[3],fy=214,f=((t*3.5)|0)%4;
+    c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(x,fy-2,ww*.38,5,0,0,7);c.fill();
+    c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=10;c.shadowOffsetX=-3;c.shadowOffsetY=2;c.translate(x,0);c.scale(-1,1);c.drawImage(sim,f*360+q[0],q[1],q[2],q[3],-ww/2,fy-hh,ww,hh);c.restore();return}}
+   art=unitArt(S.path,k);if(!art){drawUnit(c,x,182,S.path,k,1,1.3,0,true);return}}}
   if(!art)return;const m=h/art.height,w=art.width*m,fy=214;
   c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(x,fy-2,w*.42,5,0,0,7);c.fill();
   const bb=Math.sin(t*Math.PI*2/3.1+1.3)*.012,rk=FXQ!==false&&imgKey(art);c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=10;c.shadowOffsetX=-3;c.shadowOffsetY=2;if(!(rk&&RIG[rk]&&BRIG.cached(c,featherOf(art),RIG[rk],x-w/2,fy-h,w,h,t,1.3)))c.drawImage(art,x-w*(1-bb)/2,fy-h*(1+bb),w*(1-bb),h*(1+bb));c.restore()};
@@ -3895,8 +3900,11 @@ function petEl(src){const key='p_'+src.split('/').pop().replace('.png','');const
  if(yp&&IMG[yp[0]]){const im=IMG[yp[0]],cc=yp[1],k=Math.min(1,200/cc[3]);
   c.width=Math.round(cc[2]*k*1.16);c.height=Math.round(cc[3]*k*1.08);c._im=im;c._cc=cc;
   petPaint(c,performance.now()/1000);PETC.add(c);return c}
- const im=new Image();im.onload=()=>{const W=im.width,H=im.height,k=Math.min(1,200/H);c.width=Math.round(W*k*1.16);c.height=Math.round(H*k*1.08);c._im=im;petPaint(c,performance.now()/1000)};im.src=src;PETC.add(c);return c}
-function petPaint(c,t){const im=c._im;if(!im)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const dw=c.width/1.16,dh=c.height/1.08,x0=(c.width-dw)/2,y0=c.height-dh;
+ const im=new Image();im.onload=()=>{const W=im.width,H=im.height,k=Math.min(1,200/H);c.width=Math.round(W*k*1.16);c.height=Math.round(H*k*1.08);c._im=im;petPaint(c,performance.now()/1000)};im.src=src;c._yp=yp;PETC.add(c);return c}
+function petPaint(c,t){
+ /* 建立時動作表還沒載完會先用靜圖;載到了就升級成動作表 */
+ if(!c._cc&&c._yp&&IMG[c._yp[0]]){const cc=c._yp[1],k=Math.min(1,200/cc[3]);c.width=Math.round(cc[2]*k*1.16);c.height=Math.round(cc[3]*k*1.08);c._im=IMG[c._yp[0]];c._cc=cc;c._yp=null}
+ const im=c._im;if(!im)return;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const dw=c.width/1.16,dh=c.height/1.08,x0=(c.width-dw)/2,y0=c.height-dh;
  if(c._cc){const q=c._cc,row=c._mv?1:0,f=((t*(c._mv?7:3.5)+(c.width%7))|0)%4;
   /* 把 8 格預先縮到顯示尺寸存起來,之後只做 1:1 貼圖。
      原本每幀都要從 1440x624 的圖集縮一次,每次約 1.5ms */
