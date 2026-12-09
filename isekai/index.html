@@ -38,7 +38,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pbox,#pbox *{touch-action:pan-y}
 .tabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}.tabs button{flex:1;font:800 13px inherit;padding:6px 1px;min-width:0;border-radius:9px;border:1px solid #4a5070;background:#262b44;color:#cfc8b4;white-space:nowrap}.tabs button.on{background:#ffd76a;color:#1a1e30;border-color:#ffd76a}
 .row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}.row>span{flex:1;min-width:0}.row small{display:block;font-size:11px;opacity:.7}
-.q1{color:#f1ead8}.q2{color:#7fd0ff}.q3{color:#d7a0ff}.eqd{outline:1px solid #ffd76a;outline-offset:-1px;border-radius:6px;padding-left:5px;padding-right:5px}
+.q1{color:#f1ead8}.q2{color:#7fd0ff}.q3{color:#d7a0ff}.qs{color:#3fcf78;font-weight:800}#pbox .qs,#dlg .qs{color:#17955a}.eqd{outline:1px solid #ffd76a;outline-offset:-1px;border-radius:6px;padding-left:5px;padding-right:5px}
 .sec{font-weight:800;color:#ffd76a;font-size:13px;margin:10px 0 2px}.pb.s{font-size:12px;padding:4px 9px}.pb.r{background:#d2564a;color:#fff}.pb:disabled{opacity:.3}
 .note{font-size:12px;line-height:1.6;background:rgba(255,215,106,.1);border-radius:8px;padding:6px 9px;margin:6px 0}
 #pbox{width:min(94%,470px)}
@@ -2383,7 +2383,7 @@ const NUI={
   const sb=(a,k,n,pr)=>`<button class="pb s g" data-sells="${a}:${k}:1">賣 ${pr}</button>`+(n>1?`<button class="pb s g" data-sells="${a}:${k}:${n}">全賣 ${pr*n}</button>`:'');
   let h=back+tabs,cnt=0;
   if(ET==='eq'){const bag=S.inv.filter(x=>!isEq(x.id));cnt=bag.length;
-   h+=bag.map(x=>row('q'+IT[x.k].t,esc(iName(x)),bTxt(iBon(x)),`<button class="pb s g" data-sell="${x.id}">賣 ${10*IT[x.k].t*(1+x.r)}</button>`)).join('')}
+   h+=bag.map(x=>row(IT[x.k].set?'qs':'q'+IT[x.k].t,esc(iName(x)),bTxt(iBon(x)),`<button class="pb s g" data-sell="${x.id}">賣 ${10*IT[x.k].t*(1+x.r)}</button>`)).join('')}
   else if(ET==='use'){for(const k in POTN)if(S.pot[k]){cnt++;h+=row('',POTN[k]+' ×'+S.pot[k],(k[0]==='h'?'回復生命 ':'回復靈力 ')+POTV[k],sb('pot',k,S.pot[k],sPrice('pot',k)))}
    if(S.mat.home){cnt++;h+=row('',MATN.home+' ×'+S.mat.home,'立刻回到青石鎮',sb('mat','home',S.mat.home,sPrice('mat','home')))}}
   else if(ET==='scr'){for(const k in S.scr)if(S.scr[k]){cnt++;h+=row('',scN(k)+' ×'+S.scr[k],scD(k),sb('scr',k,S.scr[k],sPrice('scr',k)))}
