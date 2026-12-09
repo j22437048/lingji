@@ -1435,7 +1435,7 @@ function netPls(){const a=P.dead>0?[]:[P];for(const k in NET.pl){const o=NET.pl[
 function bossUlt(m,d,p,T){const k=d.ult[0],W=o=>netWarn(Object.assign({y:m.y,el:d.el,nm:d.ult[2],bn:d.n},o));
  if(k==='meteor'){const sd=T.x>=m.x?1:-1;W({x:Math.round(T.x),r:105,T:2.4,dmg:d.atk*2.4,u:'meteor',sd,say:1});
   for(let i=1;i<p;i++)TM.push({t:i*1.05,f:()=>{if(m.dead)return;const ps=netPls(),o=ps.length?ps[Math.random()*ps.length|0]:T;W({x:Math.round(o.x+(Math.random()-.5)*60),r:88,T:2,dmg:d.atk*2,u:'meteor',sd:Math.random()<.5?-1:1})}})}}
-function dgAI(m,dt,dx,T){const d=m.d,p=phN(m),pat=d.pat;if(d.ult&&m.ucd<=0){m.ucd=d.ult[1]*(1-.12*(p-1));bossUlt(m,d,p,T);m.bcd=3.4;return}let k=pat[Math.random()*pat.length|0];if(k==='eye'&&p<2)k='rain';const W=o=>netWarn(Object.assign({y:m.y,el:d.el},o));
+function dgAI(m,dt,dx,T){const d=m.d,p=phN(m),pat=d.pat;if(d.ult&&m.ucd<=0){m.ucd=d.ult[1]*(1-.12*(p-1));bossUlt(m,d,p,T);m.ucast=2.5+(p-1)*1.05;m.chg=0;m.wind=0;m.bcd=1.2;return}let k=pat[Math.random()*pat.length|0];if(k==='eye'&&p<2)k='rain';const W=o=>netWarn(Object.assign({y:m.y,el:d.el},o));
  if(k==='charge'&&Math.abs(dx)>110){m.wind=.75;netWarn({ln:1,i:m.i,T:.75})}
  else if(k==='line'||k==='charge'){for(let i=0;i<4+p;i++)W({x:Math.round(m.x+m.dir*(70+i*72)),r:40,T:.55+i*.16,dmg:d.atk*1.1})}
  else if(k==='rain'){for(const o of netPls().slice(0,6))W({x:Math.round(o.x+(Math.random()-.5)*70),r:50,T:1,dmg:d.atk*1.25});for(let i=0;i<p;i++)W({x:Math.round(m.x+(Math.random()-.5)*420),r:46,T:1.1+i*.15,dmg:d.atk*1.1})}
@@ -1455,7 +1455,7 @@ function dgAI(m,dt,dx,T){const d=m.d,p=phN(m),pat=d.pat;if(d.ult&&m.ucd<=0){m.uc
    for(let i=1;i<=2;i++)W({x:Math.round(m.x+m.dir*i*120),r:50,T:1.6+i*.12,dmg:d.atk*1.1})}
  else{const gap=Math.round(T.x+(Math.random()<.5?-1:1)*(90+Math.random()*60));for(let x=m.x-460;x<=m.x+460;x+=88)if(Math.abs(x-gap)>70)W({x:Math.round(x),r:46,T:1.3,dmg:d.atk*1.3})}
  m.bcd=(2.7-p*.45+Math.random()*.8)*(d.bcd||1)}
-function bossAI(m,dt,dx,T){const d=m.d;if(m.ucd==null)m.ucd=8;m.ucd-=dt;if(m.chg>0){m.chg-=dt;if(Math.abs(P.x-m.x)<d.w+16&&Math.abs(P.y-m.y)<70)hurtP(d.atk*1.3,m.x,d.el);return m.dir*520}
+function bossAI(m,dt,dx,T){const d=m.d;if(m.ucd==null)m.ucd=8;m.ucd-=dt;if(m.ucast>0){m.ucast-=dt;m.dir=T.x>=m.x?1:-1;return 0}/* 放大招時原地不動,直到最後一顆落地 */if(m.chg>0){m.chg-=dt;if(Math.abs(P.x-m.x)<d.w+16&&Math.abs(P.y-m.y)<70)hurtP(d.atk*1.3,m.x,d.el);return m.dir*520}
  if(m.wind>0){m.wind-=dt;if(m.wind<=0)m.chg=.55;return 0}
  m.bcd-=dt;if(m.bcd<=0&&d.ai==='dg'){dgAI(m,dt,dx,T);return 0}
  m.bcd-=0;if(m.bcd<=0){m.bcd=2.4+Math.random()*1.2;if(Math.random()<.45&&Math.abs(dx)>110){m.wind=.75;netWarn({ln:1,i:m.i,T:.75})}
