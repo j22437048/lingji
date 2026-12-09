@@ -1607,26 +1607,42 @@ let hudT=0;const FXL={uboom:.85,jq:.42,kj:.62,roar:.7,mflash:.18,ahit:.22,upshot
 let cdT=0;function cdUi(){$('#qh').classList.toggle('z',!(S.pot.hp1+S.pot.hp2));$('#qm').classList.toggle('z',!(S.pot.mp1+S.pot.mp2));$('#qh').lastChild.textContent=S.pot.hp1+S.pot.hp2;$('#qm').lastChild.textContent=S.pot.mp1+S.pot.mp2;mySk().forEach((k,i)=>{if(!k)return;const el=$('#s'+i);if(!el)return;const cd=P.scd[k]||0;el.classList.toggle('cd',cd>.05);el.classList.toggle('no',P.mp<SKL[k].mp);if(cd>.05)el.lastChild.textContent=cd>=1?Math.ceil(cd):cd.toFixed(1)})}
 function ultDraw(w,r,t){const col=(EL[w.el]&&EL[w.el].c)||'#c39bff',sd=w.sd||1,cx=w.x-sd*185,cy=w.y-232,a0=Math.min(1,r/.14),k=.25+.75*r;
  c.save();
- if(WARN.find(q=>q.u)===w){c.fillStyle='rgba(8,4,18,'+(.34*Math.min(1,r/.12,(1-r)/.08+.25))+')';c.fillRect(w.x-2400,w.y-1600,4800,3200)}
+ if(WARN.find(q=>q.u)===w){c.fillStyle='rgba(8,4,18,'+(.46*Math.min(1,r/.12,(1-r)/.08+.25))+')';c.fillRect(w.x-2400,w.y-1600,4800,3200)}
  /* 地面紅圈:由小變大,邊緣虛線旋轉 */
  c.fillStyle='rgba(255,40,40,'+(.1+.16*r)+')';c.beginPath();c.ellipse(w.x,w.y,w.r,12,0,0,7);c.fill();
  c.fillStyle='rgba(255,48,48,'+(.32+.45*r)+')';c.beginPath();c.ellipse(w.x,w.y,w.r*k,12*k,0,0,7);c.fill();
  c.strokeStyle='rgba(255,150,150,'+(.65+.35*Math.sin(t*(8+r*14)))+')';c.lineWidth=2;c.setLineDash([9,6]);c.lineDashOffset=-t*46;c.beginPath();c.ellipse(w.x,w.y,w.r,12,0,0,7);c.stroke();c.setLineDash([]);
  /* 落點導引光 */
  {const g=c.createLinearGradient(cx,cy,w.x,w.y);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,90,90,'+(.1+.25*r)+')');c.strokeStyle=g;c.lineWidth=3+r*10;c.beginPath();c.moveTo(cx,cy);c.lineTo(w.x,w.y-6);c.stroke()}
- /* 斜上方的巨大魔法陣 */
- c.save();c.translate(cx,cy);c.rotate(-sd*.62);c.scale(a0,a0*.4);c.globalAlpha=.55+.45*a0;
- {c.fillStyle='rgba(24,6,30,.5)';c.beginPath();c.arc(0,0,86,0,7);c.fill();const g=c.createRadialGradient(0,0,4,0,0,96);g.addColorStop(0,'rgba(255,255,255,'+(.25+.5*r)+')');g.addColorStop(.35,col+'aa');g.addColorStop(1,col+'00');c.fillStyle=g;c.beginPath();c.arc(0,0,96,0,7);c.fill()}
- c.shadowColor=col;c.shadowBlur=14;c.strokeStyle=col;c.lineWidth=3.5;c.beginPath();c.arc(0,0,84,0,7);c.stroke();c.lineWidth=1.5;c.beginPath();c.arc(0,0,76,0,7);c.stroke();
- c.save();c.rotate(t*1.3);c.setLineDash([10,7]);c.lineWidth=2.5;c.beginPath();c.arc(0,0,62,0,7);c.stroke();c.setLineDash([]);
- for(let q=0;q<2;q++){c.beginPath();for(let i=0;i<3;i++){const a=q*Math.PI/3+i*2.0944;c[i?'lineTo':'moveTo'](Math.cos(a)*62,Math.sin(a)*62)}c.closePath();c.stroke()}c.restore();
- c.shadowBlur=0;c.save();c.rotate(-t*2.1);c.fillStyle='#fff';for(let i=0;i<8;i++){const a=i*.7854;c.fillRect(Math.cos(a)*70-2,Math.sin(a)*70-2,4,4)}c.restore();
- c.restore();c.globalAlpha=1;
- /* 隕石:後半段從魔法陣砸向落點 */
- if(r>.52){const u=(r-.52)/.48,e=u*u,mx=cx+(w.x-cx)*e,my=cy+(w.y-14-cy)*e,dx=w.x-cx,dy=w.y-14-cy,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,R=16+10*u;
-  const g=c.createLinearGradient(mx-ux*130,my-uy*130,mx,my);g.addColorStop(0,col+'00');g.addColorStop(.6,col+'cc');g.addColorStop(1,'rgba(255,240,220,.95)');c.strokeStyle=g;c.lineCap='round';c.lineWidth=R*1.5;c.beginPath();c.moveTo(mx-ux*130,my-uy*130);c.lineTo(mx,my);c.stroke();
-  const g2=c.createRadialGradient(mx,my,2,mx,my,R*2.2);g2.addColorStop(0,'#fff');g2.addColorStop(.35,col);g2.addColorStop(1,col+'00');c.fillStyle=g2;c.beginPath();c.arc(mx,my,R*2.2,0,7);c.fill();
-  c.fillStyle='#6b2c16';c.beginPath();c.arc(mx,my,R*.62,0,7);c.fill();c.strokeStyle='rgba(255,220,170,.95)';c.lineWidth=2;c.stroke();c.fillStyle='rgba(255,200,150,.9)';c.beginPath();c.arc(mx-ux*3,my-uy*3,R*.3,0,7);c.fill()}
+ /* 斜上方的巨大魔法陣(照特效測試場的法陣:三層反向旋轉的刻度環 + 放射光束,加法混色) */
+ {const rgb=parseInt(col.slice(1,3),16)+','+parseInt(col.slice(3,5),16)+','+parseInt(col.slice(5,7),16),k2=Math.min(1,r*3.4),ez=1-Math.pow(1-k2,3),rad=122*(.25+.75*ez),tt=w.t*.8,ua=(w.x%7);
+  c.save();c.translate(cx,cy);c.rotate(-sd*.62);c.scale(1,.5);
+  c.fillStyle='rgba(8,3,20,'+(.4*a0)+')';c.beginPath();c.arc(0,0,rad*1.1,0,7);c.fill();
+  c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+  {const g=c.createRadialGradient(0,0,2,0,0,rad);g.addColorStop(0,'rgba(255,250,235,'+(.25+.55*r)+')');g.addColorStop(.3,'rgba('+rgb+',.35)');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.arc(0,0,rad,0,7);c.fill()}
+  for(const [rr,sp,lw,al] of [[1,1,3.4,.95],[.78,-1.6,2.4,.75],[.52,2.2,1.8,.6]]){c.save();c.rotate(ua+tt*sp*2.4);
+   c.strokeStyle='rgba('+rgb+','+al+')';c.lineWidth=lw;c.beginPath();c.arc(0,0,rad*rr,0,6.283);c.stroke();
+   c.strokeStyle='rgba(255,245,225,'+al*.7+')';c.lineWidth=lw*.45;c.beginPath();c.arc(0,0,rad*rr,0,6.283);c.stroke();
+   c.strokeStyle='rgba('+rgb+','+al+')';c.lineWidth=lw*.9;for(let q=0;q<24;q++){const a2=q/24*6.283;c.beginPath();c.moveTo(Math.cos(a2)*rad*rr*.93,Math.sin(a2)*rad*rr*.93);c.lineTo(Math.cos(a2)*rad*rr*1.06,Math.sin(a2)*rad*rr*1.06);c.stroke()}
+   c.restore()}
+  c.globalAlpha=.3+.7*k2;for(let q=0;q<34;q++){const a2=q/34*6.283+ua+tt*1.4,len=rad*(.5+((q*37)%11)/11*.9)*(.5+k2*.6),ex=Math.cos(a2)*len,ey=Math.sin(a2)*len,gr=c.createLinearGradient(0,0,ex,ey);
+   gr.addColorStop(0,'rgba(255,240,205,.6)');gr.addColorStop(1,'rgba('+rgb+',0)');c.strokeStyle=gr;c.lineWidth=1.5+((q*13)%5)*.6;c.beginPath();c.moveTo(0,0);c.lineTo(ex,ey);c.stroke()}
+  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+ /* 隕石:後半段從魔法陣砸向落點。不規則岩塊 + 多層火焰拖尾 + 火舌 + 火星 + 前緣衝擊弧 */
+ if(r>.5){const rgb=parseInt(col.slice(1,3),16)+','+parseInt(col.slice(3,5),16)+','+parseInt(col.slice(5,7),16),u=(r-.5)/.5,e=u*u,dx=w.x-cx,dy=w.y-16-cy,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,mx=cx+dx*e,my=cy+dy*e,R=20+13*u,ang=Math.atan2(uy,ux);
+  c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+  for(const [wd,len,cc,al] of [[R*3.4,250,rgb,.2],[R*2.2,200,rgb,.45],[R*1.25,150,'255,170,70',.7],[R*.6,110,'255,245,220',.9]]){const g=c.createLinearGradient(mx-ux*len,my-uy*len,mx,my);g.addColorStop(0,'rgba('+cc+',0)');g.addColorStop(1,'rgba('+cc+','+al+')');c.strokeStyle=g;c.lineWidth=wd;c.beginPath();c.moveTo(mx-ux*len,my-uy*len);c.lineTo(mx,my);c.stroke()}
+  for(let i=0;i<8;i++){const off=(i-3.5)*R*.34,ln=80+((i*53)%80),wob=Math.sin(t*24+i*1.7)*R*.22,sx=mx-ux*ln+nx*(off*1.9+wob),sy=my-uy*ln+ny*(off*1.9+wob),ex=mx+nx*off*.7,ey=my+ny*off*.7,g=c.createLinearGradient(sx,sy,ex,ey);g.addColorStop(0,'rgba(255,120,40,0)');g.addColorStop(1,'rgba(255,190,90,.75)');c.strokeStyle=g;c.lineWidth=R*.34;c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(mx-ux*ln*.4+nx*(off*1.2-wob),my-uy*ln*.4+ny*(off*1.2-wob),ex,ey);c.stroke()}
+  for(let i=0;i<18;i++){const s=(t*1.5+i*.173)%1,sp=Math.sin(i*7.1)*R*(.8+s*2.4),px=mx-ux*(30+s*270)+nx*sp,py=my-uy*(30+s*270)+ny*sp+s*s*26,sz=(i%3?2:3.4)*(1-s*.5);c.fillStyle='rgba('+(i%4?'255,190,90':'255,245,215')+','+(1-s)+')';c.fillRect(px-sz/2,py-sz/2,sz,sz)}
+  {const g=c.createRadialGradient(mx+ux*R*.2,my+uy*R*.2,2,mx,my,R*2.5);g.addColorStop(0,'rgba(255,250,230,.95)');g.addColorStop(.3,'rgba(255,170,70,.8)');g.addColorStop(.65,'rgba('+rgb+',.4)');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.arc(mx,my,R*2.5,0,7);c.fill()}
+  c.globalCompositeOperation='source-over';
+  c.save();c.translate(mx,my);c.rotate(t*3.2+w.x);
+  {const g=c.createRadialGradient(R*.25,-R*.2,1,0,0,R);g.addColorStop(0,'#a8602c');g.addColorStop(.55,'#5a2814');g.addColorStop(1,'#22100a');c.fillStyle=g;c.beginPath();for(let i=0;i<14;i++){const a2=i/14*6.283,rr=R*(.88+.09*Math.sin(i*1.9+w.x)+.05*Math.sin(i*4.3+1));c[i?'lineTo':'moveTo'](Math.cos(a2)*rr,Math.sin(a2)*rr)}c.closePath();c.fill();c.strokeStyle='#140805';c.lineWidth=1.6;c.stroke()}
+  c.fillStyle='rgba(20,8,5,.7)';for(const [qx,qy,qr] of [[-.3,.15,.2],[.25,.35,.14],[.1,-.35,.17],[-.42,-.3,.11]]){c.beginPath();c.arc(qx*R,qy*R,qr*R,0,7);c.fill()}
+  c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,170,60,.95)';c.lineWidth=1.6;c.lineJoin='round';for(const pts of [[-.6,-.1,-.2,.05,.05,-.2,.45,-.05],[-.1,.6,.05,.25,.4,.3],[-.35,-.55,-.1,-.3]]){c.beginPath();for(let i=0;i<pts.length;i+=2)c[i?'lineTo':'moveTo'](pts[i]*R,pts[i+1]*R);c.stroke()}
+  c.restore();
+  c.globalCompositeOperation='lighter';for(const [rr,lw,al] of [[1.25,4,.9],[1.6,2,.5]]){c.strokeStyle='rgba(255,235,200,'+al+')';c.lineWidth=lw;c.beginPath();c.arc(mx-ux*R*.1,my-uy*R*.1,R*rr,ang-1,ang+1);c.stroke()}
+  c.restore()}
  c.restore()}
 function landY(){if(P.pl>=0)return PLAT[P.pl][1];return GY}
 
@@ -1832,6 +1848,7 @@ function draw(t){
     if(r<.22){c.fillStyle='rgba(255,255,255,'+(.38*(1-r/.22))+')';c.fillRect(f.x-2400,f.y-1600,4800,3200)}
     c.globalCompositeOperation='source-over';c.globalAlpha=1-r;{const hw=R*.34*(1-r)+5,g=c.createLinearGradient(0,f.y-280,0,f.y);g.addColorStop(0,col+'00');g.addColorStop(.55,col+'cc');g.addColorStop(1,'rgba(255,248,230,.95)');c.fillStyle=g;c.fillRect(f.x-hw,f.y-280,hw*2,280);c.fillStyle='rgba(255,255,255,.8)';c.fillRect(f.x-hw*.3,f.y-200,hw*.6,200)}c.globalAlpha=1;
     {const rr=R*(.5+1.5*r),g=c.createRadialGradient(f.x,f.y-10,3,f.x,f.y-10,rr);g.addColorStop(0,'rgba(255,255,255,'+(1-r)+')');g.addColorStop(.3,col);g.addColorStop(1,col+'00');c.globalAlpha=(1-r)*.9;c.fillStyle=g;c.save();c.translate(f.x,f.y-6);c.scale(1,.45);c.translate(-f.x,-(f.y-10));c.beginPath();c.arc(f.x,f.y-10,rr,0,7);c.fill();c.restore();c.globalAlpha=1}
+    if(f.t<.3){const t2=f.t/.3,al=Math.pow(1-t2,1.6),sz=R*1.5*(.55+t2*1.1);c.save();c.globalCompositeOperation='lighter';c.translate(f.x,f.y-12);c.rotate(f.x%6+t2*.5);for(const [k3,w3,a3] of [[1,.085,.9],[.55,.2,.55]]){c.fillStyle='rgba(255,236,200,'+al*a3+')';c.beginPath();for(let q=0;q<8;q++){const a2=q/8*6.283,rr=q%2?sz*w3:sz*k3;c[q?'lineTo':'moveTo'](Math.cos(a2)*rr,Math.sin(a2)*rr)}c.closePath();c.fill()}c.restore()}
     for(let q=0;q<2;q++){const rr=R*(.4+(1.7+q*.6)*r);c.strokeStyle='rgba(255,230,200,'+((1-r)*(q?.5:.95))+')';c.lineWidth=(q?3:6)*(1-r)+1;c.beginPath();c.ellipse(f.x,f.y,rr,rr*.13,0,0,7);c.stroke()}
     c.globalCompositeOperation='source-over';
     for(let i=0;i<16;i++){const a=i*2.399+f.x,vx=Math.cos(a)*(70+(i*37%90)),vy=150+(i*53%170),tt=f.t,px=f.x+vx*tt*1.6,py=f.y-(vy*tt*1.9-520*tt*tt);if(py>f.y)continue;c.fillStyle=i%3?'#3a2a26':col;c.globalAlpha=1-r;c.fillRect(px-2,py-2,i%4?3:5,i%4?3:5)}
