@@ -1936,10 +1936,10 @@ function draw(t){
   if(m.bar>0&&!m.dead&&!d.boss){const bw=38,bx=m.x-bw/2,by=m.y-d.h*(d.sc||1)-10;c.fillStyle='rgba(0,0,0,.7)';c.fillRect(bx-1,by-1,bw+2,6);c.fillStyle='#e0483e';c.fillRect(bx,by,bw*Math.max(0,m.hp/d.hp),4);txt((d.el?'〔'+EL[d.el].n+'〕':'')+d.n,m.x,by-4,9,d.el?EL[d.el].c:'#fff')}}
  ptyDraw(t);chDraw();if(TH.town)NPCS.forEach((n,i)=>{const im=IMG['np_'+n.k];if(!im)return;const GY=npcY(n);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(n.x,GY+1,15,4,0,0,7);c.fill();c.save();c.translate(n.x,GY);if(P.x>n.x)c.scale(-1,1);{const q=im._s||1;c.drawImage(im,PAT[(t*4+i|0)%4]*64*q,0,64*q,64*q,-37,-71,74,74)};c.restore();txt(n.n,n.x,GY-78,10,NEARN===n?'#ffe27a':'#fff');if(npcMark(n.k))txt('！',n.x,GY-92,16,'#ffd23a')});
  if(S.pet&&IMG['pt_'+S.pet]){const im=IMG['pt_'+S.pet],tx=P.x-P.dir*40;if(P.gr||!PETP.gy)PETP.gy=P.y;if(!PETP.x||Math.abs(PETP.x-tx)>420){PETP.x=tx;PETP.y=PETP.gy}const ox=PETP.x;PETP.x+=(tx-PETP.x)*.07;PETP.y+=(PETP.gy-PETP.y)*.18;const mv=Math.abs(tx-PETP.x)>4,air=Math.abs(PETP.gy-PETP.y)>3,hop=mv&&!air?Math.abs(Math.sin(t*11))*5:0,br=mv?0:Math.sin(t*2.5)*.03;if(mv)PETP.d=tx>PETP.x?1:-1;
-  {const q=im._cc,H=64,W=q?Math.round(q[2]*(H/q[3])):im.width;
+  {const q=im._cc,H=64,BH=q?(q[4]||q[3]):0,W=q?Math.round(q[2]*(H/BH)):im.width;/* q[4]:原本的身體高度,裁切框加大時用它維持畫面上的大小 */
   c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(PETP.x,PETP.y+1,W*.19,3,0,0,7);c.fill();
   c.save();c.translate(Math.round(PETP.x),Math.round(PETP.y-hop));if(q?((PETP.d||P.dir)<0):((PETP.d||P.dir)>0))c.scale(-1,1);c.scale(1+br,1-br);
-  if(q){const row=mv?1:0,f=((t*(mv?9:3.2))|0)%4;c.drawImage(im,f*360+q[0],row*312+q[1],q[2],q[3],-W/4,-H/2+2,W/2,H/2)}
+  if(q){const row=mv?1:0,f=((t*(mv?9:3.2))|0)%4,dh=(H/2)*q[3]/BH;c.drawImage(im,f*360+q[0],row*312+q[1],q[2],q[3],-W/4,2-dh,W/2,dh)}
   else c.drawImage(im,-im.width/4,-im.height/2+2,im.width/2,im.height/2);c.restore()}}
  if(CAPT&&!CAPT.dead)txt('可收服',CAPT.x,CAPT.y-CAPT.d.h-20,9,'#8fe0ff');
  // 主角
@@ -2897,10 +2897,10 @@ function petDrawAt(key,st,ax,ay,adir,gnd,t){const im=IMG['pt_'+key];if(!im)retur
  st.x+=(tx-st.x)*.07;st.y+=(st.gy-st.y)*.18;
  const mv=Math.abs(tx-st.x)>4,air=Math.abs(st.gy-st.y)>3,hop=mv&&!air?Math.abs(Math.sin(t*11))*5:0,br=mv?0:Math.sin(t*2.5)*.03;
  if(mv)st.d=tx>st.x?1:-1;
- const q=im._cc,H=64,W=q?Math.round(q[2]*(H/q[3])):im.width;
+ const q=im._cc,H=64,BH=q?(q[4]||q[3]):0,W=q?Math.round(q[2]*(H/BH)):im.width;/* q[4]:原本的身體高度,裁切框加大時用它維持畫面上的大小 */
  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(st.x,st.y+1,W*.19,3,0,0,7);c.fill();
  c.save();c.translate(Math.round(st.x),Math.round(st.y-hop));if(q?((st.d||adir)<0):((st.d||adir)>0))c.scale(-1,1);c.scale(1+br,1-br);
- if(q){const row=mv?1:0,f=((t*(mv?9:3.2))|0)%4;c.drawImage(im,f*360+q[0],row*312+q[1],q[2],q[3],-W/4,-H/2+2,W/2,H/2)}
+ if(q){const row=mv?1:0,f=((t*(mv?9:3.2))|0)%4,dh=(H/2)*q[3]/BH;c.drawImage(im,f*360+q[0],row*312+q[1],q[2],q[3],-W/4,2-dh,W/2,dh)}
  else c.drawImage(im,-im.width/4,-im.height/2+2,im.width/2,im.height/2);c.restore()}
 function ptyDraw(t){if(!NET.on)return;for(const id in NET.pl){const m=NET.pl[id],ro=NET.ro[id];if(!ro||ro.mk!==netKey()||m.x==null)continue;const im=svRemote(ro),x=m.rx,y=m.ry,mate=S.party&&ro.pt===S.party;
  if(ro.pet&&m.mo!=='d')petDrawAt(ro.pet,m._pt||(m._pt={}),x,y,m.dir,m.mo!=='j',t);
@@ -3011,14 +3011,14 @@ bxLoad('bx59','yao2',.172,153,[59,35,286,267],null,null,[-.22,1.1]);bxLoad('bx60
 bxLoad('bx98','fuyao',.191,141,[41,73,264,230]);bxLoad('bx101','chiwei',.186,153,[43,33,285,269],null,[['yemo',.75,1,56]]);bxLoad('bx107','zhujian',.200,156,[85,12,210,290]);bxLoad('bx104','jingshi',.248,141,[61,29,226,274],null,[['tiebi',.55,1,76]]);bxLoad('bx116','yexun',.214,147,[72,22,223,280],null,[['feiyue',-.25,1,66]]);bxLoad('bx110','yejian',.199,146,[78,12,204,291]);bxLoad('bx121','shoumu',.207,136,[52,13,226,290]);
  /* 秘境小怪動作表(對應取自靈機錄 ENBX) */
  bxLoad('bx117','chaoxi',.231,147,[70,17,218,286],null,[['zhunu',.1,1,66]]);bxLoad('bx118','zhangzhou',.24,151,[77,28,212,275]);bxLoad('bx119','nutao',.248,142,[58,36,233,266]);bxLoad('bx102','lieyan',.213,163,[66,39,258,263],null,[['zhuying',.1,1,56]]);bxLoad('bx103','fengyu',.204,131,[26,28,274,274]);bxLoad('bx120','yili',.232,152,[82,18,205,285]);bxLoad('bx122','riji',.226,144,[65,11,223,292]);bxLoad('bx99','yizu',.184,160,[46,31,291,272]);bxLoad('bx100','fengxin',.189,143,[33,38,284,265]);bxLoad('bx108','yanyu',.231,161,[100,26,186,277]);bxLoad('bx109','shuishi',.225,158,[88,19,204,284]);bxLoad('bx111','bingyong',.232,147,[73,26,212,276]);bxLoad('bx112','yigong',.229,170,[104,23,197,280]);bxLoad('bx113','zhuri',.225,146,[64,18,228,285]);bxLoad('bx114','yushe',.22,148,[69,12,223,291]);bxLoad('bx115','zhongnu',.225,142,[58,18,233,285]);bxLoad('bx105','taiyan',.263,138,[58,21,225,281],null,[['longlin',.5,1,76]]);bxLoad('bx106','jiaoyan',.262,148,[68,21,223,282]);
- {const PETSH={qiukui:['bx52',[12,27,322,277]],fox:['bx89',[53,74,247,229]],jiao:['bx90',[58,86,264,217]],
-   yan:['bx91',[77,103,212,199]],lei:['bx92',[47,84,262,219]],qiong:['bx93',[50,108,265,195]],
-   tao:['bx94',[48,77,262,226]],capy:['bx95',[76,89,214,214]],
-   leishi:['bx96',[55,104,246,199]],qilin:['bx97',[58,74,262,229]]};
+ {/* 裁切框:第5個數字=原本的身體高度,框加大時用它維持畫面上的大小 */const PETSH={qiukui:['bx52',[11,27,324,277,277]],fox:['bx89',[39,65,275,239,229]],jiao:['bx90',[33,74,314,230,217]],
+   yan:['bx91',[44,70,278,234,199]],lei:['bx92',[34,56,288,248,219]],qiong:['bx93',[31,99,303,205,195]],
+   tao:['bx94',[41,75,276,229,226]],capy:['bx95',[63,63,240,241,214]],
+   leishi:['bx96',[37,100,282,204,199]],qilin:['bx97',[37,61,304,243,229]]};
   for(const pk in PETSH){const[f,cc]=PETSH[pk];
    ldImg(['../assets/boss/'+f+'.webp','assets/boss/'+f+'.webp']).then(im=>{if(!im)return;im._cc=cc;IMG['pt_'+pk]=im;
-    try{const H=64,m=H/cc[3],W=Math.round(cc[2]*m),cv=document.createElement('canvas');cv.width=W;cv.height=H;
-     cv.getContext('2d').drawImage(im,cc[0],cc[1],cc[2],cc[3],0,0,W,H);PIMG[pk]=cv.toDataURL();
+    try{const ic=aCrop(im,cc[0],cc[1],cc[2],cc[3])||cc;/* 清單小圖:自動裁掉框裡多出來的空白 */const H=64,m=H/ic[3],W=Math.round(ic[2]*m),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+     cv.getContext('2d').drawImage(im,ic[0],ic[1],ic[2],ic[3],0,0,W,H);PIMG[pk]=cv.toDataURL();
      try{if(TABOPEN){BC=null;panel(true)}}catch(e){}}catch(e){}})}}})();for(const k of ['sb_chief','sb_chief2'])if(IMG[k]){const r=Math.max(1,Math.round(IMG[k].width/576));IMG[k]._gp=1;IMG[k]._fw=96*r;IMG[k]._fh=72*r;IMG[k]._pt=71*r-63;IMG[k]._z=1/r}for(const n in IMG)if(n==='wolf'||n.slice(0,3)==='np_')IMG[n]=smoothUp(IMG[n]);if(!S.gd)askGd();if(!S.kit){testKit();save()}mkCards();mkSkIcons();eqLoad();itLoad();P.hp=hpMax();P.mp=mpMax();skBtns();loadMap(Math.min(MAPS.length-1,S.map||0));hud();ptyBoot();requestAnimationFrame(n=>{last=n/1000;loop(n)})});
 
 window.__sim=function(job,lv,o){o=o||{};const save0=JSON.stringify(S);try{
