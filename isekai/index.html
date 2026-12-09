@@ -1624,6 +1624,10 @@ function ultDraw(w,r,t){const col=(EL[w.el]&&EL[w.el].c)||'#c39bff',sd=w.sd||1,c
    c.strokeStyle='rgba('+rgb+','+al+')';c.lineWidth=lw;c.beginPath();c.arc(0,0,rad*rr,0,6.283);c.stroke();
    c.strokeStyle='rgba(255,245,225,'+al*.7+')';c.lineWidth=lw*.45;c.beginPath();c.arc(0,0,rad*rr,0,6.283);c.stroke();
    c.strokeStyle='rgba('+rgb+','+al+')';c.lineWidth=lw*.9;for(let q=0;q<24;q++){const a2=q/24*6.283;c.beginPath();c.moveTo(Math.cos(a2)*rad*rr*.93,Math.sin(a2)*rad*rr*.93);c.lineTo(Math.cos(a2)*rad*rr*1.06,Math.sin(a2)*rad*rr*1.06);c.stroke()}
+   if(rr===.78){/* 六芒星:兩個反向三角,頂點落在中環上,頂點加小圓 */
+    for(const [lw2,cc,al2] of [[lw*1.7,rgb,.95],[lw*.6,'255,246,228',.9]]){c.strokeStyle='rgba('+cc+','+al2+')';c.lineWidth=lw2;for(let q=0;q<2;q++){c.beginPath();for(let i=0;i<3;i++){const a2=q*1.0472+i*2.0944-1.5708;c[i?'lineTo':'moveTo'](Math.cos(a2)*rad*rr,Math.sin(a2)*rad*rr)}c.closePath();c.stroke()}}
+    c.fillStyle='rgba(255,246,228,.95)';for(let i=0;i<6;i++){const a2=i*1.0472-1.5708;c.beginPath();c.arc(Math.cos(a2)*rad*rr,Math.sin(a2)*rad*rr,lw*1.5,0,7);c.fill()}
+    c.strokeStyle='rgba('+rgb+',.8)';c.lineWidth=lw*.8;c.beginPath();c.arc(0,0,rad*rr*.5,0,6.283);c.stroke()}
    c.restore()}
   c.globalAlpha=.3+.7*k2;for(let q=0;q<34;q++){const a2=q/34*6.283+ua+tt*1.4,len=rad*(.5+((q*37)%11)/11*.9)*(.5+k2*.6),ex=Math.cos(a2)*len,ey=Math.sin(a2)*len,gr=c.createLinearGradient(0,0,ex,ey);
    gr.addColorStop(0,'rgba(255,240,205,.6)');gr.addColorStop(1,'rgba('+rgb+',0)');c.strokeStyle=gr;c.lineWidth=1.5+((q*13)%5)*.6;c.beginPath();c.moveTo(0,0);c.lineTo(ex,ey);c.stroke()}
