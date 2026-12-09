@@ -1964,7 +1964,9 @@ function renderStart(){document.querySelectorAll('[data-gd]').forEach(b=>b.class
   <p class="small">境界:${p.ranks.slice(0,4).join(' → ')} → ⋯⋯</p>
   <p class="small">第 3 階分支:${p.br.map(b=>BRANCH[b].n).join(' 或 ')}</p>
   <button class="pinfoBtn" data-pinfo="${k}">📖 詳細介紹</button><button class="primary" data-path="${k}">修${p.n}</button></div>`).join('');
- document.querySelectorAll('.icons').forEach(el=>{for(const k of el.dataset.p==='beast'?[0,4,5,3]:[0,1,2,3]){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const c=cv.getContext('2d');c.scale(2,2);drawUnit(c,30,36,el.dataset.p,k,k===3?5:2,.95,k);el.appendChild(cv)}});
+ const ics=[];document.querySelectorAll('.icons').forEach(el=>{for(const k of el.dataset.p==='beast'?[0,4,5,3]:[0,1,2,3]){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const c=cv.getContext('2d');c.scale(2,2);drawUnit(c,30,36,el.dataset.p,k,k===3?5:2,.95,k);el.appendChild(cv);ics.push([cv,c,el.dataset.p,k])}});
+ /* 選道畫面的單位改用Q版動作表:圖載入後重畫並持續播放 */
+ clearInterval(renderStart._iv);renderStart._iv=setInterval(()=>{if(!ics[0][0].isConnected){clearInterval(renderStart._iv);return}if(ics[0][0].offsetParent===null)return;const t=performance.now()/1000;for(const [cv,c,p,k] of ics){c.clearRect(0,0,64,64);drawUnit(c,30,36,p,k,k===3?5:2,.95,t+k)}},125);
 }
 function unitArt(p,k){if(p==='beast'&&IMG['ub'+k])return IMG['ub'+k];if(p==='yao'){const im=k===0?IMG.en_n:k===1?IMG.en_t:k===2?IMG.en_f:k===3?(IMG.b0_1||IMG.boss0):k===4?IMG.ym_poison:k===5?IMG.ym_ice:k===6?IMG.ym_fire:null;if(im)return im}return (p==='tianji'&&S.branch==='yinyang'&&k<2&&IMG['utg'+k])||IMG[({beast:'u',xian:fbNow()&&fbNow()!=='sword'?'__':'ux',tianji:'ut',mech:S.branch==='fort'?'us':'um',yao:'uy'})[p]+k]}
 let PBG=null,PHC=null,pRAF=0,pLast=0;
