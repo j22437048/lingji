@@ -2232,7 +2232,7 @@ function ico(k,c,c2){const p={
  home:`<path d="M3 12l9-8 9 8h-3v8H6v-8z" fill="${c}"/><rect x="10" y="14" width="4" height="6" fill="#6a4a30"/>`,
  food:`<path d="M4 12h16a8 8 0 0 1-16 0z" fill="${c}"/><circle cx="9" cy="9" r="2.5" fill="#f0c890"/><circle cx="14" cy="8" r="3" fill="#e8b070"/>`}[k];return `<svg viewBox="0 0 24 24">${p}</svg>`}
 const iKind=k=>isSp(k)?'spear':isKn(k)?'knuckle':isGS(k)?'gsword':isXb(k)?'xbow':IT[k].s==='q'||k[0]==='q'?'arrow':k[0]==='h'?'helm':k[0]==='g'?'glove':k[0]==='m'?'cape':k[0]==='o'?'shield':k[0]==='a'?'armor':k[0]==='b'?'boots':k[0]==='c'?'acc':isSt(k)?'staff':isBw(k)?'bow':'sword';
-let BT='eq',CSEL='',HOLD='',CONF=null,LTAP={c:'',t:0};
+let BT='eq',CSEL='',HOLD='',CONF=null,LTAP={c:'',t:0},LASTP=null;/* LASTP:上一次附魔用的符和裝備,給「再附一次」用 */
 const cItem=c=>{if(!c)return null;const[a,b]=c.split(':');return a==='eq'?item(+b):a==='slot'?item(S.eq[b]):null};
 const canPut=(src,it)=>{if(!it)return false;const[a,b]=src.split(':');return a==='scr'?it.es>0:a==='card'?it.cd.length<it.cs&&cardOk(b,it):a==='els'?(IT[it.k].s==='w'||IT[it.k].s==='a')&&it.el!==b:false};
 function cell(c,svg,o){o=o||{};const it=cItem(c),ok=HOLD&&it&&canPut(HOLD,it);return `<div class="cell${o.st?' tqs':o.q>1?' tq'+o.q:''}${c&&NEWI.has(c)?' nw':''}${CSEL===c&&c?' sel':''}${ok?' ok':''}${HOLD&&c&&!ok&&c!==HOLD?' dim':''}" data-c="${c}">${svg||''}${o.r?`<i>+${o.r}</i>`:''}${o.n>1?`<u>${o.n}</u>`:''}${o.s?`<s>${o.s}</s>`:''}</div>`}
@@ -2276,14 +2276,16 @@ function dlg(){const el=$('#dlg');let h='';
  else if(CONF){const it=cItem(CONF.id),[a,k]=CONF.src.split(':');h=`<b>${a==='scr'?'附魔':'鑲卡'}</b><br>${a==='card'&&CIMG[k]?`<img src="${CIMG[k]}" alt="">`:''}${a==='scr'?scN(k):cName(k)} → ${esc(iName(it))}<br>${a==='scr'?'<span style="color:#ffe27a">'+scD(k)+'</span><small>這件裝備剩餘 '+it.es+' 次。不論成功或失敗，符都會消失、次數 −1。</small>':'<span style="color:#ffe27a">〔'+CDN[CARD[k].c]+'〕'+bTxt(CARD[k].b)+'</span><small>卡槽 '+it.cd.length+'/'+it.cs+'。全身同名的卡只會生效一張。鑲上去就拿不下來了。</small>'}<button class="pb" data-cf="1">確定</button><button class="pb g" data-cf="0">取消</button>`}
  else if(DROPQ!=null){const it=item(DROPQ);h=it?`<b>丟棄裝備</b><br>${esc(iName(it))}<br><span style="color:#ffb0a0">會掉在你腳邊，${NET.on&&S.party?'同隊的人也撿得到':'可以再撿回來'}。離開地圖就不見了。</span><small>${bTxt(iBon(it))}</small><button class="pb" data-dcf="1">確定丟棄</button><button class="pb g" data-dcf="0">取消</button>`:'';}
  else if(DROPS){const[a,k,n]=DROPS;h=`<b>丟棄物品</b><br>${esc(sName(a,k))} ×${n}<br><span style="color:#ffb0a0">會掉在你腳邊，${NET.on&&S.party?'同隊的人也撿得到':'可以再撿回來'}。離開地圖就不見了。</span><button class="pb" data-dscf="1">確定丟棄</button><button class="pb g" data-dscf="0">取消</button>`}
- else if(RMSG)h=RMSG+'<br><button class="pb" data-cf="0">好</button>';
+ else if(RMSG){let ag='';if(LASTP){const k=LASTP.src.split(':')[1],it=cItem(LASTP.c);if(it&&S.scr[k]>0&&it.es>0)ag='<button class="pb" data-again="1">再附一次（符剩 '+S.scr[k]+' 張）</button>'}h=RMSG+'<br>'+ag+'<button class="pb'+(ag?' g':'')+'" data-rok="1">好</button>'}
  else if(GDQ){let lj='';try{const o=JSON.parse(localStorage.getItem('lingji-isekai-in')||'null');if(o&&o.gender)lj=o.gender}catch(e){}h='<b>選擇角色性別</b><br>'+(lj?'<small>妳在靈機錄的掌門是'+(lj==='f'?'女':'男')+'性，可以沿用，也可以換。</small>':'')+'<small>之後每次轉職，造型都會換成對應的男或女角。可以在「設定」裡再改。</small><button class="pb'+(lj==='m'?' g':'')+'" data-gd="f">女</button><button class="pb'+(lj==='m'?'':' g')+'" data-gd="m">男</button>'}
  else if(DLGP){const[t,r]=DLGP.split('.'),cur=AU()[t][r].p;h='<b>選擇要喝的藥水</b>'+[t+'1',t+'2'].map(k=>`<div class="row"><span class="cell sm" style="border-color:#4a5070">${potIco(k)}</span><span style="flex:1">${POTN[k]}<small>${t==='hp'?'回復生命 ':'回復靈力 '}${POTV[k]}・持有 <span style="color:${(S.pot[k]||0)<10?'#ff8a7a':'#b8f0c0'}">${S.pot[k]||0}</span> 瓶</small></span><button class="pb s" data-aupk="${k}" style="margin:0">${cur===k?'使用中':'選這個'}</button></div>`).join('')+'<button class="pb g" data-aupk="">關閉</button>'}
  else if(DLGK){const b=KB();h='<b>鍵盤設定</b><small style="margin-bottom:6px">點右邊的按鈕，再按下想用的鍵。按到別的動作正在用的鍵，兩個會互換。Esc 取消。</small>'+KBN.map(k=>`<div class="kr"><span>${k[1]}</span><button class="pb s${KCAP===k[0]?' w':''}" data-kb="${k[0]}">${KCAP===k[0]?'請按一個鍵…':kName(b[k[0]])}</button></div>`).join('')+'<div style="text-align:center"><button class="pb" data-kbx="1">完成</button><button class="pb g" data-kbr="1">還原預設</button></div>'}
  el.classList.toggle('wide',!CONF&&!RMSG&&!DLGP&&DLGK);el.innerHTML=h?'<div>'+h+'</div>':'';el.style.display=h?'flex':'none'}
 function doPut(src,it){const[a,k]=src.split(':');if(a==='els'){if(!(S.els[k]>0))return;S.els[k]--;it.el=k;RMSG='<div class="big" style="color:'+EL[k].c+'">✨ 注入'+EL[k].n+'靈</div>'+esc(iName(it))+'<small>'+(IT[it.k].s==='w'?'攻擊帶'+EL[k].n+'屬性，剋'+EL[BEAT[k]].n:'防禦變成'+EL[k].n+'屬性，'+EL[BEAT[k]].n+'屬性的攻擊對妳減傷')+'</small>';BC=null;return}if(a==='scr'){const[st,g]=k.split('_');if(!(it.es>0&&S.scr[k]>0))return;S.scr[k]--;it.es--;if(Math.random()<SCG[g].r){it.en[st]=(it.en[st]||0)+SCG[g].v;RMSG='<div class="big" style="color:#ffe27a">✨ 附魔成功！</div>'+esc(iName(it))+'<br>'+BN_[st]+' +'+SCG[g].v+'<small>剩餘 '+it.es+' 次</small>'}else RMSG='<div class="big" style="color:#9aa0b8">💨 附魔失敗</div>符消失了。<br>'+esc(iName(it))+'<small>剩餘 '+it.es+' 次</small>'}
  else{if(!(it.cd.length<it.cs&&S.card[k]>0&&cardOk(k,it)))return;S.card[k]--;it.cd.push(k);RMSG='<div class="big" style="color:#ffe27a">✨ 鑲卡完成</div>'+(CIMG[k]?`<img src="${CIMG[k]}" alt="">`:'')+cName(k)+' → '+esc(iName(it))+'<small>'+bTxt(CARD[k].b)+'</small>'}BC=null}
-function askPut(src,c){const it=cItem(c);if(!it)return;if(!canPut(src,it)){NOTE=src[0]==='e'?'五行靈符只能用在武器或防具上，而且不能跟現在的屬性一樣。':src[0]==='s'?'這件裝備的附魔次數用完了。':(!it.cs?'這件裝備沒有卡槽。':it.cd.length>=it.cs?'這件裝備的卡槽滿了。':cardWhy(src.split(':')[1],it));HOLD='';return}CONF={src,id:c};HOLD='';CSEL=c}
+function askPut(src,c){const it=cItem(c);if(!it)return;if(!canPut(src,it)){NOTE=src[0]==='e'?'五行靈符只能用在武器或防具上，而且不能跟現在的屬性一樣。':src[0]==='s'?'這件裝備的附魔次數用完了。':(!it.cs?'這件裝備沒有卡槽。':it.cd.length>=it.cs?'這件裝備的卡槽滿了。':cardWhy(src.split(':')[1],it));if(src[0]!=='s')HOLD='';return}
+ if(src[0]==='s'){/* 附魔不再跳確認視窗:直接附。同一種符還有剩就繼續拿在手上,可以接著點下一件 */doPut(src,it);LASTP={src,c};HOLD=S.scr[src.split(':')[1]]>0?src:'';if(HOLD)BT='eq';CSEL=c;return}
+ CONF={src,id:c};HOLD='';CSEL=c}
 function tapCell(c){const now=Date.now(),a=c.split(':')[0];NOTE='';
  if(CONF){}
  else if(HOLD){if(cItem(c))askPut(HOLD,c);else if(c!==HOLD){HOLD='';CSEL=c}}
@@ -2438,7 +2440,9 @@ $('#pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(D.drops){const[a,k,n]=D.drops.split(':');DROPS=[a,k,Math.max(1,+n||1)]}
  else if(D.dscf){if(D.dscf==='1'&&DROPS)doDropS(DROPS[0],DROPS[1],DROPS[2]);DROPS=null}
  else if(D.dcf){if(D.dcf==='1'&&DROPQ!=null)doDrop(DROPQ);DROPQ=null}
- else if(D.cf){RMSG='';if(D.cf==='1'&&CONF){const it=cItem(CONF.id);if(it)doPut(CONF.src,it)}CONF=null;HOLD=''}
+ else if(D.cf){RMSG='';LASTP=null;if(D.cf==='1'&&CONF){const it=cItem(CONF.id);if(it)doPut(CONF.src,it)}CONF=null;HOLD=''}
+  else if(D.rok){RMSG=''}
+  else if(D.again){const L=LASTP,it=L&&cItem(L.c);RMSG='';if(it&&canPut(L.src,it)){doPut(L.src,it);HOLD=S.scr[L.src.split(':')[1]]>0?L.src:''}}
  else if(D.usep)usePotK(D.usep);
  else if(D.home){if(S.mat.home>0&&CUR!==0){S.mat.home--;save();panel();travel(0);return}}
  else if(D.sks){SKSEL=SKSEL===D.sks&&!D.skjj?'':D.sks;if(D.skjj)SKJ=D.skjj}
