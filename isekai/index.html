@@ -1702,9 +1702,8 @@ function ultBlade(w,r,t){if(w.dash){ultDim(w,Math.min(1,w.t/w.T));return ultDash
 function ultDevour(w,r,t){const col=ultCol(w),rgb=ultRgb(col),cy=w.y-46;c.save();ultDim(w,r);ultCircle(w.x,w.y+2,235,0,1,.2,'255,138,106',Math.min(1,w.t/.6),w.t*.7,3,r);ultRing(w,r,t);c.globalCompositeOperation='lighter';c.lineCap='round';
  for(let a=0;a<6;a++){c.strokeStyle='rgba('+rgb+','+(.25+.35*r)+')';c.lineWidth=2+2*r;c.beginPath();for(let s=0;s<=26;s++){const u=s/26,rad=430*(1-u),ang=a*1.0472+t*(2.2+r*3)+u*4.2,px=w.x+Math.cos(ang)*rad,py=cy+Math.sin(ang)*rad*.34;c[s?'lineTo':'moveTo'](px,py)}c.stroke()}
  for(let i=0;i<34;i++){const s=(t*(.8+r*.9)+i*.137)%1,rad=460*(1-s)*(1-s)+10,ang=i*2.399+t*1.6+s*5,px=w.x+Math.cos(ang)*rad,py=cy+Math.sin(ang)*rad*.34;c.fillStyle='rgba('+(i%3?rgb:'255,240,220')+','+(.3+.7*s)+')';c.fillRect(px-1.5,py-1.5,3+(i%3?0:1),3+(i%3?0:1))}
- c.globalCompositeOperation='source-over';{const R0=22+60*r,g=c.createRadialGradient(w.x,cy,2,w.x,cy,R0*1.5);g.addColorStop(0,'rgba(0,0,0,.96)');g.addColorStop(.6,'rgba(20,0,10,.85)');g.addColorStop(1,'rgba(60,0,20,0)');c.fillStyle=g;c.beginPath();c.ellipse(w.x,cy,R0*1.5,R0*1.05,0,0,7);c.fill();
-  c.strokeStyle='rgba(255,70,70,'+(.5+.5*Math.sin(t*12))+')';c.lineWidth=2.5;c.beginPath();c.ellipse(w.x,cy,R0*1.02,R0*.72,0,0,7);c.stroke();
-  c.fillStyle='rgba(245,235,220,.95)';for(let q=0;q<10;q++){const a2=q/10*6.283+t*.6,ox=Math.cos(a2)*R0,oy=Math.sin(a2)*R0*.7,ix=Math.cos(a2)*R0*.62,iy=Math.sin(a2)*R0*.43,tx=-Math.sin(a2)*R0*.13,ty=Math.cos(a2)*R0*.09;c.beginPath();c.moveTo(w.x+ox+tx,cy+oy+ty);c.lineTo(w.x+ox-tx,cy+oy-ty);c.lineTo(w.x+ix,cy+iy);c.closePath();c.fill()}}
+ /* 手繪巨口:閉著浮現 → 張開 → 張到最大時微微開合;時間到由咬合特效接手閉上。不再用程式畫的嘴 */
+ c.globalCompositeOperation='source-over';if(IMG.fx_u2){const tt=w.t,q=tt<.18?5:tt<.34?2:tt<.5?1:((t*5|0)%2?1:0),S=250+150*r+Math.sin(t*7)*6;c.globalAlpha=Math.min(1,tt/.18);c.drawImage(IMG.fx_u2,(q%4)*320,(q>>2)*320,320,320,w.x-S/2,w.y-S*.5-120,S,S);c.globalAlpha=1}
  c.restore()}
 /* 六芒星法陣(共用):cx,cy 中心;rad 半徑;rot 傾斜;sx,sy 壓扁比例;k2 展開進度 0~1 */
 function ultCircle(cx,cy,rad0,rot,sx,sy,rgb,k2,tt,ua,glow){const ez=1-Math.pow(1-Math.min(1,k2),3),rad=rad0*(.25+.75*ez),a0=Math.min(1,k2*2);
