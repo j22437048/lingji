@@ -7,8 +7,8 @@ async function purge(){const c=await caches.open(C);for(const p of PURGE){const 
   try{await c.delete(u,{ignoreSearch:true});const r=await fetch(u,{cache:'reload'});if(r&&r.ok)await c.put(u,r)}catch(e){}}}
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(purge).then(()=>self.clients.claim()))});
 const isMedia=u=>/\.(mp3|m4a|ogg|wav|mp4)$/i.test(u.pathname);
-async function netFirst(req){const c=await caches.open(C);try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),5000);const r=await fetch(req,{signal:ctl.signal,cache:'no-cache'});clearTimeout(tm);if(r&&r.ok)c.put('index.html',r.clone());return r}catch(e){return (await c.match('index.html'))||(await c.match('./'))||Response.error()}}
-async function swr(req,e){const c=await caches.open(C);const hit=await c.match(req,{ignoreSearch:true});const up=fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque'))c.put(req,r.clone());return r}).catch(()=>null);if(hit){e.waitUntil(up);return hit}return (await up)||Response.error()}
+async function netFirst(req){const c=await caches.open(C);try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),5000);const r=await fetch(req,{signal:ctl.signal,cache:'no-cache'});clearTimeout(tm);if(r&&r.ok)c.put('index.html',r.clone()).catch(()=>{});return r}catch(e){return (await c.match('index.html'))||(await c.match('./'))||Response.error()}}
+async function swr(req,e){const c=await caches.open(C);const hit=await c.match(req,{ignoreSearch:true});const up=fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque'))c.put(req,r.clone()).catch(()=>{});return r}).catch(()=>null);if(hit){e.waitUntil(up);return hit}return (await up)||Response.error()}
 async function media(req){const c=await caches.open(C);const u=new URL(req.url);const hit=await c.match(u.origin+u.pathname);
  if(!hit)return fetch(req);
  const rg=req.headers.get('range');if(!rg)return hit;
