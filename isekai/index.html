@@ -540,7 +540,7 @@ const SKL={bolt:{j:'nov',n:'靈彈',mp:8,cd:.55,d:'射出靈氣彈，可穿透 3
  guard:{j:'cr',n:'捨命攻擊',mp:14,cd:6,d:'消耗自己 12% 最大生命（不會扣到倒下），對前方的妖怪連砍四下，每下攻擊 210%'},smite:{j:'cr',n:'迴旋盾擊',mp:14,cd:4,sh:1,d:'必須裝備盾牌。把盾牌旋轉著丟出去再飛回手上，去程和回程各打一次路上的妖怪，每次攻擊 190%'},p_block:{j:'cr',n:'自動防禦',pas:{block:.05},d:'裝備盾牌時，每級 5% 機率自動格擋（滿級 25%）：完全不受傷、也不會被擊退'},
  p_faith:{j:'cr',n:'信念',pas:{def:4,dr:.02},d:'每級防禦 +4、受到的傷害 −2%'},
  ragna:{j:'bk',n:'太陽神的制裁',b:'陽',mp:38,cd:22,ult:1,gs:1,d:'大招（必須裝備雙手劍才能施放）：高高躍起，舉劍聚成一輪烈日，重劈落地並把震波往兩邊震開。落點附近攻擊 900%，震波範圍 500%。施放時已經損失的生命越多越痛，殘血時最高再 +50%。躍起到落地期間無敵，這招本身不扣血'},
- cleave:{j:'bk',n:'旋風斬',mp:14,cd:3,d:'轉一圈斬擊身邊所有妖怪，最多 8 隻。攻擊 240%。每次施放扣自己 5% 最大生命（不會扣到倒下）'},frenzy:{j:'bk',n:'狂化',mp:18,cd:24,d:'施放瞬間扣自己 15% 最大生命，換來 10 秒內攻擊 +50%、攻速 +20%，但受到的傷害 +20%'},p_rage:{j:'bk',n:'怒火',pas:{rage:.08,hpP:.06},d:'生命越低攻擊越高，每級最多 +8%（滿級殘血 +40%）；同時每級最大生命 +6%（滿級 +30%）'},p_leech:{j:'bk',n:'吸血',pas:{leech:.016},d:'生命低於 30% 時，造成傷害的一部分會回成生命，每級 1.6%（滿級 8%，單次最多回 8% 最大生命）。生命高於 30% 時不會吸血'},
+ cleave:{j:'bk',n:'旋風斬',mp:14,cd:3,d:'轉一圈斬擊身邊所有妖怪，最多 8 隻。攻擊 240%。每次施放扣自己 5% 最大生命（不會扣到倒下）'},frenzy:{j:'bk',n:'狂化',mp:18,cd:24,d:'施放瞬間扣自己 15% 最大生命，換來 10 秒內攻擊 +50%、攻速 +20%，但受到的傷害 +20%'},p_rage:{j:'bk',n:'怒火',pas:{rage:.08,hpP:.06},d:'生命越低攻擊越高，低於一半後加得更快。滿級時：生命 50% 攻擊 +20%、30% +40%、10% +60%、瀕死 +80%（每級是滿級的五分之一）；同時每級最大生命 +6%（滿級 +30%）'},p_leech:{j:'bk',n:'吸血',pas:{leech:.016},d:'生命低於 30% 時，造成傷害的一部分會回成生命，每級 1.6%（滿級 8%，單次最多回 8% 最大生命）。生命高於 30% 時不會吸血'},
  fire:{j:'mg',n:'炎爆符',mp:14,cd:1.5,d:'命中後爆炸，範圍傷害。靈攻 260%'},frost:{j:'mg',n:'冰環',mp:18,cd:6,d:'身邊一圈冰爆並緩速 3 秒。靈攻 180%'},
  zap:{j:'mg',n:'雷擊',mp:16,cd:3,req:{fire:3},d:'落雷打擊最近的 3 隻妖怪。靈攻 220%'},
  p_vein:{j:'mg',n:'靈脈',pas:{mpP:.08},d:'每級靈力上限 +8%'},p_rune:{j:'mg',n:'符術精通',pas:{magP:.03},d:'每級靈攻 +3%'},p_shield:{j:'mg',n:'靈盾',pas:{dr:.03},req:{p_vein:2},d:'每級受到的傷害 −3%'},
@@ -583,8 +583,8 @@ function B(){if(BC)return BC;const b={str:0,agi:0,vit:0,int:0,luk:0,atk:0,mag:0,
 let LJC=null;const LJT=()=>{if(LJC===null){LJC=-1;try{const o=JSON.parse(localStorage.getItem('lingji-isekai-in')||'null');if(o&&o.tier>=0)LJC=o.tier}catch(e){}}return LJC},LJ=()=>LJT()<0?0:(LJT()+1)*.02;
 const T=k=>S.st[k]+B()[k];
 const hpMax=()=>Math.round((80+T('vit')*18+S.lv*10+B().hp)*(1+B().hpP)),mpMax=()=>Math.round((30+T('int')*6+S.lv*2+B().mp)*(1+B().mpP));
-const bfOn=k=>P.bf&&P.bf[k]>0;
-const atkP=()=>(8+T('str')*2.2+S.lv*1.5+B().atk)*(1+B().atkP+(P.buff>0?.3:0)+(bfOn('frenzy')?.5:0)+(bfOn('chiv')?B().chiv:0)+(bfOn('bless')?.15:0)+B().rage*Math.max(0,1-P.hp/hpMax())),magP=()=>(12+T('int')*3.2+S.lv*2+B().mag)*(1+B().magP+(bfOn('bless')?.15:0));
+const bfOn=k=>P.bf&&P.bf[k]>0; /* 怒火:滿級(rage=.4)時 血量100%→+0、50%→+20%、30%→+40%、10%→+60%、0%→+80%,中間直線內插;等級不足按比例 */ const rageB=()=>{const g=B().rage;if(!g)return 0;const r=Math.max(0,Math.min(1,P.hp/hpMax())),f=r>=.5?(1-r)*.4:r>=.1?.2+(.5-r):.6+(.1-r)*2;return g/.4*f};
+const atkP=()=>(8+T('str')*2.2+S.lv*1.5+B().atk)*(1+B().atkP+(P.buff>0?.3:0)+(bfOn('frenzy')?.5:0)+(bfOn('chiv')?B().chiv:0)+(bfOn('bless')?.15:0)+rageB()),magP=()=>(12+T('int')*3.2+S.lv*2+B().mag)*(1+B().magP+(bfOn('bless')?.15:0));
 const crit=()=>Math.min(.9,Math.min(.7,.05+T('luk')*.012+B().crit)+(bfOn('siege')?.3:0)),agiSp=()=>{const a=T('agi');return Math.min(a,40)*.025+Math.max(0,Math.min(a,100)-40)*.01+Math.max(0,a-100)*.005},aspd=()=>(1+agiSp())*(1+(B().asp||0)+(bfOn('gale')?.35:0)+(bfOn('frenzy')?.2:0)),mspd=()=>(150+Math.min(60,T('agi')*2.5)+B().spd)*(1+B().spdP);
 const physMp=()=>{const c=chain();return c.includes('sw')||c.includes('rg')?PHM[0]+S.lv*PHM[1]:0},PHM=[2.5,.175];const defV=()=>B().def+T('vit')*.6,skM=k=>1+.15*((S.sk[k]||1)-1);
 
