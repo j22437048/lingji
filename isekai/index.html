@@ -1342,7 +1342,7 @@ const dexNeed=k=>MON[k].boss?3:30;
 function dexN(){let a=0,b=0;for(const k in S.dex)if(MON[k]&&S.dex[k]>=dexNeed(k))a++;for(const k in S.cdex)b++;return[a,b]}
 let GRES=null;
 function gachaRoll(){const r=Math.random()*100,pk=a=>a[Math.random()*a.length|0];let t,q=1,ia='',ik='';
- if(r<10){const k=pk(Object.keys(PETS).filter(k=>!PETS[k].w));if(S.pets[k]){S.mat.food+=5;t='寵物糧 ×5（已有'+PETS[k].n+'）';q=2;ia='mat';ik='food'}else{S.pets[k]={lv:1,xp:0};if(!S.pet)S.pet=k;t='寵物：'+PETS[k].n;q=3}}
+ if(r<10){const k=pk(Object.keys(PETS).filter(k=>!PETS[k].w));if(S.pets[k]){S.mat.food+=5;t='寵物糧 ×5（已有'+PETS[k].n+'）';q=2;ia='mat';ik='food'}else{S.pets[k]={lv:1,xp:0};if(!S.pet)S.pet=k;t='寵物：'+PETS[k].n;q=3;ia='pet';ik=k}}
  else if(r<16){if(S.inv.length<BAGMAX){const x=mkItem(pk(TIER[2]));S.inv.push(x);t=iName(x);ia='eq';ik=x.k}else{S.coin+=300;t='靈石 300（背包已滿）'}q=3}
  else if(r<31){if(S.inv.length<BAGMAX){const x=mkItem(pk(TIER[1]));S.inv.push(x);t=iName(x);ia='eq';ik=x.k}else{S.coin+=120;t='靈石 120（背包已滿）'}q=2}
  else if(r<41){const k=pk(SCS)+'_2';S.scr[k]=(S.scr[k]||0)+1;t=scN(k);q=2;ia='scr';ik=k}
@@ -2240,7 +2240,7 @@ const eqCell=(c,x)=>cell(c,eqIco(x.k)||ico(iKind(x.k),TC[IT[x.k].t]),{q:IT[x.k].
 const SCC=['#5a8a5a','#3a6ac0','#c0483a'];
 const MATI={ore:['gem','#7fd0ff'],iron:['gem','#8a8f9c'],prot:['shield','#e0b84a'],tk:['tk','#e87ab0'],food:['food','#c9a070'],herb:['food','#6ac06a'],core:['gem','#d76ad7'],seal:['tk','#8fe0ff'],king:['gem','#ff9a20']};
 /* NPC 清單每一列左邊的道具小圖:裝備、丹藥、符、素材、卡片 */
-function rIco(a,k){let v='';try{if(a==='eq')v=eqIco(k)||ico(iKind(k),TC[IT[k].t]);else if(a==='pot')v=itIco('p_'+k)||potIco(k);else if(a==='mat')v=itIco('m_'+k)||(k==='home'?ico('home','#7fd0ff'):MATI[k]?ico(MATI[k][0],MATI[k][1]):'');else if(a==='scr'){const[st,g]=k.split('_');v=itIco('s_'+st)||ico('scr',SCC[g])}else if(a==='els')v=itIco('e_'+k)||ico('scr',EL[k].c);else if(a==='card'){if(!CIMG[k])rgNeed(k);v=CIMG[k]?`<img src="${CIMG[k]}" alt="">`:ico('card',MON[k]&&MON[k].boss?'#c08a2a':'#8a5ac0')}}catch(e){}return v?`<span class="cell sm ric">${v}</span>`:''}
+function rIco(a,k){let v='';try{if(a==='eq')v=eqIco(k)||ico(iKind(k),TC[IT[k].t]);else if(a==='pot')v=itIco('p_'+k)||potIco(k);else if(a==='mat')v=itIco('m_'+k)||(k==='home'?ico('home','#7fd0ff'):MATI[k]?ico(MATI[k][0],MATI[k][1]):'');else if(a==='scr'){const[st,g]=k.split('_');v=itIco('s_'+st)||ico('scr',SCC[g])}else if(a==='els')v=itIco('e_'+k)||ico('scr',EL[k].c);else if(a==='pet'){/* 寵物:用待機動作的第一格 */if(PIMG[k])v=`<img src="${PIMG[k]}" alt="">`}else if(a==='card'){if(!CIMG[k])rgNeed(k);v=CIMG[k]?`<img src="${CIMG[k]}" alt="">`:ico('card',MON[k]&&MON[k].boss?'#c08a2a':'#8a5ac0')}}catch(e){}return v?`<span class="cell sm ric">${v}</span>`:''}
 function pBag(){let h='';SEENB.add(BT);
  if(CONF){const it=cItem(CONF.id);if(!it||!canPut(CONF.src,it))CONF=null}
  if(CONF){}
