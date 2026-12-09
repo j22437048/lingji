@@ -491,8 +491,9 @@ Object.assign(IT,{h1:{n:'布帽',s:'h',t:1,def:1,hp:10},h2:{n:'鐵盔',s:'h',t:2
  o1:{n:'木盾',s:'o',t:1,def:3},o2:{n:'鐵盾',s:'o',t:2,def:7},o3:{n:'玄鐵盾',s:'o',t:3,def:12,hp:50}});
 Object.assign(IT,{w8:{n:'短弩',s:'w',t:1,atk:6,mag:1},w9:{n:'獵弩',s:'w',t:2,atk:13,mag:2,crit:.03}});
 Object.assign(IT,{bw1:{n:'狐火劍',s:'w',t:4,kd:'sword',atk:27,mag:14,crit:.04},bw2:{n:'檮杌大劍',s:'w',t:4,kd:'gsword',atk:39,crit:.1},bw3:{n:'裁罪巨劍',s:'w',t:4,kd:'gsword',atk:44,str:3,crit:.06},bw4:{n:'窮奇牙槍',s:'w',t:4,kd:'spear',atk:35,agi:3,crit:.07},bw5:{n:'禍斗拳',s:'w',t:4,kd:'knuckle',atk:32,str:5,int:5,crit:.09},bw6:{n:'玄晦之杖',s:'w',t:4,kd:'staff',atk:4,mag:30,mpr:.3},bw7:{n:'九尾獵弓',s:'w',t:4,kd:'bow',atk:20,mag:4,agi:2,crit:.09},bw8:{n:'饕餮重弩',s:'w',t:4,kd:'xbow',atk:24,mag:4,str:2,crit:.06},bf1:{n:'狐火披風',s:'m',t:4,spd:14,def:5,magP:.06},bf2:{n:'妖狐之冠',s:'h',t:4,def:8,mag:12,mpr:.25},bh1:{n:'禍斗護手',s:'g',t:4,atk:11,str:2,crit:.05},bh2:{n:'燼炎之履',s:'b',t:4,spd:18,agi:2,atk:4},bt1:{n:'檮杌鬃甲',s:'a',t:4,def:16,hp:180,vit:3},bt2:{n:'檮杌獠牙',s:'c',t:4,str:4,atk:6},bq1:{n:'窮奇之羽',s:'c',t:4,agi:4,spd:8},bq2:{n:'窮奇翼篷',s:'m',t:4,spd:16,agi:2,spdP:.05},bd1:{n:'饕餮腰甲',s:'a',t:4,def:14,hp:220,hpP:.05},bd2:{n:'饕餮巨口盾',s:'o',t:4,def:18,hp:90,vit:2},bx1:{n:'玄晦面具',s:'h',t:4,mag:14,int:3,mpr:.3},bx2:{n:'玄晦長袍',s:'a',t:4,def:9,mp:60,magP:.08},sf1:{n:'狐靈冠',s:'h',t:3,set:'fox',nos:1,def:5,mag:8,int:2},sf2:{n:'狐靈袍',s:'a',t:3,set:'fox',nos:1,def:8,hp:70,mag:8},sf3:{n:'狐靈佩',s:'c',t:3,set:'fox',nos:1,int:3,mag:5},si1:{n:'玄鐵巨盔',s:'h',t:3,set:'iron',nos:1,def:8,hp:70},si2:{n:'玄鐵護心',s:'a',t:3,set:'iron',nos:1,def:13,hp:130},si3:{n:'玄鐵塔盾',s:'o',t:3,set:'iron',nos:1,def:15,hp:60},sv1:{n:'獵影靴',s:'b',t:3,set:'wind',nos:1,spd:14,agi:2},sv2:{n:'獵影斗篷',s:'m',t:3,set:'wind',nos:1,spd:12,def:4,agi:2},sv3:{n:'獵影手甲',s:'g',t:3,set:'wind',nos:1,atk:7,mag:7,crit:.03}});
-const SETN={fox:'青丘狐靈套',iron:'玄鐵重裝套',wind:'疾風獵影套'},SETB={fox:[{magP:.08},{cdr:.1}],iron:[{def:15},{dr:.08}],wind:[{spd:10},{asp:.1}]},SETD={fox:['靈攻 +8%','技能冷卻 −10%'],iron:['防禦 +15','受傷減免 8%'],wind:['移速 +10','攻速 +10%']};
-const BWP=['bw1','bw2','bw3','bw4','bw5','bw6','bw7','bw8'],SETK=['sf1','sf2','sf3','si1','si2','si3','sv1','sv2','sv3'];
+Object.assign(IT,{hzw:{n:'戰魂額帶',s:'h',t:3,set:'war',nos:1,def:5,atk:5,str:2},azw:{n:'戰魂武鬥服',s:'a',t:3,set:'war',nos:1,def:9,hp:90,atk:6},czw:{n:'戰魂護符',s:'c',t:3,set:'war',nos:1,str:3,atk:4}});/* 物理輸出套裝(頭、防具、飾品) */
+const SETN={fox:'青丘狐靈套',iron:'玄鐵重裝套',wind:'疾風獵影套',war:'破軍戰魂套'},SETB={fox:[{magP:.08},{cdr:.1}],iron:[{def:15},{dr:.08}],wind:[{spd:10},{asp:.1}],war:[{atkP:.06},{atkP:.06,crit:.05}]},SETD={fox:['靈攻 +8%','技能冷卻 −10%'],iron:['防禦 +15','受傷減免 8%'],wind:['移速 +10','攻速 +10%'],war:['攻擊 +6%','攻擊再 +6%、暴擊 +5%']};
+const BWP=['bw1','bw2','bw3','bw4','bw5','bw6','bw7','bw8'],SETK=['sf1','sf2','sf3','si1','si2','si3','sv1','sv2','sv3','hzw','azw','czw'];
 function setCnt(){const c={};for(const q in S.eq){const it=item(S.eq[q]);if(it&&IT[it.k].set)c[IT[it.k].set]=(c[IT[it.k].set]||0)+1}return c}
 Object.assign(IT,{ws1:{n:'白蠟長槍',s:'w',t:1,atk:6},ws2:{n:'破甲長槍',s:'w',t:2,atk:13,crit:.02},ws3:{n:'龍牙長槍',s:'w',t:3,atk:23,crit:.05}});
 Object.assign(IT,{wk1:{n:'皮革指虎',s:'w',t:1,atk:5,str:2,int:2},wk2:{n:'精鋼指虎',s:'w',t:2,atk:12,str:3,int:3},wk3:{n:'伏魔指虎',s:'w',t:3,atk:21,str:4,int:4}});
@@ -567,6 +568,8 @@ const skMax=k=>SKL[k].max||5,reqOk=k=>{const r=SKL[k].req;if(r)for(const q in r)
 const reqTxt=k=>{const r=SKL[k].req;return r?Object.keys(r).map(q=>SKL[q].n+' Lv.'+r[q]).join('、'):''};
 /* 花靈石重置屬性/技能:費用=等級×30。屬性全部退回 1;技能只留轉職送的那 1 級,其餘點數退回 */
 const rsCost=()=>S.lv*30,rsFree=()=>{const o={};for(const j of chain())for(const k of JOB[j].sk)if(S.sk[k]>0)o[k]=1;return o},rsStN=()=>Object.keys(S.st).reduce((a,k)=>a+Math.max(0,S.st[k]-1),0),rsSkN=()=>{const f=rsFree();let n=0;for(const k in S.sk)n+=Math.max(0,(S.sk[k]||0)-(f[k]||0));return n};
+/* 一鍵賣出:t 階以下、沒穿在身上,而且不是套裝、沒精煉、沒附魔、沒鑲卡、沒有五行的裝備 */
+const sellJunk=t=>S.inv.filter(x=>!isEq(x.id)&&IT[x.k].t<=t&&!IT[x.k].set&&!x.r&&!x.el&&!(x.cd&&x.cd.length)&&!Object.keys(x.en||{}).length);
 function fixBar(){if(!S.bar)S.bar=chain().flatMap(j=>JOB[j].sk);S.bar=S.bar.filter((k,i,a)=>SKL[k]&&!SKL[k].pas&&S.sk[k]>0&&a.indexOf(k)===i&&chain().includes(SKL[k].j)).slice(0,4)}
 const isUlt=k=>{const d=SKL[k];return !!d&&!!(d.ch||d.hold||d.charge||d.ult)},mySk=()=>{fixBar();const u=S.bar.find(isUlt),r=['','','',''];let i=0;for(const k of S.bar){if(k===u)continue;if(i<3)r[i++]=k;else if(!u)r[3]=k}if(u)r[3]=u;return r};
 const item=id=>S.inv.find(x=>x.id===id);
@@ -2287,7 +2290,7 @@ function dlg(){const el=$('#dlg');let h='';
  el.classList.toggle('wide',!CONF&&!RMSG&&!DLGP&&DLGK);el.classList.toggle('gd',!CONF&&!!GDLG&&!!GRES);el.innerHTML=h?'<div>'+h+'</div>':'';el.style.display=h?'flex':'none'}
 function doPut(src,it){const[a,k]=src.split(':');if(a==='els'){if(!(S.els[k]>0))return;S.els[k]--;it.el=k;RMSG='<div class="big" style="color:'+EL[k].c+'">✨ 注入'+EL[k].n+'靈</div>'+esc(iName(it))+'<small>'+(IT[it.k].s==='w'?'攻擊帶'+EL[k].n+'屬性，剋'+EL[BEAT[k]].n:'防禦變成'+EL[k].n+'屬性，'+EL[BEAT[k]].n+'屬性的攻擊對妳減傷')+'</small>';BC=null;return}if(a==='scr'){const[st,g]=k.split('_');if(!(it.es>0&&S.scr[k]>0))return;S.scr[k]--;it.es--;if(Math.random()<SCG[g].r){it.en[st]=(it.en[st]||0)+SCG[g].v;RMSG='<div class="big" style="color:#ffe27a">✨ 附魔成功！</div>'+esc(iName(it))+'<br>'+BN_[st]+' +'+SCG[g].v+'<small>剩餘 '+it.es+' 次</small>'}else RMSG='<div class="big" style="color:#9aa0b8">💨 附魔失敗</div>符消失了。<br>'+esc(iName(it))+'<small>剩餘 '+it.es+' 次</small>'}
  else{if(!(it.cd.length<it.cs&&S.card[k]>0&&cardOk(k,it)))return;S.card[k]--;it.cd.push(k);RMSG='<div class="big" style="color:#ffe27a">✨ 鑲卡完成</div>'+(CIMG[k]?`<img src="${CIMG[k]}" alt="">`:'')+cName(k)+' → '+esc(iName(it))+'<small>'+bTxt(CARD[k].b)+'</small>'}BC=null}
-function askPut(src,c){const it=cItem(c);if(!it)return;if(!canPut(src,it)){NOTE=src[0]==='e'?'五行靈符只能用在武器或防具上，而且不能跟現在的屬性一樣。':src[0]==='s'?'這件裝備的附魔次數用完了。':(!it.cs?'這件裝備沒有卡槽。':it.cd.length>=it.cs?'這件裝備的卡槽滿了。':cardWhy(src.split(':')[1],it));if(src[0]!=='s')HOLD='';return}
+function askPut(src,c){const it=cItem(c);if(!it)return;if(!canPut(src,it)){NOTE=src[0]==='e'?'五行靈符只能用在武器或防具上，而且不能跟現在的屬性一樣。':src[0]==='s'?'這件裝備的附魔次數用完了。':(!it.cs?'這件裝備沒有卡槽。':it.cd.length>=it.cs?'這件裝備的卡槽滿了。':cardWhy(src.split(':')[1],it));return}
  if(src[0]==='s'){/* 附魔不再跳確認視窗:直接附。同一種符還有剩就繼續拿在手上,可以接著點下一件 */doPut(src,it);LASTP={src,c};HOLD=S.scr[src.split(':')[1]]>0?src:'';if(HOLD)BT='eq';CSEL=c;return}
  CONF={src,id:c};HOLD='';CSEL=c}
 function tapCell(c){const now=Date.now(),a=c.split(':')[0];NOTE='';
@@ -2391,6 +2394,7 @@ const NUI={
   const sb=(a,k,n,pr)=>`<button class="pb s g" data-sells="${a}:${k}:1">賣 ${pr}</button>`+(n>1?`<button class="pb s g" data-sells="${a}:${k}:${n}">全賣 ${pr*n}</button>`:'');
   let h=back+tabs,cnt=0;
   if(ET==='eq'){const bag=S.inv.filter(x=>!isEq(x.id));cnt=bag.length;
+   h+='<div class="row" style="flex-wrap:wrap"><span style="min-width:150px"><b>一鍵賣出</b><small>套裝、精煉過、附魔過、鑲卡、有五行的不會賣</small></span>'+[1,2,3].map(t=>{const j=sellJunk(t),g=j.reduce((a,x)=>a+10*IT[x.k].t,0);return `<button class="pb s g" data-sellall="${t}" ${j.length?'':'disabled'}>${['','一','二','三'][t]}階以下 ${j.length} 件・${g}</button>`}).join('')+'</div>';
    h+=bag.map(x=>row(rIco('eq',x.k),IT[x.k].set?'qs':'q'+IT[x.k].t,esc(iName(x)),bTxt(iBon(x)),`<button class="pb s g" data-sell="${x.id}">賣 ${10*IT[x.k].t*(1+x.r)}</button>`)).join('')}
   else if(ET==='use'){for(const k in POTN)if(S.pot[k]){cnt++;h+=row(rIco('pot',k),'',POTN[k]+' ×'+S.pot[k],(k[0]==='h'?'回復生命 ':'回復靈力 ')+POTV[k],sb('pot',k,S.pot[k],sPrice('pot',k)))}
    if(S.mat.home){cnt++;h+=row(rIco('mat','home'),'',MATN.home+' ×'+S.mat.home,'立刻回到青石鎮',sb('mat','home',S.mat.home,sPrice('mat','home')))}}
@@ -2444,7 +2448,7 @@ $('#pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(D.drops){const[a,k,n]=D.drops.split(':');DROPS=[a,k,Math.max(1,+n||1)]}
  else if(D.dscf){if(D.dscf==='1'&&DROPS)doDropS(DROPS[0],DROPS[1],DROPS[2]);DROPS=null}
  else if(D.dcf){if(D.dcf==='1'&&DROPQ!=null)doDrop(DROPQ);DROPQ=null}
- else if(D.cf){RMSG='';LASTP=null;if(D.cf==='1'&&CONF){const it=cItem(CONF.id);if(it)doPut(CONF.src,it)}CONF=null;HOLD=''}
+ else if(D.cf){RMSG='';LASTP=null;let keep='';if(D.cf==='1'&&CONF){const it=cItem(CONF.id);if(it)doPut(CONF.src,it);const[a,k]=CONF.src.split(':');if((a==='card'?S.card[k]:a==='els'?S.els[k]:0)>0){keep=CONF.src;BT='eq'}}CONF=null;HOLD=keep}
   else if(D.rok){RMSG=''}
   else if(D.again){const L=LASTP,it=L&&cItem(L.c);RMSG='';if(it&&canPut(L.src,it)){doPut(L.src,it);HOLD=S.scr[L.src.split(':')[1]]>0?L.src:''}}
  else if(D.usep)usePotK(D.usep);
@@ -2471,6 +2475,7 @@ $('#pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(D.sub)SUB=SUB===D.sub?'':D.sub;
  else if(D.eq){const it=item(+D.eq);if(it)eqTog(it)}
  else if(D.gd){S.gd=D.gd;const was=GDQ;GDQ=false;heroLoad();if(was&&!TABOPEN){save();$('#pan').classList.remove('on');PAUSE=false;dlg();return}}
+ else if(D.sellall){const j=sellJunk(+D.sellall);if(j.length){if(D.c!=='1'){b.dataset.c='1';b.textContent='再按一次確認';return}const g=j.reduce((a,x)=>a+10*IT[x.k].t,0),ids=new Set(j.map(x=>x.id));S.coin+=g;S.inv=S.inv.filter(x=>!ids.has(x.id));NOTE='賣掉 '+j.length+' 件裝備，得到 '+g+' 靈石';SEL=0}}
  else if(D.sell){const it=item(+D.sell);S.coin+=10*IT[it.k].t*(1+it.r);S.inv=S.inv.filter(x=>x!==it);SEL=0}
  else if(D.em){EM=D.em;SEL=0;NOTE=''}
  else if(D.et){ET=D.et}
