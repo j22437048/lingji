@@ -2192,9 +2192,9 @@ const isEq=id=>Object.values(S.eq).includes(id);
 const TC=['','#d8d0bc','#7fd0ff','#d7a0ff','#ffb04a'],CIMG={},CIMGC={};
 const EQO=['w1','w2','w3','wl1','wl2','wl3','wg1','wg2','wg3','ws1','ws2','ws3','wk1','wk2','wk3','w4','w5','w6','w7','w8','w9','q1','q2','q3','a1','a2','a3','h1','h2','h3','g1','g2','g3','b1','b2','m1','m2','m3','o1','o2','o3','c1','c2','c3','bw1','bw2','bw3','bw4','bw5','bw6','bw7','bw8','bf1','bf2','bh1','bh2','bt1','bt2','bq1','bq2','bd1','bd2','bx1','bx2','sf1','sf2','sf3','si1','si2','si3','sv1','sv2','sv3'],EQS=96,EQC=8,EQX={};let EQA=null;
 EQO.forEach((k,i)=>{EQX[k]=[i%EQC,i/EQC|0]});
-const ITO=['p_hp1','p_hp2','p_mp1','p_mp2','m_ore','m_iron','m_prot','m_tk','m_home','m_food','m_herb','m_core','m_seal','s_str','s_agi','s_vit','s_int','s_luk','e_jin','e_mu','e_shui','e_huo','e_tu'],ITX={};let ITA=null;
+const ITO=['p_hp1','p_hp2','p_mp1','p_mp2','m_ore','m_iron','m_prot','m_tk','m_home','m_food','m_herb','m_core','m_seal','s_str','s_agi','s_vit','s_int','s_luk','e_jin','e_mu','e_shui','e_huo','e_tu','m_king'],ITX={};let ITA=null;
 ITO.forEach((k,i)=>{ITX[k]=[i%EQC,i/EQC|0]});
-function itLoad(){ldImg(['../assets/icon/it.webp','assets/icon/it.webp']).then(im=>{if(!im)return;ITA=im;const st=document.createElement('style');st.textContent='.cell i.iti{background-image:url("'+im.src+'")}';document.head.appendChild(st);if(TABOPEN){BC=null;panel(true)}})}
+function itLoad(){ldImg(['../assets/icon/it2.webp','assets/icon/it2.webp']).then(im=>{if(!im)return;ITA=im;const st=document.createElement('style');st.textContent='.cell i.iti{background-image:url("'+im.src+'")}';document.head.appendChild(st);if(TABOPEN){BC=null;panel(true)}})}
 const ITR=Math.ceil(ITO.length/EQC);
 const itIco=k=>{const a=ITX[k];return ITA&&a?'<i class="iti" style="background-position:'+(a[0]/(EQC-1)*100).toFixed(3)+'% '+(a[1]/(ITR-1)*100).toFixed(3)+'%"></i>':''};
 function eqLoad(){ldImg(['../assets/icon/eq.webp','assets/icon/eq.webp']).then(im=>{if(!im)return;EQA=im;const st=document.createElement('style');st.textContent='.cell i.eqi{background-image:url("'+im.src+'");background-size:'+(EQC*100)+'% '+(Math.ceil(EQO.length/EQC)*100)+'%}';document.head.appendChild(st);if(TABOPEN){BC=null;panel(true)}})}
