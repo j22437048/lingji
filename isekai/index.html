@@ -1372,7 +1372,7 @@ function say(s){if(GH)return;const m=$('#msg');m.textContent=s;m.style.opacity=1
 function gain(e){S.exp+=e;let up=false;while(S.exp>=need(S.lv)){S.exp-=need(S.lv);S.lv++;S.pts+=3;S.sp++;up=true}
  if(up){S.sp+=0;P.hp=hpMax();P.mp=mpMax();FX.push({k:'lvl',x:P.x,y:P.y,t:0});say('升級！Lv.'+S.lv+'　屬性點 +3、技能點 +1'+(canJob().length?'　可以轉職了！':''));save()}hud()}
 function selfCost(f){const v=Math.min(Math.max(0,P.hp-1),Math.round(hpMax()*f));if(v>0){P.hp-=v;dmgNum(P.x,P.y-64,'−'+v,'#ff8a8a');hud()}}
-function hurtM(m,v,cr,kdir,em){if(GH||m.dead||m.born>0)return;v=Math.max(1,Math.round(v));{const lc=B().leech;if(lc>0&&P.dead<=0&&P.hp<hpMax()*.3){const h=Math.min(Math.round(hpMax()*.08),Math.max(1,Math.round(Math.min(v,m.hp)*lc)));P.hp=Math.min(hpMax(),P.hp+h);dmgNum(P.x+10,P.y-58,'+'+h,'#ff6a8a');hudT+=1}}em=em||1;m.hurt=.22;m.bar=4;dmgNum(m.x,m.y-m.d.h-6,v+(em>1?' 剋':em<1?' 抗':''),em>1?'#ff9a3a':em<1?'#9aa0b8':cr?'#ffd23a':'#fff',cr||em>1);
+function hurtM(m,v,cr,kdir,em){if(GH||m.dead||m.born>0)return;v=Math.max(1,Math.round(v));{const lc=B().leech;if(lc>0&&P.dead<=0&&P.hp<hpMax()*.3){const h=Math.min(Math.round(hpMax()*.08),Math.max(1,Math.round(Math.min(v,m.hp)*lc)));P.hp=Math.min(hpMax(),P.hp+h);dmgNum(P.x+10,P.y-58,'+'+h,'#5fe07a');hudT+=1}}em=em||1;m.hurt=.22;m.bar=4;dmgNum(m.x,m.y-m.d.h-6,v+(em>1?' 剋':em<1?' 抗':''),em>1?'#ff9a3a':em<1?'#9aa0b8':cr?'#ffd23a':'#fff',cr||em>1);
  FX.push({k:'hit',x:m.x,y:m.y-m.d.h*.5,t:0});
  if(!netHost()){netHit(m,v,kdir);m.hp=Math.max(1,m.hp-v);return}
  if(NET.on){const q=NET.vq[m.i]||(NET.vq[m.i]={g:m.gen,v:0});if(q.g!==m.gen){q.g=m.gen;q.v=0}q.v+=v}
