@@ -1470,7 +1470,7 @@ function bossUlt(m,d,p,T){const k=d.ult[0],W=o=>netWarn(Object.assign({y:m.y,el:
  if(k==='devour'){/* 饕餮:吞天 — 把所有人往嘴裡吸,3 秒後咬合,要一直往外跑 */m.dir=T.x>=m.x?1:-1;W({x:Math.round(m.x+m.dir*24),r:175,T:3,dmg:d.atk*2.6,pull:1,ps:118,u:'devour',say:1});return 3.3}
  if(k==='meteor'){const sd=T.x>=m.x?1:-1;W({x:Math.round(T.x),r:105,T:2.4,dmg:d.atk*2.4,u:'meteor',sd,say:1});
   for(let i=1;i<p;i++)TM.push({t:i*1.05,f:()=>{if(m.dead)return;const ps=netPls(),o=ps.length?ps[Math.random()*ps.length|0]:T;W({x:Math.round(o.x+(Math.random()-.5)*60),r:88,T:2,dmg:d.atk*2,u:'meteor',sd:Math.random()<.5?-1:1})}});return 2.5+(p-1)*1.05}return 1}
-function dgAI(m,dt,dx,T){const d=m.d,p=phN(m),pat=d.pat;if(d.ult&&m.ucd<=0){m.ucd=d.ult[1]*(1-.12*(p-1));m.ucast=bossUlt(m,d,p,T)||1;m.chg=0;m.wind=0;m.bcd=1.2;return}let k=pat[Math.random()*pat.length|0];if(k==='eye'&&p<2)k='rain';const W=o=>netWarn(Object.assign({y:m.y,el:d.el},o));
+function dgAI(m,dt,dx,T){const d=m.d,p=phN(m),pat=d.pat;if(d.ult&&m.ucd<=0){m.ucd=d.ult[1]*(1-.12*(p-1));m.ucast=(bossUlt(m,d,p,T)||1)/UWSLOW;m.chg=0;m.wind=0;m.bcd=1.2;return}let k=pat[Math.random()*pat.length|0];if(k==='eye'&&p<2)k='rain';const W=o=>netWarn(Object.assign({y:m.y,el:d.el},o));
  if(k==='charge'&&Math.abs(dx)>110){m.wind=.75;netWarn({ln:1,i:m.i,T:.75})}
  else if(k==='line'||k==='charge'){for(let i=0;i<4+p;i++)W({x:Math.round(m.x+m.dir*(70+i*72)),r:40,T:.55+i*.16,dmg:d.atk*1.1})}
  else if(k==='rain'){for(const o of netPls().slice(0,6))W({x:Math.round(o.x+(Math.random()-.5)*70),r:50,T:1,dmg:d.atk*1.25});for(let i=0;i<p;i++)W({x:Math.round(m.x+(Math.random()-.5)*420),r:46,T:1.1+i*.15,dmg:d.atk*1.1})}
@@ -1559,7 +1559,7 @@ function canJob(){return Object.keys(JOB).filter(j=>JOB[j].from===S.job&&S.lv>=J
 function setJob(j){S.job=j;heroLoad();{const w=item(S.eq.w);if(w&&canUse(w.k)){S.eq.w=0;arrowFix()}}fixBar();for(const k of JOB[j].sk){S.sk[k]=S.sk[k]||1;if(S.bar.length<4&&!S.bar.includes(k))S.bar.push(k)}BC=null;P.hp=hpMax();P.mp=mpMax();skBtns();FX.push({k:'lvl',x:P.x,y:P.y,t:0});say('轉職：'+JOB[j].n+'！');save();hud();ev('job')}
 
 /* ---------- 更新 ---------- */
-let HST=0;/* 頓格:大招命中的瞬間畫面幾乎凍住 */
+const UFX={uboom:1,uspike:1,ubite:1,usword:1,upillar:1,uroar:1,upool:1,usun:1},USLOW=.58,UWSLOW=.8;let HST=0;/* 頓格:大招命中的瞬間畫面幾乎凍住 */
 function update(dt,t){bgmTick(dt);if(HST>0){HST-=dt;dt*=.07}
  if(P.dead>0){P.dead-=dt;P.vy+=GRAV*dt;P.y=Math.min(P.y+P.vy*dt,landY());if(P.dead<=0){if(CUR!==0)loadMap(0);P.x=150;P.y=GY;P.vx=P.vy=0;WARN.length=0;ESHOT.length=0;P.hp=hpMax();P.mp=mpMax();P.inv=2;P.gr=true;P.pl=-1;hud()}}
  else{
@@ -1624,7 +1624,7 @@ function update(dt,t){bgmTick(dt);if(HST>0){HST-=dt;dt*=.07}
    const i=SPAWN.length;SPAWN.push(['zhujiuyin',-1,Math.max(260,Math.min(WORLD-280,P.x+(P.x<WORLD/2?300:-300)))]);
    spawn(i);if(M[i]){M[i].born=.8;M[i].agg=8}say('燭九陰　降臨');FX.push({k:'flash',t:0,c:'255,220,140'})}}
  for(let i=ZONE.length-1;i>=0;i--){const z=ZONE[i];z.t-=dt;z.tk-=dt;if(z.tk<=0){z.tk=.5;if(Math.abs(P.x-z.x)<ZR&&Math.abs(P.y-z.y)<56&&P.dead<=0)zHeal(.04*z.mul)}if(z.t<=0)ZONE.splice(i,1)}
- for(let i=WARN.length-1;i>=0;i--){const w=WARN[i];w.t+=dt;
+ for(let i=WARN.length-1;i>=0;i--){const w=WARN[i];w.t+=dt*(w.u?UWSLOW:1);/* 大招的預警與飛行過程也放慢一些 */
    if(w.u==='circ'){if(w.t>=w.T)WARN.splice(i,1);continue}
    if(w.u==='burn'){w.tk-=dt;if(w.tk<=0){w.tk=.5;if(P.dead<=0&&Math.abs(P.x-w.x)<w.r&&P.y>w.y-40&&P.y<=w.y+6)hurtP(w.dmg,w.x,w.el)}if(w.t>=w.T)WARN.splice(i,1);continue}
    if(w.u==='blade'){if(w.t>w.dl){if(!w.go){w.go=1;shake=Math.max(shake,.4);FX.push({k:'flash',t:0});USFX.play('swoosh',.65,w.tide?.7:w.dash?1.9:1.5,0,.1);if(w.dash)USFX.play('zap',.4,1.3,0,.1);USFX.play(w.tide?'deep':'hit',w.tide?.5:.3,.8,0,.1)}const kk=(w.t-w.dl)/(w.T-w.dl);w.cx=w.x+(w.x1-w.x)*kk;if(!w.hd&&P.dead<=0&&Math.abs(P.x-w.cx)<w.r&&P.y>w.y-(w.hb||44)&&P.y<=w.y+6){w.hd=1;hurtP(w.dmg,w.cx-(w.sd||1)*10,w.el);shake=Math.max(shake,.5);HST=.08;FX.push({k:'uboom',t:.3,x:P.x,y:w.y,R:40,el:w.el,nos:1});USFX.play('struck',.95)}}if(w.t>=w.T){if(w.tide&&w.sd>0){FX.push({k:'uroar',t:0,x:w.x1+24,y:w.y,R:300,el:w.el});shake=Math.max(shake,.8);HST=.1;USFX.play('boom',.9);USFX.play('deep',.8);USFX.play('tail',.5)}WARN.splice(i,1)}continue}
@@ -1638,7 +1638,7 @@ function update(dt,t){bgmTick(dt);if(HST>0){HST-=dt;dt*=.07}
  for(const o of COIN){o.t+=dt;const dx=P.x-o.x,dy=(P.y-24)-o.y,ds=Math.hypot(dx,dy);if(o.t>.35&&!o.keep&&ds<(S.pet?320:90)&&P.dead<=0){const sp=S.pet?520:380;o.x+=dx/ds*sp*dt;o.y+=dy/ds*sp*dt;if(ds<16){o.got=1;if(o.it){pickup(o.it);if(o.did&&NET.on)try{netEv('tk',{did:o.did})}catch(e){}}else{S.coin+=o.v;dmgNum(P.x,P.y-70,'+'+o.v,'#ffe27a')}hud()}}
   else{o.vy+=GRAV*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y>o.gy-4){o.y=o.gy-4;o.vy*=-.4;o.vx*=.6}}}
  for(let i=COIN.length-1;i>=0;i--)if(COIN[i].got||(COIN[i].t>40&&!COIN[i].keep))COIN.splice(i,1);
- for(const f of FX)f.t+=dt;for(let i=FX.length-1;i>=0;i--)if(FX[i].t>(FXL[FX[i].k]||.28))FX.splice(i,1);
+ for(const f of FX)f.t+=dt*(UFX[f.k]?USLOW:1);/* 大招的落地特效放慢播放,不要像快轉 */for(let i=FX.length-1;i>=0;i--)if(FX[i].t>(FXL[FX[i].k]||.28))FX.splice(i,1);
  for(const d of DN)d.t+=dt;for(let i=DN.length-1;i>=0;i--)if(DN[i].t>.9)DN.splice(i,1);
  shake=Math.max(0,shake-dt);if(hudT>.25){hudT=0;hud()}cdT+=dt;if(cdT>.1){cdT=0;cdUi()}
 }
